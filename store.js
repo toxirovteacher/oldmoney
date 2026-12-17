@@ -1,4 +1,4 @@
-window.STORE={id:'oldmoney',name:'Old Money Club',word:'OLD MONEY',ref:'OM',server:null,dbPrefix:'om',demoSizes:true,
+window.STORE={id:'oldmoney',name:'Old Money Club',word:'OLD MONEY',ref:'OM',server:{u:"https://tykflgxejfptzwlyumgk.supabase.co",k:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR5a2ZsZ3hlamZwdHp3bHl1bWdrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NzYwNTMsImV4cCI6MjExMTQ1MjA1M30.HN2Camrcl1kIKAot174CHO6dwMDqLAe6YaTB8EDcKDs",p:'om'},dbPrefix:'om',demoSizes:true,
 facts:{tg:'oldmoneyclbandijon',ig:'oldmoneyclb.andijon',tel:'+998993333326',telShow:'+998 99 333 33 26',
  addr:{uz:"Andijon, Bananza kafesi yonida, shahar hokimiyati to'g'risida",ru:'Андижан, рядом с кафе Bananza, напротив хокимията города'},
  place:{uz:'Andijondagi butik',ru:'Бутик в Андижане'}},
