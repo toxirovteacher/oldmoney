@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#241b16">
+<title>Old Money Club · Admin</title>
+<link rel="stylesheet" href="theme.css?v=8672e8f9">
+<style>
+@font-face{font-family:'Prata';font-weight:400;font-display:swap;src:url(fonts/prata-400-latin.woff2) format('woff2')}
+@font-face{font-family:'Inter Tight';font-weight:400;font-display:swap;src:url(fonts/inter-tight-400-latin.woff2) format('woff2')}
+@font-face{font-family:'Inter Tight';font-weight:500;font-display:swap;src:url(fonts/inter-tight-500-latin.woff2) format('woff2')}
+:root{--serif:'Prata',Georgia,serif}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--d7);color:var(--p8);font:16px/1.45 'Inter Tight',system-ui,Arial,sans-serif;min-height:100vh;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 16px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--a7);outline-offset:2px}
+header{position:sticky;top:0;z-index:3;background:var(--d7);border-bottom:1px solid var(--d17);padding:12px 16px 0}
+.hrow{display:flex;align-items:center;gap:12px}
+header img{height:15px;width:auto;max-width:45vw;object-fit:contain}header .wordmark{font:400 17px/1.2 var(--serif,Georgia,serif);max-width:45vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.demo{font-size:11px;border:1px solid var(--d24);border-radius:4px;padding:1px 6px;color:var(--d30)}
+h1{font:400 21px/1.2 var(--serif,Georgia,serif);margin:0;flex:1;text-align:right}
+.live{display:flex;align-items:center;gap:7px;color:var(--d30);font-size:13px;margin-top:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--d24)}.dot.on{background:#7BD389}.dot.off{background:#E08A6B}
+nav{display:flex;gap:2px;overflow-x:auto;margin:10px -16px 0;padding:0 10px;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{background:transparent;color:var(--d30);border-radius:0;border-bottom:2px solid transparent;padding:0 12px;white-space:nowrap;min-height:44px;font-size:15px}
+nav button[aria-selected=true]{color:var(--p8);border-bottom-color:var(--a7)}
+nav i{font-style:normal;font-size:12px;background:var(--a7);color:var(--d7);border-radius:999px;padding:0 6px;margin-left:5px}
+main{max-width:760px;margin:0 auto;padding:16px}
+.empty{border:1px dashed var(--d17);border-radius:14px;padding:34px 20px;text-align:center;color:var(--d30)}
+.empty b{display:block;font:400 21px/1.3 var(--serif,Georgia,serif);color:var(--p8);margin-bottom:6px}
+.banner{background:var(--d13);border:1px solid var(--d17);border-radius:12px;padding:12px 14px;color:var(--d30);font-size:14px;margin-bottom:14px}
+.chat{background:#17212B;border-radius:16px;padding:12px;min-height:50vh}
+.chat-h{display:flex;align-items:center;gap:10px;padding:4px 4px 12px;border-bottom:1px solid #26333F;margin-bottom:12px}
+.ava{width:38px;height:38px;border-radius:50%;background:var(--a7);color:var(--d7);display:grid;place-items:center;font:400 18px var(--serif,Georgia,serif);flex:none}
+.chat-h b{display:block;font-weight:500}.chat-h small{color:#7D8B99;font-size:13px}
+.msg{background:#182533;border:1px solid #26333F;border-radius:14px 14px 14px 4px;padding:11px 13px;margin:0 0 10px;max-width:520px;font-size:15px;line-height:1.45;white-space:pre-wrap}
+.msg.fresh{border-color:var(--a7);animation:pop .5s ease-out}
+@keyframes pop{from{transform:translateY(-10px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.msg.fresh{animation:none}}
+.msg .t{display:block;text-align:right;color:#7D8B99;font-size:12px;margin-top:4px}
+.kb{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-width:520px;margin:-4px 0 14px}
+.kb button,.kb a{background:#2B5278;color:#fff;border-radius:8px;min-height:40px;font-size:14px;display:grid;place-items:center;text-decoration:none;padding:0 8px;text-align:center}
+.kb button.no{background:#3A2A2A}
+.st{display:inline-block;font-size:12.5px;border-radius:999px;padding:2px 9px;margin-bottom:6px;background:var(--a7);color:var(--d7);font-weight:500;white-space:normal}
+.st.called,.st.accepted{background:#7BD389}.st.packed{background:#8EC5FF}.st.shipped{background:#B9A6FF}.st.delivered{background:var(--p3);color:var(--d18)}.st.cancelled{background:#E08A6B}
+.card{background:var(--p8);color:var(--d7);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.ref{font:400 21px/1.2 var(--serif,Georgia,serif)}
+.time{color:var(--d18);font-size:14px}
+ul{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--p3)}
+li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--p3)}
+li small{display:block;color:var(--d18);font-size:14px}
+li span:last-child{white-space:nowrap;font-weight:500}
+.sum{display:flex;justify-content:space-between;font-weight:500;font-size:18px;padding:10px 0 4px}
+.who{margin-top:6px;font-size:15px}.who div{padding:2px 0}.who a{color:var(--d7);font-weight:500}.who .k{color:var(--d18)}
+.flow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.flow button{flex:1 1 40%;background:var(--d7);color:var(--p8)}
+.flow button.alt{background:var(--p3);color:var(--d7)}
+.flow button.no{background:transparent;color:#A3321F;border:1px solid #E0B2A6}
+.prod{background:var(--p8);color:var(--d7);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.prod h2{font:400 19px/1.25 var(--serif,Georgia,serif);margin:0 0 4px}
+.vrow{padding:10px 0;border-top:1px solid var(--p3)}
+.prod h2+.vrow{border-top:0}
+.vrow b{font-weight:500;font-size:14px;color:var(--d18)}
+.sizes{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.sz{border:1px solid var(--p1);border-radius:10px;padding:6px;display:grid;grid-template-columns:32px 34px 32px;align-items:center;text-align:center;gap:2px;background:#fff;position:relative}
+.sz .l{grid-column:1/-1;font-size:12px;color:var(--d18)}
+.sz button{min-height:32px;padding:0;border-radius:7px;background:var(--p6);color:var(--d7);font-size:18px;line-height:1}
+.sz button[disabled]{opacity:.35;cursor:default}
+.sz .q{font-weight:600;font-size:17px}
+.sz.out{border-color:#E0B2A6;background:#FBEDE8}.sz.out .q{color:#A3321F}
+.sz.low .q{color:var(--a4)}
+.sz .w{position:absolute;top:-9px;right:-7px;background:var(--a7);color:var(--d7);font-size:11px;font-weight:600;border-radius:999px;padding:1px 6px}
+.wt{background:var(--p8);color:var(--d7);border-radius:14px;padding:12px 14px;margin-bottom:10px;border:2px solid transparent}
+.wt.ready{border-color:#7BD389}
+.wt .h{display:flex;justify-content:space-between;gap:8px;font-weight:500}
+.wt .ok{display:inline-block;margin-top:6px;font-size:13px;font-weight:600;color:#2E7D43}
+.wt .p{font-size:15px;margin-top:4px}.wt a{color:var(--d7);font-weight:500}
+.wt button{margin-top:10px;background:var(--d7);color:var(--p8);width:100%}
+.wt.told{opacity:.55}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.kpi{background:var(--p8);color:var(--d7);border-radius:14px;padding:14px}
+.kpi b{display:block;font:400 26px/1.15 var(--serif,Georgia,serif)}.kpi span{font-size:13.5px;color:var(--d18)}
+.top3{background:var(--p8);color:var(--d7);border-radius:14px;padding:12px 16px;margin-bottom:14px}
+.top3 h2{font:400 18px var(--serif,Georgia,serif);margin:2px 0 6px}
+.ghost{background:transparent;color:var(--p8);border:1px solid var(--d17);width:100%;margin-top:6px}
+.ghost.warn{border-color:#E08A6B;color:#E08A6B}
+.note{color:var(--d27);font-size:13px;margin-top:18px;text-align:center}
+.wait{display:inline-block;margin-left:8px;font-size:12.5px;font-weight:600;color:var(--a7)}.card .wait{color:var(--a4)}.wait.late{color:#E08A6B}.card .wait.late{color:#A3321F}
+.reg{display:inline-block;margin:3px 0 0;padding:2px 9px;border-radius:10px;font-size:12.5px;font-weight:600;background:#DCE9DD;color:#1F5A34}
+.gatebox{max-width:420px;margin:12vh auto 0;padding:0 16px;text-align:center}
+.gatebox p{color:var(--d30)}
+.gatebox input{width:100%;min-height:48px;border-radius:10px;border:1px solid var(--d17);background:var(--d13);color:var(--p8);font:inherit;padding:0 14px;margin:14px 0}
+.gatebox button{width:100%;background:var(--a7);color:var(--d7);font-weight:500}
+.err{color:#E08A6B;min-height:22px;margin-top:10px}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--p8);color:var(--d7);border-radius:12px;padding:10px 16px;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.35);z-index:5;max-width:92vw}
+</style>
+</head>
+<body>
+<header id="hd"><div class="hrow"><img src="img/df51b73b11.svg" alt="Old Money Club" width="null" height="null"><span class="demo">demo</span><h1>Admin</h1></div></header>
+<main id="app"></main>
+<script src="store.js?v=8672e8f9"></script>
+<script>
+(function(){
+/* everything about the shop comes from its store.js; nothing is written here */
+var STORE=window.STORE,NAME=STORE.name,SV=STORE.server||null,OKEY=STORE.id+'-owner';
+var app=document.getElementById('app'),hd=document.getElementById('hd'),code='',tab='bot',D={orders:null,stock:null,notify:null},ok=true,timer=0,busy=false,known=null,last={},armed=false,freshIds={};
+/* names, order of things, colours and sizes of the catalogue */
+function uq(t){return String(t||'').replace(/([oOgG])['`’]/g,'$1‘').replace(/'/g,'’')}
+var PN={},CN={},MN={},PO=[],SZ=[];
+(STORE.products||[]).forEach(function(p){PN[p.id]=uq(p.uz);PO.push(p.id);(p.models||[]).forEach(function(m,i){MN[p.id+'|'+m.id]='Model №'+(i+1)});(p.sizes||[]).forEach(function(z){z=String(z);if(SZ.indexOf(z)<0)SZ.push(z)})});
+if(STORE.order)PO=STORE.order.concat(PO.filter(function(p){return STORE.order.indexOf(p)<0}));
+for(var ck in STORE.colors||{})CN[ck]=uq(STORE.colors[ck].uz);
+function vName(v,pid){return MN[pid+'|'+v]||CN[v]||v||''}
+var ST={new:'Yangi',accepted:'Tasdiqlandi',called:'Tasdiqlandi',packed:'Qadoqlandi',shipped:'Yetkazishga berildi',delivered:'Yetkazildi',cancelled:'Bekor qilindi'};
+/* pick-up orders have their own words and skip the delivery step */
+function stName(o){if(o.method==='pickup'){if(o.status==='packed')return 'Olib ketishga tayyor';if(o.status==='delivered')return 'Olib ketildi'}return ST[o.status]||o.status}
+function nextOf(o){var p=o.method==='pickup';return {new:['Tasdiqlash','called','✅ '],called:[p?'Olib ketishga tayyor':'Qadoqlandi','packed','📦 '],accepted:[p?'Olib ketishga tayyor':'Qadoqlandi','packed','📦 '],packed:p?['Olib ketildi','delivered','✔️ ']:['Yetkazishga berildi','shipped','🚚 '],shipped:['Yetkazildi','delivered','✔️ ']}[o.status]}
+/* the phone number is the customer: which order of theirs is this (cancelled ones do not count).
+   The page gets only the latest 60 orders, so with a full list the exact number is not known and is not shown. */
+function regOf(o){var n=nthOf(o);return n>1?'Doimiy mijoz'+((D.orders||[]).length<60?' · '+n+'-buyurtmasi':''):''}
+function nthOf(o){if(o.status==='cancelled')return 0;var d=String(o.phone||'').replace(/\D/g,''),at=new Date(o.created_at),n=0;(D.orders||[]).forEach(function(x){if(x.status!=='cancelled'&&String(x.phone||'').replace(/\D/g,'')===d&&new Date(x.created_at)<=at)n++});return n}
+/* today: how long a new order has been waiting for the call; older orders: the date */
+function waitMin(o){return Math.max(0,Math.floor((Date.now()-new Date(o.created_at))/60000))}
+function timeOf(o){var d=new Date(o.created_at),same=d.toDateString()===new Date().toDateString();return (same?'':('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2)+' ')+hhmm(o.created_at)}
+function waitTag(o){if(o.status!=='new')return null;var m=waitMin(o),t=m<1?'hozir keldi':m<60?m+' daqiqa kutmoqda':m<1440?Math.floor(m/60)+' soat kutmoqda':Math.floor(m/1440)+' kun kutmoqda';return el('span','wait'+(m>=10?' late':''),t)}
+/* cancelling asks for a second tap */
+function cancelBtn(b,o){b.onclick=function(){if(b.dataset.sure){setStatus(o,'cancelled');return}b.dataset.sure='1';var l=b.textContent;b.textContent='Aniqmi? Yana bosing';hold=Date.now()+4000;setTimeout(function(){delete b.dataset.sure;b.textContent=l},4000)}}
+var hold=0;
+function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
+function rpc(fn,body){return fetch(SV.u+'/rest/v1/rpc/'+SV.p+'_'+fn,{method:'POST',headers:{apikey:SV.k,Authorization:'Bearer '+SV.k,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){if(r.status===401||r.status===403)throw new Error('forbidden');if(!r.ok){return r.text().then(function(x){if(/forbidden|42501/.test(x))throw new Error('forbidden');throw new Error('net')})}return r.status===204?null:r.json()})}
+function toast(t){var o=document.querySelector('.toast');if(o)o.remove();var n=el('div','toast',t);n.setAttribute('role','status');document.body.appendChild(n);setTimeout(function(){n.remove()},2800)}
+var actx=null;function ding(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();var o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.value=.08;o.connect(g);g.connect(actx.destination);o.start();o.frequency.setValueAtTime(1320,actx.currentTime+.09);o.stop(actx.currentTime+.2)}catch(e){}}
+function readCode(){var m=/[#&]k=([A-Za-z0-9]{6,40})/.exec(location.hash);if(m){try{sessionStorage.setItem(OKEY,m[1])}catch(e){}history.replaceState(null,'',location.pathname);return m[1]}try{return sessionStorage.getItem(OKEY)||''}catch(e){return ''}}
+function gate(msg){clearTimeout(timer);var n=hd.querySelector('nav');if(n)n.remove();var l=hd.querySelector('.live');if(l)l.remove();app.textContent='';var b=el('div','gatebox');b.appendChild(el('b',null,'Admin sahifasi'));b.appendChild(el('p',null,'Kirish kodini kiriting.'));var i=el('input');i.type='password';i.autocomplete='off';i.setAttribute('aria-label','Kirish kodi');var go=el('button',null,'Kirish'),e=el('div','err',msg||'');b.appendChild(i);b.appendChild(go);b.appendChild(e);app.appendChild(b);function sub(){var v=i.value.trim();if(!v)return;code=v;try{sessionStorage.setItem(OKEY,v)}catch(x){}start()}go.onclick=sub;i.onkeydown=function(ev){if(ev.key==='Enter')sub()}}
+function hhmm(s){var d=new Date(s);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+function telOf(c){c=String(c||'');return /^@/.test(c)?'https://t.me/'+c.slice(1):'tel:'+c.replace(/[^+\d]/g,'')}
+function num(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,' ')}
+function qty(pid,v,s){var a=D.stock||[];for(var i=0;i<a.length;i++){var r=a[i];if(r.pid===pid&&r.color===v&&r.size===s)return r.qty}return null}
+function waiting(){return (D.notify||[]).filter(function(n){return n.status==='waiting'})}
+function waitingFor(pid,v,s){return waiting().filter(function(n){return n.pid===pid&&n.color===v&&n.size===s}).length}
+function setStatus(o,s){var prev=o.status;o.status=s;draw();rpc('owner_set_status',{p_key:code,p_id:o.id,p_status:s}).then(function(){toast(o.ref+': '+stName(o));last={};poll(true)}).catch(function(){o.status=prev;draw();toast('Saqlanmadi, qayta urining')})}
+/* header: live dot and tabs */
+function chrome(){var nw=waiting().length,nn=(D.orders||[]).filter(function(o){return o.status==='new'}).length;
+ document.title=(nn?'('+nn+') ':'')+NAME+' · Admin';
+ var l=hd.querySelector('.live');if(!l){l=el('div','live');hd.appendChild(l)}l.textContent='';l.appendChild(el('span','dot '+(ok?'on':'off')));l.appendChild(el('span',null,ok?'Jonli · har 3 soniyada yangilanadi':'Aloqa yo‘q, qayta urinilmoqda'));
+ var nav=hd.querySelector('nav');if(!nav){nav=el('nav');nav.setAttribute('role','tablist');hd.appendChild(nav)}nav.textContent='';
+ [['bot','Bot',nn],['orders','Buyurtmalar',0],['stock','Qoldiq',0],['wait','Kutayotganlar',nw],['today','Bugun',0]].forEach(function(x){var b=el('button',null,x[1]);b.setAttribute('role','tab');b.setAttribute('aria-selected',String(tab===x[0]));if(x[2])b.appendChild(el('i',null,String(x[2])));b.onclick=function(){tab=x[0];draw();scrollTo(0,0)};nav.appendChild(b)})}
+/* Bot: Telegram-style feed of orders */
+function botText(o){var a=['🛍 Yangi buyurtma '+o.ref,''];(o.items||[]).forEach(function(it,i){a.push((i+1)+'. '+(it.n||'')+(it.a?' ('+it.a+')':'')+[it.m,it.c,it.s].filter(Boolean).map(function(x){return ', '+x}).join('')+(it.q>1?' × '+it.q:'')+' — '+(it.p||''))});
+ a.push('','💰 Jami: '+o.total,'👤 '+o.name+', '+o.phone+(regOf(o)?' · '+regOf(o):''),(o.method==='pickup'?'🏬 Do‘kondan olib ketadi':'🚚 Yetkazib berish: '+(o.address||'manzil yo‘q')));if(o.comment)a.push('💬 '+o.comment);return a.join('\n')}
+function vBot(){var c=el('div','chat'),h=el('div','chat-h'),t=el('div');t.appendChild(el('b',null,NAME+' buyurtma boti'));t.appendChild(el('small',null,'bot · namoyish'));h.appendChild(el('div','ava',NAME.charAt(0)));h.appendChild(t);c.appendChild(h);
+ var list=(D.orders||[]).slice().reverse();
+ if(!list.length){c.appendChild(el('div','msg','Hozircha buyurtma yo‘q. Mijoz saytda «Buyurtmani yuborish»ni bosishi bilan buyurtma shu yerga bot xabari bo‘lib keladi.'));return c}
+ list.forEach(function(o){var m=el('div','msg'+(freshIds[o.id]?' fresh':''));m.appendChild(el('span','st '+o.status,stName(o)));var wt=waitTag(o);if(wt)m.appendChild(wt);m.appendChild(document.createTextNode('\n'+botText(o)));m.appendChild(el('span','t',timeOf(o)));c.appendChild(m);
+  var kb=el('div','kb');function btn(lbl,s,cls){var b=el('button',cls||null,lbl);b.onclick=function(){setStatus(o,s)};kb.appendChild(b)}
+  var call=el('a',null,'📞 Qo‘ng‘iroq');call.href=telOf(o.phone);
+  var nx=nextOf(o);if(nx)btn(nx[2]+nx[0],nx[1]);if(o.status==='new')kb.appendChild(call);
+  if(o.status==='new'||o.status==='called'||o.status==='accepted'){btn('❌ Bekor qilish','cancelled','no');cancelBtn(kb.lastChild,o)}
+  if(o.status==='cancelled')btn('↩︎ Qayta ochish','new');
+  if(kb.childNodes.length)c.appendChild(kb)});
+ return c}
+/* Orders: cards */
+function vOrders(){var w=el('div'),list=D.orders||[];
+ if(!list.length){var e=el('div','empty');e.appendChild(el('b',null,'Hozircha buyurtma yo‘q'));e.appendChild(document.createTextNode('Mijoz saytda buyurtma yuborishi bilan shu yerda paydo bo‘ladi.'));w.appendChild(e);return w}
+ list.forEach(function(o){var c=el('article','card'),top=el('div','top');top.appendChild(el('span','ref',o.ref));top.appendChild(el('span','time',timeOf(o)));c.appendChild(top);c.appendChild(el('span','st '+o.status,stName(o)));var wt=waitTag(o);if(wt)c.appendChild(wt);
+  var ul=el('ul');(o.items||[]).forEach(function(it){var li=el('li'),l=el('span');l.appendChild(document.createTextNode(String(it.n||'')));var bits=[it.a,it.m,it.c,it.s,(it.q>1?it.q+' ta':'')].filter(Boolean).join(', ');if(bits)l.appendChild(el('small',null,bits));li.appendChild(l);li.appendChild(el('span',null,String(it.p||'')));ul.appendChild(li)});c.appendChild(ul);
+  var sum=el('div','sum');sum.appendChild(el('span',null,'Jami'));sum.appendChild(el('span',null,o.total));c.appendChild(sum);
+  var who=el('div','who'),a=el('div');a.appendChild(el('span','k','Mijoz: '));a.appendChild(document.createTextNode(o.name+', '));var tel=el('a',null,o.phone);tel.href=telOf(o.phone);a.appendChild(tel);a.appendChild(document.createTextNode(' '));if(regOf(o))a.appendChild(el('span','reg',regOf(o)));who.appendChild(a);
+  var m=el('div');m.appendChild(el('span','k',o.method==='pickup'?'Olib ketadi: ':'Yetkazib berish: '));m.appendChild(document.createTextNode(o.method==='pickup'?'do‘kondan':(o.address||'manzil ko‘rsatilmagan')));who.appendChild(m);
+  if(o.comment){var k=el('div');k.appendChild(el('span','k','Izoh: '));k.appendChild(document.createTextNode(o.comment));who.appendChild(k)}c.appendChild(who);
+  var f=el('div','flow');function b(l,s,cls){var x=el('button',cls||null,l);x.onclick=function(){setStatus(o,s)};f.appendChild(x)}
+  var nxt=nextOf(o);
+  if(nxt)b(nxt[0],nxt[1]);if(o.status!=='cancelled'&&o.status!=='delivered'){b('Bekor qilish','cancelled','no');cancelBtn(f.lastChild,o)}if(o.status==='cancelled')b('Qayta ochish','new','alt');if(f.childNodes.length)c.appendChild(f);
+  w.appendChild(c)});return w}
+/* Stock: stands in for the CRM */
+function setQty(r,q){q=Math.max(0,Math.min(999,q));var prev=r.qty;r.qty=q;draw();rpc('owner_set_stock',{p_key:code,p_pid:r.pid,p_color:r.color,p_size:r.size,p_qty:q}).then(function(){last.stock='';var n=waitingFor(r.pid,r.color,r.size);if(prev===0&&q>0&&n)toast(n+' kishi shu o‘lchamni kutmoqda: «Kutayotganlar»da xabar bering')}).catch(function(){r.qty=prev;draw();toast('Saqlanmadi, qayta urining')})}
+function vStock(){var w=el('div');w.appendChild(el('div','banner','Bu CRM o‘rnidagi namoyish: qoldiqni o‘zgartirsangiz, mijoz saytida bir necha soniyada yangilanadi. Haqiqiy tizimda qoldiq CRMdan avtomatik keladi.'));
+ if(!D.stock){w.appendChild(el('div','empty','Yuklanmoqda…'));return w}
+ var by={};D.stock.forEach(function(r){(by[r.pid]=by[r.pid]||{});(by[r.pid][r.color]=by[r.pid][r.color]||[]).push(r)});
+ PO.filter(function(p){return by[p]}).forEach(function(pid){var c=el('section','prod');c.appendChild(el('h2',null,PN[pid]||pid));
+  Object.keys(by[pid]).forEach(function(v){var row=el('div','vrow');if(vName(v,pid))row.appendChild(el('b',null,vName(v,pid)));var sz=el('div','sizes');
+   by[pid][v].sort(function(a,b){return SZ.indexOf(a.size)-SZ.indexOf(b.size)}).forEach(function(r){var box=el('div','sz'+(r.qty<=0?' out':r.qty<=2?' low':''));box.appendChild(el('span','l',r.size));
+    var mi=el('button',null,'−');mi.setAttribute('aria-label',(PN[pid]||pid)+', '+vName(v,pid)+', '+r.size+': bittaga kamaytirish');mi.disabled=r.qty<=0;mi.onclick=function(){setQty(r,r.qty-1)};
+    var pl=el('button',null,'+');pl.setAttribute('aria-label',(PN[pid]||pid)+', '+vName(v,pid)+', '+r.size+': bittaga ko‘paytirish');pl.onclick=function(){setQty(r,r.qty+1)};
+    box.appendChild(mi);box.appendChild(el('span','q',String(r.qty)));box.appendChild(pl);var n=waitingFor(pid,v,r.size);if(n){var wb=el('span','w','🔔 '+n);wb.title=n+' kishi kutmoqda';box.appendChild(wb)}sz.appendChild(box)});
+   row.appendChild(sz);c.appendChild(row)});w.appendChild(c)});return w}
+/* Waiting list: "Kelganda xabar bering" */
+function vWait(){var w=el('div'),list=D.notify||[];
+ if(!list.length){var e=el('div','empty');e.appendChild(el('b',null,'Hech kim kutmayapti'));e.appendChild(document.createTextNode('Mijoz tugagan o‘lchamda «Kelganda xabar bering»ni bossa, shu yerda chiqadi.'));w.appendChild(e);return w}
+ list.slice().sort(function(a,b){return (a.status==='told')-(b.status==='told')}).forEach(function(n){var q=qty(n.pid,n.color,n.size),ready=n.status==='waiting'&&q>0,c=el('div','wt'+(ready?' ready':'')+(n.status==='told'?' told':''));
+  var h=el('div','h');h.appendChild(el('span',null,(PN[n.pid]||n.pid)+[vName(n.color,n.pid),n.size].filter(Boolean).map(function(x){return ' · '+x}).join('')));h.appendChild(el('span',null,hhmm(n.created_at)));c.appendChild(h);
+  var p=el('div','p');p.appendChild(document.createTextNode((n.name||'Mijoz')+', '));var a=el('a',null,n.contact);a.href=telOf(n.contact);if(/^@/.test(n.contact)){a.target='_blank';a.rel='noopener'}p.appendChild(a);c.appendChild(p);
+  c.appendChild(el('span','ok',n.status==='told'?'Xabar berilgan':ready?'Hozir bor: '+q+' dona. Mijozga xabar bering':'Hali tugagan'));
+  if(n.status==='waiting'){var b=el('button',null,'Xabar berildi');b.onclick=function(){n.status='told';draw();rpc('owner_notify_done',{p_key:code,p_id:n.id}).then(function(){last.notify=''}).catch(function(){n.status='waiting';draw()})};c.appendChild(b)}
+  w.appendChild(c)});return w}
+/* Today */
+function vToday(){var w=el('div'),d=new Date().toDateString(),os=(D.orders||[]).filter(function(o){return new Date(o.created_at).toDateString()===d&&o.status!=='cancelled'});
+ var sum=os.reduce(function(a,o){var m=String(o.total||'').replace(/\s/g,'').match(/\d+/);return a+(m?+m[0]:0)},0),outN=(D.stock||[]).filter(function(r){return r.qty<=0}).length;
+ var k=el('div','kpis');[[os.length,'bugungi buyurtma'],[num(sum),'so‘m, bugungi savdo'],[outN,'o‘lcham tugagan'],[waiting().length,'mijoz kutmoqda']].forEach(function(x){var b=el('div','kpi');b.appendChild(el('b',null,String(x[0])));b.appendChild(el('span',null,x[1]));k.appendChild(b)});w.appendChild(k);
+ var cnt={};os.forEach(function(o){(o.items||[]).forEach(function(it){var k=it.pid||it.n;cnt[k]=(cnt[k]||0)+(it.q||1)})});var top=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]}).slice(0,3);
+ var t=el('div','top3');t.appendChild(el('h2',null,'Eng ko‘p olinganlar'));if(top.length){var ul=el('ul');top.forEach(function(n){var li=el('li');li.appendChild(el('span',null,PN[n]||n));li.appendChild(el('span',null,cnt[n]+' ta'));ul.appendChild(li)});t.appendChild(ul)}else t.appendChild(el('p',null,'Bugun hali buyurtma yo‘q.'));w.appendChild(t);
+ var r=el('button','ghost warn','Demo holatga qaytarish');r.onclick=function(){if(!armed){armed=true;r.textContent='Barcha buyurtma va so‘rovlar o‘chadi, qoldiq qaytadi. Yana bosing';setTimeout(function(){armed=false;r.textContent='Demo holatga qaytarish'},4000);return}armed=false;rpc('owner_demo_reset',{p_key:code}).then(function(){last={};known=null;toast('Demo boshlang‘ich holatga qaytdi');poll(true)}).catch(function(){toast('Bajarilmadi')})};w.appendChild(r);
+ var shop=location.href.replace(/owner\.html.*$/,''),sp=el('p','note');sp.appendChild(document.createTextNode('Mijoz sayti: '));var a=el('a',null,shop.replace(/^https?:\/\//,''));a.href=shop;a.target='_blank';a.rel='noopener';a.style.color='var(--a7)';sp.appendChild(a);w.appendChild(sp);return w}
+/* draw and poll */
+var drawn=0;function draw(){drawn=Date.now();chrome();app.textContent='';app.appendChild(tab==='bot'?vBot():tab==='orders'?vOrders():tab==='stock'?vStock():tab==='wait'?vWait():vToday());app.appendChild(el('p','note','Namoyish sahifasi. '+NAME+' do‘konining rasmiy tizimi emas.'))}
+function poll(force){if(busy&&!force)return;busy=true;clearTimeout(timer);
+ Promise.all([rpc('owner_orders',{p_key:code}),rpc('owner_stock',{p_key:code}),rpc('owner_notify',{p_key:code})]).then(function(r){
+  ok=true;var jo=JSON.stringify(r[0]),js=JSON.stringify(r[1]),jn=JSON.stringify(r[2]),ch=jo!==last.orders||js!==last.stock||jn!==last.notify;
+  freshIds={};if(known){(r[0]||[]).forEach(function(o){if(!known[o.id])freshIds[o.id]=1})}
+  var nNew=Object.keys(freshIds).length,nW=(r[2]||[]).filter(function(n){return n.status==='waiting'}).length,oW=waiting().length;
+  if(known&&(nNew||nW>oW)){if(navigator.vibrate)try{navigator.vibrate(nNew?[120,60,120]:80)}catch(e){}ding();toast(nNew?'Yangi buyurtma keldi':'Yangi «Kelganda xabar bering» so‘rovi')}
+  known={};(r[0]||[]).forEach(function(o){known[o.id]=1});
+  D.orders=r[0]||[];D.stock=r[1]||[];D.notify=r[2]||[];last.orders=jo;last.stock=js;last.notify=jn;
+  var ae=document.activeElement;if((ch||Date.now()-drawn>30000)&&Date.now()>hold&&!(ae&&ae.closest&&ae.closest('.sz')))draw();else chrome()})
+ .catch(function(e){if(e.message==='forbidden'){try{sessionStorage.removeItem(OKEY)}catch(x){}code='';gate('Kod noto‘g‘ri.');return}ok=false;if(!D.orders){D={orders:[],stock:null,notify:[]};draw()}else chrome()})
+ .then(function(){busy=false;if(code)timer=setTimeout(poll,document.hidden?8000:3000)})}
+function start(){known=null;last={};D={orders:null,stock:null,notify:null};app.textContent='';poll(true)}
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&code){clearTimeout(timer);poll(true)}});
+addEventListener('hashchange',function(){if(/[#&]k=/.test(location.hash)){var c=readCode();if(c){code=c;start()}}});
+code=readCode();if(!SV){app.appendChild(el('div','empty','Ma’lumotlar bazasi hali ulanmagan.'))}else if(code)start();else gate('');
+})();
+</script>
+</body>
+</html>
