@@ -1,5 +1,5 @@
 window.STORE={id:'oldmoney',name:'Old Money Club',word:'OLD MONEY',ref:'OM',server:null,dbPrefix:'om',demoSizes:true,
-facts:{tg:'oldmoneyclbandijon',tel:'+998993333326',telShow:'+998 99 333 33 26',
+facts:{tg:'oldmoneyclbandijon',ig:'oldmoneyclb.andijon',tel:'+998993333326',telShow:'+998 99 333 33 26',
  addr:{uz:"Andijon, Bananza kafesi yonida, shahar hokimiyati to'g'risida",ru:'Андижан, рядом с кафе Bananza, напротив хокимията города'},
  place:{uz:'Andijondagi butik',ru:'Бутик в Андижане'}},
 tagline:{uz:'Oddiy emas — darajali uslub',ru:'Не обычный, а статусный стиль'},

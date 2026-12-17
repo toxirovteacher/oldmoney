@@ -34,7 +34,7 @@ const ALLSZ=[...new Set([...GROUPS.flatMap(g=>g.list),...P.flatMap(p=>p.sizes)])
    Uzbek strings are typed with ASCII apostrophes and converted once at start (see uzq in core.js). */
 const plRu=(n,a,b,c)=>n+' '+(n%10===1&&n%100!==11?a:(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?b:c));
 const T={
-ru:{szDemo:'Размеры показаны для примера. Точный размер скажет магазин.',wasA:'Старая цена',cur:'сум',demoTag:'демо',skip:'К содержимому',langA:'Язык',
+ru:{brH:'В каком филиале есть?',brP:'Позвоните в нужный филиал, он сразу ответит.',brAsk:'Спросить в Telegram',brT:'Филиалы',brQ:'Филиал',rlH:'Видел в Instagram?',rlP:'Нажмите на видео: вещи из него и цены уже здесь.',rlT:'В этом видео',rlGo:'Смотреть видео',rlIn:'Есть в видео',rlAll:'Все видео',szDemo:'Размеры показаны для примера. Точный размер скажет магазин.',wasA:'Старая цена',cur:'сум',demoTag:'демо',skip:'К содержимому',langA:'Язык',
  homeT8:'Главная',modeT8:'Оформление',dayT8:'День',nightT8:'Ночь',toDay8:'Включить дневной режим',toNight8:'Включить ночной режим',langT8:'Язык',
  catalog:'Каталог',looks:'Образы',store:'Магазин',cart:'Корзина',saved:'Избранное',savedS:'Избранное',
  
@@ -113,7 +113,7 @@ a2:'Примерка и самовывоз',
  styRule:'Подбор по простым правилам, без искусственного интеллекта.',styWhy:'Почему подошёл',styOver:'Дороже выбранного бюджета на {n}.',
  stySzNone:'Сохраните свои размеры, и мы покажем, есть ли они в этих вещах.',stySzBad:'Вашего размера нет в',stySzOk:'Ваши размеры есть во всех вещах образа (наличие подтвердит менеджер).',styAgain:'Пройти заново',
  nfH:'Страница не найдена',nfP:'Возможно, вещь убрали из каталога или ссылка неполная.'},
-uz:{szDemo:"O'lchamlar namuna uchun. Aniq o'lchamni do'kon aytadi.",wasA:'Eski narxi',cur:"so'm",demoTag:'demo',skip:"Asosiy qismga o'tish",langA:'Til',
+uz:{brH:"Qaysi filialda bor?",brP:"Kerakli filialga qo'ng'iroq qiling, darrov aytishadi.",brAsk:"Telegramda so'rash",brT:"Filiallar",brQ:"Filial",rlH:"Instagramda ko'rdingizmi?",rlP:"Videoni bosing: undagi kiyimlar va narxlar shu yerda.",rlT:"Shu videoda",rlGo:"Videoni ko'rish",rlIn:"Videoda bor",rlAll:"Barcha videolar",szDemo:"O'lchamlar namuna uchun. Aniq o'lchamni do'kon aytadi.",wasA:'Eski narxi',cur:"so'm",demoTag:'demo',skip:"Asosiy qismga o'tish",langA:'Til',
  homeT8:'Asosiy',modeT8:"Ko'rinish",dayT8:'Kun',nightT8:'Tun',toDay8:'Kunduzgi rejimni yoqish',toNight8:'Tungi rejimni yoqish',langT8:'Til',
  catalog:'Katalog',looks:'Obrazlar',store:"Do'kon",cart:'Savat',saved:'Saqlanganlar',savedS:'Saqlangan',
  
@@ -424,10 +424,10 @@ function lookPhoto(L,cfg,full){
    return `<a class="ph${v.on?'':' off'}" href="#/p/${p.id}" aria-label="${esc(nm(p))}">${pimg(im,'t','')}</a>`}).join('')}<p class="lph-n">${t('comboNote')}</p></div>`;
  const act=cfg.act;
  return `<div class="lph" data-look="${L.id}"><img src="${src(L.img,'l')}" alt="${esc(t('lookAlt',{n:nm(L)}))}" width="900" height="1200" decoding="async">
- ${L.slots.map((s,i)=>{const o=slotInfo(L,cfg,s,i),xy=hsPos(L,cfg,s.k);
+ ${L.slots.map((s,i)=>{const o=slotInfo(L,cfg,s,i),xy=hsPos(L,cfg,s.k);if(!xy)return ''; /* a piece that is not in the photograph has no point */
   return `<button class="hs${o.v.on?'':' off'}${act===s.k?' act':''}" style="left:${xy[0]}%;top:${xy[1]}%" data-a="hs" data-l="${L.id}" data-k="${s.k}" aria-expanded="${act===s.k}" aria-label="${esc((i+1)+'. '+nm(o.p)+', '+fmtR(priceOf(o.p)))}"><span>${i+1}</span></button>`}).join('')}
  ${act?hsPop(L,cfg,act,full):''}</div>`}
-function hsPop(L,cfg,k,full){const s=L.slots.find(x=>x.k===k),i=L.slots.indexOf(s),o=slotInfo(L,cfg,s,i),xy=hsPos(L,cfg,k);
+function hsPop(L,cfg,k,full){const s=L.slots.find(x=>x.k===k),i=L.slots.indexOf(s),o=slotInfo(L,cfg,s,i),xy=hsPos(L,cfg,k);if(!xy)return '';
  const pos=(xy[0]>50?`right:${100-xy[0]}%`:`left:${xy[0]}%`)+';'+(xy[1]>60?`bottom:${100-xy[1]}%`:`top:${xy[1]}%`);
  return `<div class="hp ${xy[0]>50?'r':'l'} ${xy[1]>60?'u':'d'}" style="${pos}" role="group" aria-label="${esc(nm(o.p))}">
   <button class="hp-x" data-a="hs" data-l="${L.id}" data-k="${k}" aria-label="${t('close')}">${ic('x')}</button>
@@ -438,9 +438,12 @@ function hsPop(L,cfg,k,full){const s=L.slots.find(x=>x.k===k),i=L.slots.indexOf(
 
 /* home page and footer live in scenes.js */
 const addr=()=>fact(F.addr,S.lang),hoursL=()=>HOURS?t('daily')+', '+HOURS:'';
+/* facts.branches: shops of the same owner, [{ru,uz,tel?,telShow?,addr:{ru,uz},mapQuery?}] */
+const BR=F.branches||[];
+const brRow=(b,ask)=>`<li><b>${esc(nm(b))}</b><span>${esc(fact(b.addr,S.lang))}</span><span class="br-a">${b.tel?`<a class="lnk" href="tel:${b.tel}">${ic('tel')}${b.telShow}</a>`:''}<a class="lnk" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.mapQuery||fact(b.addr,S.lang))}" target="_blank" rel="noopener">${ic('pin')}${t('mapB')}</a>${ask&&F.tg?tga(ask+' '+t('brQ')+': '+nm(b)+'.','lnk',ic('tg')+t('brAsk')):''}</span></li>`;
 function storeFacts(){const r=(k,v)=>v?`<div><dt>${k}</dt><dd>${v}</dd></div>`:'';
  return `<dl class="facts">${r(t('st1'),esc(addr()))}${r(t('st2'),hoursL())}
- ${r(t('phone'),F.tel&&`<a href="tel:${F.tel}">${F.telShow}</a>`)}${r('Telegram',F.tg&&'@'+F.tg)}
+ ${r(t('phone'),F.tel&&`<a href="tel:${F.tel}">${F.telShow}</a>`)}${F.tel2?r('&nbsp;',`<a href="tel:${F.tel2}">${F.tel2Show}</a>`):''}${r('Telegram',F.tg&&'@'+F.tg)}${r('Instagram',F.ig&&`<a href="https://www.instagram.com/${F.ig}/" target="_blank" rel="noopener">@${F.ig}</a>`)}
  ${HAS.delivery?r(t('st6'),t('f1')):''}</dl>`}
 function storeActs(){return `<div class="acts">${F.tel?`<a class="btn gold" href="tel:${F.tel}">${ic('tel')}${t('callB')}</a>`:''}${F.tg?tga(t('qHello'),'btn line',ic('tg')+t('stB')):''}
  ${F.addr?`<a class="btn line" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(F.mapQuery||addr())}" target="_blank" rel="noopener">${ic('pin')}${t('mapB')}</a>
@@ -500,7 +503,7 @@ function panelHTML(p){const sel=selOf(p),r=priceOf(p,sel.vid),sizes=sizesOf(p,se
  <p class="err" id="perr" role="alert"${sel.err?'':' hidden'}>${sel.err?t(sel.err):''}</p>
  <div class="pp-act"><button class="btn dark wide" data-a="add" data-id="${p.id}">${ic('bag')}${t('add')}</button>${wishBtn(p,'wishb')}</div>
  <div class="pp-links">${tga(askText('avail',p,sel),'lnk',ic('tg')+t('askAvail'))}${F.addr?tga(askText('fit',p,sel),'lnk',ic('store')+t('askFit')):''}<button class="lnk" data-a="share" data-id="${p.id}">${ic('share')}${t('share')}</button></div>
- <div class="acc">${F.addr||STK.src?`<details class="in7"${S7.io?' open':''}><summary data-a="inst7">${ic('store')}${t('inst7')}</summary>${inst7(p)}</details>`:''}
+ <div class="acc">${BR.length?`<details open class="br-d"><summary>${ic('pin')}${t('brH')}</summary><p>${t('brP')}</p><ul class="brs">${BR.map(b=>brRow(b,askText('avail',p,sel))).join('')}</ul></details>`:''}${F.addr||STK.src?`<details class="in7"${S7.io?' open':''}><summary data-a="inst7">${ic('store')}${t('inst7')}</summary>${inst7(p)}</details>`:''}
   ${p.dr||p.du?`<details open><summary>${t('aDesc')}</summary><p>${esc(S.lang==='ru'?p.dr||p.du:p.du||p.dr)}</p></details>`:''}
   <details><summary>${t('a3')}</summary><p>${p.made?esc(nm(p.made)):t('compAsk')+' '+tga(askText('avail',p,sel),'lnk',t('askTg'))}</p></details>
   ${HAS.delivery?`<details><summary>${t('a1')}</summary><p>${t('a1p')}</p></details>`:''}
@@ -513,8 +516,16 @@ function vProduct(id){const p=by(id);if(!p)return vNotFound();
   <div class="gal" id="pgal">${galleryHTML(p)}</div>
   <div class="pp" id="ppanel">${panelHTML(p)}</div></div>
   ${inLooks.length?`<div class="wrap rel">${hd(t('inLooks'))}<div class="lcards">${inLooks.map(l=>lookCard(l).replace('<a ', '<a data-a="fromproduct5" data-pid="'+id+'" data-l="'+l.id+'" ')).join('')}</div></div>`:''}
+  ${(v=>v.length?`<div class="wrap rel">${hd(t('rlIn'))}<div class="rl-r">${v.map(reelCard).join('')}</div></div>`:'')(REELS.filter(v=>v.p.includes(p.id)))}
   <div id="rec6">${recHTML(p)}</div>
  ${(seen=>seen.length?`<div class="wrap rel">${hd(t('seen7'))}<div class="rrow">${seen.map(x=>qaCard(x,'')).join('')}</div></div>`:'')(S.recent.filter(x=>x!==id).map(by).filter(Boolean).slice(0,8))}</section><div class="buybar" id="buybar">${buybarHTML(p)}</div>${footer()}`}
+/* STORE.reels: the shop's own videos, [{id,url,img,views?,uz,ru,p:[product ids]}]. The video opens on Instagram; its clothes open here. */
+const REELS=STORE.reels||[];
+const reelCard=r=>`<a class="rl-c" href="#/reel/${r.id}" data-cur="${x('open')}"><img loading="lazy" decoding="async" src="${src(r.img,'m')}" alt="" width="360" height="640"><i aria-hidden="true"></i><span>${esc(nm(r))}${r.views?`<small>${esc(r.views)}</small>`:''}</span></a>`;
+function vReel(id){const r=REELS.find(a=>String(a.id)===id);if(!r)return vNotFound();
+ return `<section class="page dark">${ptopo(13)}<div class="wrap rl-p"><a class="rl-v" href="${esc(r.url)}" target="_blank" rel="noopener"><img src="${src(r.img,'m')}" alt="" width="360" height="640"><i aria-hidden="true"></i><span class="btn gold">${t('rlGo')}</span></a>
+ <div><h1 class="S">${esc(nm(r))}</h1><p class="lead">${t('rlT')}</p><div class="grid">${r.p.map(by).filter(Boolean).map(card).join('')}</div></div></div>
+ <div class="wrap rel">${hd(t('rlAll'))}<div class="rl-r">${REELS.filter(a=>a!==r).map(reelCard).join('')}</div></div></section>${footer()}`}
 function vNotFound(){return `<section class="page light"><div class="wrap empty"><h1 class="S">${t('nfH')}</h1><p>${t('nfP')}</p><a class="btn dark" href="#/catalog">${t('emptyB')}</a></div></section>`}
 
 /* ================= LOOKS + OUTFIT BUILDER ================= */
@@ -788,7 +799,7 @@ function fitLink(){const p=fitP(),size=sizesOf(p,'').includes(S.fitS)?S.fitS:'';
 function vStore(){const p=fitP(),ph=HOME.storePhotos||[];
  return `<section class="page dark">${ptopo(19)}<div class="wrap st${ph.length?'':' nopic'}">
  ${ph.length?`<div class="st-ph"><div class="ph">${pimg(ph[0],'m',t('storeAlt'))}</div>${ph[1]!=null?`<div class="ph sm2">${pimg(ph[1],'m',t('storeAlt'))}</div>`:''}</div>`:''}
- <div class="st-tx"><h1 class="S">${t('stT')}</h1>${F.addr?`<p class="lead">${t('stL')}</p>`:''}${storeFacts()}${storeActs()}
+ <div class="st-tx"><h1 class="S">${t('stT')}</h1>${F.addr?`<p class="lead">${t('stL')}</p>`:''}${storeFacts()}${storeActs()}${BR.length?`<h2 class="S br-h">${t('brT')}</h2><ul class="brs">${BR.map(b=>brRow(b)).join('')}</ul>`:''}
   ${F.addr&&F.tg&&p?`<div class="fit"><h2 class="S">${t('fitH')}</h2><p>${t('fitP')}</p>
    <div class="fit-r"><label><span>${t('fitWhat')}</span><select id="fitp">${P.map(x=>`<option value="${x.id}"${x.id===p.id?' selected':''}>${esc(nm(x))}</option>`).join('')}</select></label>
    <label><span>${t('size')}</span><select id="fits"><option value="">${t('fitAny')}</option>${p.sizes.map(z=>`<option${S.fitS===z?' selected':''}>${z}</option>`).join('')}</select></label></div>
@@ -892,6 +903,7 @@ const homePic=k=>{if(HOME[k]!=null)return HOME[k];if(k==='hero'||k==='splitLooks
 const homeLook=()=>lookBy(HOME.look)||LOOKS.find(l=>l.img!=null)||null;
 const line1=p=>x('sf')[p.id]||String(S.lang==='ru'?p.dr||p.du:p.du||p.dr).split(/(?<=[.!?])\s/)[0];
 const HOMES={
+ reels(){return REELS.length?`<section class="band dark rl-s">${ptopo(7)}<div class="wrap">${hd(t('rlH'),t('rlP'))}</div><div class="rl-r">${REELS.map(reelCard).join('')}</div></section>`:''},
  hero(){const w=String(STORE.word||NAME).toUpperCase(),letters=[...w].map(c=>c===' '?'<span>&nbsp;</span>':`<span>${esc(c)}</span>`).join(''),im=src(homePic('hero'),'l');
   return `<section class="vhero" id="hero" style="--wk:${Math.min(1.5,7/Math.max(w.length,3)).toFixed(3)}">${topo(3)}<h1 class="vh">${esc(NAME)}. ${t('season')}</h1>
   <div class="h-word S hw" aria-hidden="true">${letters}</div>
@@ -930,7 +942,7 @@ const HOMES={
   ${a}
   ${b}</div></section>`:''}
 };
-const HOMEORD=['hero','new','lines','words','moving','split','look','all','looks','help'],FLAT=['look','help'];
+const HOMEORD=['hero','new','reels','lines','words','moving','split','look','all','looks','help'],FLAT=['look','help','reels'];
 function vHome(){let h='',open=false;(HOME.sections||HOMEORD).forEach(k=>{const b=HOMES[k]?HOMES[k]():'';if(!b)return;const v=!FLAT.includes(k);
   if(v!==open){h+=open?'</div>':'<div class="v3">';open=v}h+=b+'\n'});return h+(open?'</div>':'')+footer()}
 
@@ -1058,7 +1070,7 @@ addEventListener('scroll',()=>{if(cold13&&scrollY>60&&$('#gate').hidden)rest13()
 
 /* ================= ROUTING ================= */
 function parse(){const h=(location.hash||'').replace(/^#\/?/,'').split('?')[0].split('/');let b='';try{b=decodeURIComponent(h[1]||'')}catch(e){}return {a:h[0]||'',b}}
-const VIEWS={'':vHome,catalog:vCatalog,p:vProduct,looks:vLooks,look:vLook,store:vStore,saved:vSaved,checkout:vCheckout,order:vOrder,stylist:vStylist,profile:vProfile13,orders:vOrders12};
+const VIEWS={'':vHome,catalog:vCatalog,p:vProduct,looks:vLooks,look:vLook,store:vStore,saved:vSaved,reel:vReel,checkout:vCheckout,order:vOrder,stylist:vStylist,profile:vProfile13,orders:vOrders12};
 /* brand day / night: index.html sets the class before the first paint, this keeps it in step */
 const NIGHT=()=>!document.documentElement.classList.contains('day');
 function setTheme(m){if((m==='night')===NIGHT())return;
