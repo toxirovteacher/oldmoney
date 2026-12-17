@@ -1,134 +1,35 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Old Money Club — Andijon</title>
-<meta name="description" content="Old Money Club, Andijon butigi. Trikotaj, kardiganlar, ustki kiyim, poyabzal va aksessuarlar. Saytdan buyurtma bering.">
-<meta name="theme-color" content="#F8F6F1">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Old Money">
-<link rel="stylesheet" href="app.css">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1c130d">
+<title>Old Money Club</title>
+<script>(function(){var d='day'==='day';try{d=(localStorage.getItem('oldmoney-theme')||'day')==='day'}catch(e){}document.documentElement.className=d?'day':'night';if(d)document.querySelector('meta[name="theme-color"]').content='#f5f0e6'})()</script>
+<link rel="preload" as="font" type="font/woff2" href="fonts/prata-400-latin.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="fonts/inter-tight-400-latin.woff2" crossorigin>
+<link rel="stylesheet" href="theme.css?v=v3a">
+<link rel="stylesheet" href="app.css?v=v3a">
+<link rel="stylesheet" href="store.css?v=v3a">
 </head>
 <body>
-<header id="hd">
- <a class="brand" href="#/"><b>OLD MONEY</b><span>CLUB · ANDIJON</span></a>
- <nav class="cap"><a href="#/" data-t="nHome"></a><a href="#/catalog" data-t="nCat"></a><a href="#/looks" data-t="nLooks"></a><a href="#/boutique" data-t="nBout"></a></nav>
- <div class="hr cap"><div class="lang"><button data-l="uz">UZ</button> <button data-l="ru">RU</button></div><a class="ord" href="#/orders" data-t="orders"></a><a class="bagb" href="#/bag"><span data-t="bag"></span><i class="bagN">0</i></a></div>
-</header>
-
-<main id="home">
-<section id="rail">
- <div class="mast"><h1 class="serif"><span>Old</span> <span style="transition-delay:.08s">Money</span> <span style="transition-delay:.16s">Club</span></h1><p class="cap" data-t="season"></p></div>
- <div class="wireWrap"><div class="wire"></div><div class="track" id="track"></div></div>
- <div class="railBar">
-  <div class="filters" id="filters"></div>
-  <div class="hint cap"><a href="#/catalog" style="text-decoration:underline;text-underline-offset:4px" data-t="seeAll"></a><div class="prog"><i id="prog"></i></div></div>
- </div>
-</section>
-
-<section class="sec" id="looks">
- <div class="sh reveal"><h2><span class="num cap">02</span><br><span data-t="looksH"></span></h2><p data-t="looksP"></p></div>
- <div class="lookStage reveal">
-  <div><div class="plate" id="plate"></div><div class="lineup" id="lineup"></div></div>
-  <div class="inlook">
-   <span class="cap" style="color:var(--mute)" data-t="inLook"></span>
-   <h3 id="lookName"></h3>
-   <div id="lookRows"></div>
-   <div class="tot"><span data-t="total"></span><b id="lookTot"></b></div>
-   <button class="btn wide" id="lookAdd" data-t="addLook"></button>
-  </div>
- </div>
-</section>
-
-<section class="sec" id="table">
- <div class="sh reveal"><h2><span class="num cap">03</span><br><span data-t="tableH"></span></h2><p data-t="tableP"></p></div>
- <div class="table reveal"><div class="tableTrack" id="tableTrack"></div></div>
- <div class="surface"></div>
-</section>
-
-<section class="sec" id="boutique">
- <div class="sh reveal"><h2><span class="num cap">04</span><br><span data-t="boutH"></span></h2><p data-t="boutP"></p></div>
- <div class="bout reveal">
-  <div class="big"><img src="l/kardigan-kok-shim.webp" alt="" style="object-position:50% 30%"></div>
-  <div class="facts">
-   <div class="fact"><span class="cap" data-t="addrL"></span><p data-t="addr"></p></div>
-   <div class="fact"><span class="cap" data-t="telL"></span><p><a href="tel:+998993333326">+998 99 333 33 26</a></p></div>
-   <div class="fact"><span class="cap">Telegram · Instagram</span><p><a href="https://t.me/oldmoneyclbandijon" target="_blank" rel="noopener">@oldmoneyclbandijon</a><br><a href="https://instagram.com/oldmoneyclb.andijon" target="_blank" rel="noopener">@oldmoneyclb.andijon</a></p></div>
-   <a class="btn ghost" href="https://www.google.com/maps/search/?api=1&query=Old+Money+Club+Andijon" target="_blank" rel="noopener" data-t="map"></a>
-  </div>
- </div>
-</section>
-<footer class="cap"><span>© Old Money Club · Andijon</span><span data-t="foot"></span></footer>
-</main>
-
-<div class="screen" id="scCat"><div class="scr">
- <div class="scrH"><h2 data-t="catH"></h2><span class="count cap" id="catCount"></span></div>
- <div class="toolbar"><div class="filters" id="catF"></div><select class="sort" id="sort" aria-label="sort"><option value="new"></option><option value="lo"></option><option value="hi"></option></select></div>
- <div class="grid" id="grid"></div>
-</div></div>
-
-<div class="screen" id="scBag"><div class="scr">
- <div class="scrH"><h2 data-t="bagH"></h2><span class="count cap" id="bagCount"></span></div>
- <div id="bagBody"></div>
-</div></div>
-
-<div class="screen" id="scCk"><div class="scr">
- <a class="back cap" href="#/bag">← <span data-t="toBag"></span></a>
- <div class="scrH"><h2 data-t="ckH"></h2></div>
- <div class="two">
-  <form id="ckForm" novalidate>
-   <div class="ckH"><i>1</i><span data-t="ck1"></span></div>
-   <div class="fld" id="fName"><label class="cap" for="iName" data-t="fName"></label><input id="iName" autocomplete="name" maxlength="60"><p class="err" data-t="eName"></p></div>
-   <div class="fld" id="fPhone"><label class="cap" for="iPhone" data-t="fPhone"></label><div class="ph"><span>+998</span><input id="iPhone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="90 123 45 67" maxlength="14"></div><p class="err" data-t="ePhone"></p></div>
-   <div class="ckH"><i>2</i><span data-t="ck2"></span></div>
-   <div class="meth"><button type="button" data-m="delivery"><b data-t="mDel"></b><small data-t="mDelS"></small></button><button type="button" data-m="pickup"><b data-t="mPick"></b><small data-t="mPickS"></small></button></div>
-   <div class="fld" id="fAddr"><label class="cap" for="iAddr" data-t="fAddr"></label><textarea id="iAddr" maxlength="400" autocomplete="street-address"></textarea><p class="err" data-t="eAddr"></p></div>
-   <div class="fld"><label class="cap" for="iCom" data-t="fCom"></label><textarea id="iCom" maxlength="500" style="height:70px"></textarea></div>
-   <div class="ckH"><i>3</i><span data-t="ck3"></span></div>
-   <p class="note" style="margin:0 0 18px;font-size:13px" data-t="payNote"></p>
-   <button class="btn wide" id="send" type="submit" data-t="send"></button>
-   <div class="formErr" id="formErr"></div>
-  </form>
-  <aside class="summary"><span class="cap" style="color:var(--mute)" data-t="yourOrder"></span><div id="ckLines" style="margin-top:12px"></div><div class="r b"><span data-t="total"></span><b id="ckTot"></b></div></aside>
- </div>
-</div></div>
-
-<div class="screen" id="scDone"><div class="scr"><div class="done" id="doneBody"></div></div></div>
-
-<div class="screen" id="scOrd"><div class="scr">
- <div class="scrH"><h2 data-t="ordH"></h2><button class="cap count" id="ordRef" data-t="refresh"></button></div>
- <div id="ordBody"></div>
-</div></div>
-
-<div class="veil" id="veil"></div>
-<aside class="sheet" id="sheet" aria-hidden="true">
- <div class="stage" id="stage"><div class="wire2" id="wire2"></div><img id="stImg" alt=""></div>
- <div class="info">
-  <button class="x" id="sx" aria-label="close">×</button>
-  <span class="cap" style="color:var(--mute)" id="pCat"></span>
-  <h3 id="pName"></h3>
-  <div class="price" id="pPrice"></div>
-  <p class="desc" id="pDesc"></p>
-  <div id="colBlock"><div class="lab cap"><span data-t="colour"></span><span id="pCol"></span></div><div class="sw" id="pSw"></div></div>
-  <div id="szBlock"><div class="lab cap"><span data-t="size"></span><span id="pSzL"></span></div><div class="sz" id="pSz"></div></div>
-  <div class="acts"><button class="btn wide" id="pAdd" data-t="add"></button><button class="btn ghost wide" id="pBuy" data-t="buyNow"></button></div>
-  <div class="also" id="also"></div>
- </div>
-</aside>
-<div class="toast" id="toast"></div>
-
-<nav class="tabbar" id="tabbar">
- <a href="#/" data-r=""><svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/></svg><span data-t="tHome"></span></a>
- <a href="#/catalog" data-r="catalog"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg><span data-t="tCat"></span></a>
- <a href="#/looks" data-r="looks"><svg viewBox="0 0 24 24"><path d="M10 5a2 2 0 1 1 2 2v1.5L20 14H4l8-5.5"/><path d="M6 14v6M18 14v6"/></svg><span data-t="tLooks"></span></a>
- <a href="#/bag" data-r="bag"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span data-t="tBag"></span><b class="bd bagN"></b></a>
- <a href="#/orders" data-r="orders"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span data-t="tOrd"></span></a>
-</nav>
-
-<script src="data.js"></script>
-<script src="app.js"></script>
+<a class="skip" href="#app" data-a="skip">К содержимому</a>
+<header id="hd"><a class="brand" href="#/" aria-label="Old Money Club"><img src="img/df51b73b11.svg" alt="Old Money Club" width="null" height="null"><span class="demo" id="demotag">demo</span></a><nav class="hnav" id="hnav" aria-label="Old Money Club"></nav><div class="hact" id="hact"></div></header>
+<main id="app" tabindex="-1"></main>
+<nav id="tab" aria-label="Old Money Club"></nav>
+<div class="ov" id="ov-cart" role="dialog" aria-modal="true" aria-labelledby="cart-h" hidden><div class="ov-bg" data-a="ovclose"></div><aside class="drawer" id="cart"></aside></div>
+<div class="ov" id="ov-size" role="dialog" aria-modal="true" aria-labelledby="size-h" hidden><div class="ov-bg" data-a="ovclose"></div><div class="dlg" id="sizedlg"></div></div>
+<div class="ov" id="ov-lb" role="dialog" aria-modal="true" aria-label="Foto" hidden><div class="lb" id="lb"></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="gate" hidden></div>
+<div class="wipe v3" id="wipe"></div>
+<div class="cur v3" id="cur" aria-hidden="true"><i></i><span id="curl"></span></div>
+<noscript><p style="padding:80px 20px;font:16px sans-serif">Old Money Club demo: JavaScript kerak / нужен JavaScript.</p></noscript>
+<script src="js1.js?v=v3a"></script>
+<script src="store.js?v=v3a"></script>
+<script src="photos.js?v=v3a"></script>
+<script src="cuts.js?v=v3a"></script>
+<script src="home.js?v=v3a"></script>
+<script src="app.js?v=v3a"></script>
 </body>
 </html>
