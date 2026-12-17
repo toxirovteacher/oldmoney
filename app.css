@@ -589,7 +589,7 @@ html.lenis,html.lenis body{height:auto}
 .topo path{fill:none;stroke:currentColor;stroke-width:1;opacity:.13;vector-effect:non-scaling-stroke}
 .gate{position:fixed;inset:0;z-index:200;background:var(--ink);display:flex;flex-direction:column;color:var(--ivory);clip-path:inset(0% 0% 0% 0%)}
 .gg{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 var(--pad);font-size:10.6vw;line-height:1;pointer-events:none;opacity:0}
-.wipe{position:fixed;inset:0;z-index:150;background:var(--brass);transform:scaleY(0);transform-origin:50% 100%;pointer-events:none}
+.wipe{display:none;position:fixed;inset:0;z-index:150;background:var(--brass);transform:scaleY(0);transform-origin:50% 100%;pointer-events:none}
 .ib{width:44px;height:44px;border-radius:10px;background:var(--brass);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;transition:background .2s,transform .3s}
 .ib svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
 a:hover>.ib,.ib:hover{background:var(--brass-hi);transform:rotate(-45deg)}
