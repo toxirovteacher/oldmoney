@@ -1233,3 +1233,10 @@ html.night .me13 small .ic{color:var(--a11)}
 .rl-c i,.rl-v i{position:absolute;z-index:1;left:50%;top:44%;width:52px;height:52px;margin:-26px;border-radius:50%;background:rgba(255,255,255,.92)}.rl-c i::after,.rl-v i::after{content:'';position:absolute;left:21px;top:16px;border:10px solid transparent;border-left:15px solid #111;border-right:0}
 .rl-p{display:grid;gap:28px}.rl-v{position:relative;display:block;width:min(100%,340px);margin:0 auto;aspect-ratio:9/16;border-radius:16px;overflow:hidden}.rl-v .btn{position:absolute;left:16px;right:16px;bottom:16px;z-index:1}
 @media(min-width:900px){.rl-p{grid-template-columns:340px 1fr;gap:56px;align-items:start}.rl-v{margin:0}}
+
+/* ================= HOME PAGES OF THEIR OWN (stores/<id>/home.js + store.css) ================= */
+.mh{overflow-x:clip}.mh h1,.mh h2,.mh h3{font-weight:400;text-wrap:balance}.mh img{display:block}
+.mh-dots{display:flex;gap:2px;margin-left:-9px}.mh-dots button{width:38px;height:40px;display:grid;place-items:center}.mh-dots i{width:20px;height:20px;border-radius:50%;box-shadow:0 0 0 1px rgba(128,128,128,.6)}.mh-dots [aria-pressed=true] i{box-shadow:0 0 0 3px var(--dotbg,#fff),0 0 0 5px currentColor}
+.mh-fine{font-size:12px;line-height:1.5}.mh-fine p:first-child:not(:last-child){display:flex;gap:22px;margin-bottom:10px;font-size:14px}.mh-fine a,.mh-fine button{min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:3px}
+.mh :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+body[data-r=home]{padding-bottom:0!important}body[data-r=home] #app{padding-bottom:0!important}@media(max-width:999px){.mh>:last-child{padding-bottom:calc(var(--tab) + 34px)!important}}

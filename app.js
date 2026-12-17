@@ -943,7 +943,15 @@ const HOMES={
   ${b}</div></section>`:''}
 };
 const HOMEORD=['hero','new','reels','lines','words','moving','split','look','all','looks','help'],FLAT=['look','help','reels'];
-function vHome(){let h='',open=false;(HOME.sections||HOMEORD).forEach(k=>{const b=HOMES[k]?HOMES[k]():'';if(!b)return;const v=!FLAT.includes(k);
+/* a store may bring a home page of its own: stores/<id>/home.js sets window.MYHOME={html,scenes,enter}. Everything else stays shared. */
+const MY=()=>window.MYHOME||null;
+const lg=(uz,ru)=>S.lang==='ru'?ru:uzq(uz);
+/* last lines of every home page: demo note and small links */
+const fineHTML=()=>`<div class="mh-fine">${HAS.sty||HAS.sizes?`<p>${HAS.sty?`<a href="#/stylist">${t('stylist')}</a>`:''}${HAS.sizes?`<button data-a="sizes" data-tab="mine">${t('mySizes')}</button>`:''}</p>`:''}<p>${t('fine')}</p></div>`;
+const colDots=(p,act)=>p.colors.length>1?`<div class="mh-dots">${p.colors.filter(c=>p.ph[c]&&p.ph[c].length).map((c,i)=>`<button data-a="${act}" data-id="${p.id}" data-c="${c}" aria-pressed="${!i}" aria-label="${esc(nm(p)+': '+colName(c))}"><i style="background:${COL[c].hex}"></i></button>`).join('')}</div>`:'';
+/* colour dot on a home page: swaps the photo in the same box */
+function homeColor(el){const b=el.closest('[data-box]'),p=by(el.dataset.id),c=el.dataset.c,im=$('img[data-pic]',b);im.src=src(p.ph[c][0],im.dataset.pic);$$('[data-a="hcolor"]',b).forEach(x=>x.setAttribute('aria-pressed',x===el));S.sel[p.id]={color:c,vid:'',size:'',err:''}}
+function vHome(){if(MY())return `<div class="mh">${MY().html()}</div>`;let h='',open=false;(HOME.sections||HOMEORD).forEach(k=>{const b=HOMES[k]?HOMES[k]():'';if(!b)return;const v=!FLAT.includes(k);
   if(v!==open){h+=open?'</div>':'<div class="v3">';open=v}h+=b+'\n'});return h+(open?'</div>':'')+footer()}
 
 /* ================= MOTION LIFECYCLE ================= */
@@ -969,10 +977,10 @@ function initLens(){const w=$('#hwin');cancelAnimationFrame(lensRaf);lensRaf=0;i
  w.addEventListener('pointermove',mv);w.addEventListener('pointerdown',mv);w.addEventListener('pointerleave',()=>{st.live=false});
  const loop=()=>{if(!document.contains(w)){lensRaf=0;return}st.x+=(st.tx-st.x)*.12;st.y+=(st.ty-st.y)*.12;w.style.setProperty('--mx',st.x.toFixed(2)+'%');w.style.setProperty('--my',st.y.toFixed(2)+'%');lensRaf=requestAnimationFrame(loop)};
  loop()}
-function heroIn(){if(RM()||!$('#hwin'))return;gsap.timeline({defaults:{ease:'power4.out'}})
+function heroIn(){if(MY()){if(!RM()&&MY().enter&&$('.mh'))ctx?ctx.add(()=>MY().enter()):MY().enter();return}if(RM()||!$('#hwin'))return;gsap.timeline({defaults:{ease:'power4.out'}})
  .from('.hw span',{yPercent:110,opacity:0,duration:1.1,stagger:.05},0).from('#hwin',{clipPath:'inset(100% 0% 0% 0% round 14px)',duration:1.3,ease:'power4.inOut'},.1)
  .from('#hwin img',{scale:1.25,duration:1.8},.1).from('.h-foot>*',{y:20,opacity:0,duration:.8,stagger:.08,clearProps:'transform,opacity'},.9)}
-function homeScenes(){const D=DESK(),on=(q,f)=>{if($(q))f()};
+function homeScenes(){if(MY()){if(MY().scenes)MY().scenes();return}const D=DESK(),on=(q,f)=>{if($(q))f()};
  if($('#hero')){gsap.to('.hw',{yPercent:D?-32:-60,ease:'none',scrollTrigger:{trigger:'#hero',start:'top top',end:'bottom top',scrub:true}});
  gsap.to('#hwin',{yPercent:14,scale:.92,ease:'none',scrollTrigger:{trigger:'#hero',start:'top top',end:'bottom top',scrub:true}})}
  if($('#kin')){gsap.fromTo('.k1',{xPercent:-4},{xPercent:-34,ease:'none',scrollTrigger:{trigger:'#kin',start:'top bottom',end:'bottom top',scrub:.4}});
@@ -1659,5 +1667,6 @@ function fit7(){const inCart=new Set(S.cart.map(l=>l.pid)),seen=new Set(),out=[]
  return out.slice(0,6)}
 ACT.later7=el=>{const k=lineOf(el),r=cartRemove(k);if(!r)return;if(!S.saved.includes(r.pid))S.saved=[r.pid,...S.saved].slice(0,40);S.editKey=null;save();cartChanged();chrome();toast(t('laterT7'))};
 
+ACT.hcolor=homeColor;
 ACT.budget5=()=>{const f=$('#limit5');toEl(f);f.focus({preventScroll:true})};init();
 
