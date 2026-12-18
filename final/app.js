@@ -219,7 +219,7 @@ const NB=' ';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Uzbek apostrophes: o‘ g‘ get U+2018, the tutuq belgisi gets U+2019 (both are in the embedded fonts) */
 const uzq=s=>s.replace(/([OoGg])'/g,'$1‘').replace(/'/g,'’');
-const RM=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const RM=()=>true; /* final demo: calm everywhere, no scroll effects, wipes, custom cursor or smooth-scroll */
 const DESK=()=>innerWidth>=1000;
 const by=id=>P.find(p=>p.id===id);
 const lookBy=id=>LOOKS.find(l=>l.id===id);
@@ -1018,7 +1018,7 @@ function motion(r,nav){motionOff();cancelAnimationFrame(lensRaf);lensRaf=0;if(le
   if($('.vft h2'))gsap.from('.vft h2 span',{yPercent:70,opacity:0,duration:1,ease:'power4.out',stagger:.1,scrollTrigger:{trigger:'.vft',start:'top 75%'}})});
  if(r.a==='')initLens();if(ScrollTrigger.clearScrollMemory)ScrollTrigger.clearScrollMemory('manual');requestAnimationFrame(()=>{ScrollTrigger.refresh();holdY()})}
 /* gold wipe between pages; the page is swapped while the wipe covers the screen */
-function go(){if(!$('#gate').hidden){gateToken++;gateExit?.kill();gateDone()}if(RM()||!MOTION.wipe||typeof gsap==='undefined'){onHash();shownHash=location.hash;if(parse().a===''){if(GATE_OFF())heroIn();else gate()}return}
+function go(){if(!$('#gate').hidden){gateToken++;gateExit?.kill();gateDone()}if(RM()||!MOTION.wipe||typeof gsap==='undefined'){onHash();shownHash=location.hash;if(parse().a===''){if(GATE_OFF()||S.lang)heroIn();else gate()}return}
  if(wiping){navPending=true;return}wiping=true;const w=$('#wipe');
  gsap.timeline({onComplete(){wiping=false;w.style.display='none';if(navPending||location.hash!==shownHash){navPending=false;go()}}}).set(w,{display:'block',transformOrigin:'50% 100%'}).to(w,{scaleY:1,duration:.34,ease:'power3.inOut'})
   .add(()=>{onHash();shownHash=location.hash;if(parse().a===''){if(GATE_OFF())heroIn();else gate()}}).set(w,{transformOrigin:'50% 0%'}).to(w,{scaleY:0,duration:.46,ease:'power3.inOut'},'+=.04')}
@@ -1342,7 +1342,7 @@ function init(){
  render();prev=r;first=false;
  /* The campaign opens on every home entry. Shopping links bypass it. */
 
- if(r.a===''&&!GATE_OFF())gate();
+ if(r.a===''&&!GATE_OFF()&&!S.lang)gate(); /* final demo: the doors only until a language is chosen */
  else{if(fresh&&!["fit","selection","look","compare"].includes(r.a))langbar();else if(!S.visited){S.visited=true;save()}if(r.a==='')heroIn()}
 }
 addEventListener('pageshow',e=>{if(e.persisted&&!parse().a&&$('#gate').hidden&&!GATE_OFF()){toY(0);gate()}});// V5 • shared selection model for the atelier, fitting list and portable links

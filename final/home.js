@@ -59,5 +59,5 @@ return OMC.html()+`<section class="o-war"><div class="o-hd"><h1>${lg("O'zingiz k
 <section class="o-bk"><h2>${lg("Narxlar daftari","Книга цен")}</h2><div class="o-tb">${LIVE.map(c=>`<button data-a="obk" data-c="${c}" aria-pressed="${c===bk}">${t('c_'+c)}</button>`).join('')}</div><ul id="o-bk">${book()}</ul></section>
 <section class="o-tray" aria-label="${esc(t('c_acc'))}">${[['soat','p676-1'],['galstuk','p800-2'],['kozoynak','p849-2'],['barsetka','p637-0'],['kamar','p716-1']].map(([id,im])=>{const p=by(id);return `<a href="#/p/${id}"><img src="${src(im,'m')}" alt="" loading="lazy" width="720" height="960"><span>${esc(nm(p))}<b>${shortPrice(p)}</b></span></a>`}).join('')}</section>
 <footer class="o-end"><h2>${lg("Hokimiyat to'g'risida","Напротив хокимията")}</h2><p>${esc(addr())}</p><p><a href="tel:${F.tel}">${F.telShow}</a></p>${tga(t('qHello'),'btn o-b',t('stB'))}${fineHTML()}</footer>`},
-enter(){gsap.from('.o-fr',{opacity:0,scale:1.06,duration:.9,delay:.5,ease:'power2.out'});$$('.o-r').forEach((r,k)=>gsap.from(r,{xPercent:k%2?-70:70,duration:1.25,ease:'power3.out',delay:k*.1,clearProps:'transform'}))}
+enter(){}  /* final demo: no entrance animation */
 }})();

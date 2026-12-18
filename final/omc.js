@@ -28,57 +28,51 @@ const walls=()=>{const ids=LOOKS.map(l=>l.id);return [...W_ORDER.filter(i=>ids.i
 const lookSum=l=>l.slots.reduce((n,s)=>n+(by(s.pid).price||0),0);
 const wallHTML=()=>`<div class="wl-list">${walls().map((l,n)=>`<article class="wl" aria-labelledby="wl-${l.id}">
  <div class="wl-ph"><img src="${src(l.img,'l')}" alt="" width="720" height="960" ${n?'loading="lazy"':'fetchpriority="high"'} draggable="false">
-  ${l.slots.map(s=>{const p=by(s.pid),h=l.hs&&l.hs[s.k];if(!h)return '';return `<button class="wl-dot" style="left:${h[0]}%;top:${h[1]}%" data-a="qpiece" data-id="${p.id}" data-c="${s.color}" aria-label="${esc(nm(p)+', '+money(p.price))}"><i></i></button>`}).join('')}
-  <span class="wl-n">${n+1} / ${walls().length}</span></div>
+  ${l.slots.map((s,j)=>{const p=by(s.pid),h=l.hs&&l.hs[s.k];if(!h)return '';return `<button class="wl-dot" style="left:${h[0]}%;top:${h[1]}%" data-a="qpiece" data-id="${p.id}" data-c="${s.color}" aria-label="${esc(nm(p)+', '+money(p.price))}"><i>${j+1}</i></button>`}).join('')}</div>
  <div class="wl-in"><h3 id="wl-${l.id}">${esc(nm(l))}</h3>
-  <ul>${l.slots.map(s=>{const p=by(s.pid),k=pic(p,s.color);return `<li><button data-a="qpiece" data-id="${p.id}" data-c="${s.color}"><span class="th${isCut(k)?' cut':''}"><img src="${src(k,'t')}" alt="" loading="lazy" width="120" height="160"></span><span class="nm"><em>${esc(nm(p))}</em><small>${esc(colName(s.color))}</small></span><b>${num(p.price)}</b>${arrow(1)}</button></li>`}).join('')}</ul>
+  <ul>${l.slots.map((s,j)=>{const p=by(s.pid),k=pic(p,s.color);return `<li><button data-a="qpiece" data-id="${p.id}" data-c="${s.color}"><span class="no">${j+1}</span><span class="ogt${isCut(k)?' cut':''}"><img src="${src(k,'t')}" alt="" loading="lazy" width="120" height="160"></span><span class="nm"><em>${esc(nm(p))}</em><small>${esc(colName(s.color))}</small></span><b>${num(p.price)}</b></button></li>`}).join('')}</ul>
   <button class="qbtn wl-all" data-a="qlook" data-look="${l.id}"><span>${lg('Butun obrazni olish','Взять весь образ')}</span><b>${money(lookSum(l))}</b></button></div>
 </article>`).join('')}</div>`;
 
 /* ================= 2. BIRMA-BIR: one piece at a time on one rail ================= */
 const RAILCAT=['outer','kardigan','knit','shirts','pants','shoes','acc'];
 const cutsOf=id=>(window.CUTS||[]).filter(k=>k.split('__')[0]===id).map(k=>k.split('__')[1]);
-const railItems=()=>{const ids=[...new Set((window.CUTS||[]).map(k=>k.split('__')[0]))].filter(by);
- return ids.map(by).sort((a,b)=>RAILCAT.indexOf(a.cat)-RAILCAT.indexOf(b.cat))};
+const railItems=()=>[...P].sort((a,b)=>RAILCAT.indexOf(a.cat)-RAILCAT.indexOf(b.cat)||a.o-b.o);
 const RS={};                                        /* chosen colour and size per piece in this view */
 const rsOf=p=>RS[p.id]||(RS[p.id]={c:cutsOf(p.id)[0]||p.colors[0]||'',size:''});
 const szBtns=(p,c,cur,act,extra)=>{if(noSize(p))return '';const z=sizesOf(p,c);
- return `<div class="szs" role="group" aria-label="${esc(lg("O'lcham","Размер"))}">${z.map(v=>`<button data-a="${act}" ${extra} data-v="${esc(v)}" aria-pressed="${cur===v}">${esc(v)}</button>`).join('')}<button class="hlp" data-a="${act}" ${extra} data-v="${HELP}" aria-pressed="${cur===HELP}">${lg('Bilmayman','Не знаю')}</button></div>`};
+ return `<div class="ogs" role="group" aria-label="${esc(lg("O'lcham","Размер"))}">${z.map(v=>`<button data-a="${act}" ${extra} data-v="${esc(v)}" aria-pressed="${cur===v}">${esc(v)}</button>`).join('')}<button class="hlp" data-a="${act}" ${extra} data-v="${HELP}" aria-pressed="${cur===HELP}">${lg('Bilmayman','Не знаю')}</button></div>`};
 const slideIn=p=>{const r=rsOf(p),k=pic(p,r.c),cut=isCut(k);if(!r.size)r.size=mySize(p,r.c);
  return `<div class="rl-h${cut?'':' ph'}"><img src="${src(k,cut?'m':'m')}" alt="${esc(nm(p)+', '+colName(r.c).toLowerCase())}" width="720" height="960" loading="lazy" draggable="false"></div>
  <div class="rl-in"><p class="rl-k">${esc(t('c_'+p.cat))}</p><h3>${esc(nm(p))}</h3><p class="rl-p">${money(p.price)}</p>
   ${p.colors.length>1?`<div class="cls" role="group" aria-label="${esc(lg('Rang','Цвет'))}">${p.colors.map(c=>`<button data-a="rlc" data-id="${p.id}" data-c="${c}" aria-pressed="${c===r.c}" aria-label="${esc(colName(c))}" style="--c:${COL[c].hex}"></button>`).join('')}<span>${esc(colName(r.c))}</span></div>`:`<p class="rl-c1">${esc(colName(r.c))}</p>`}
   ${szBtns(p,r.c,r.size,'rlz',`data-id="${p.id}"`)}
   <div class="rl-act"><button class="qbtn" data-a="qrail" data-id="${p.id}">${lg('Buyurtma berish','Заказать')}</button><a class="rl-more" href="#/p/${p.id}" data-a="omore" data-id="${p.id}">${lg('Batafsil','Подробнее')}</a></div></div>`};
-const railHTML=()=>{const it=railItems();return `<div class="rl"><i class="rl-line" aria-hidden="true"></i>
+const railHTML=()=>{const it=railItems();return `<div class="rl">
  <div class="rl-t" id="rl-t">${it.map((p,i)=>`<section class="rl-s" data-id="${p.id}" aria-label="${esc((i+1)+' / '+it.length+': '+nm(p))}">${slideIn(p)}</section>`).join('')}</div>
- <div class="rl-nav"><button class="rl-ar" data-a="rlstep" data-d="-1" aria-label="${esc(lg('Oldingi','Предыдущая'))}">${arrow(-1)}</button><span id="rl-n" aria-live="polite">1 / ${it.length}</span><button class="rl-ar" data-a="rlstep" data-d="1" aria-label="${esc(lg('Keyingi','Следующая'))}">${arrow(1)}</button></div></div>`};
+ <div class="rl-nav"><button class="rl-ar" data-a="rlstep" data-d="-1" aria-label="${esc(lg('Oldingi','Предыдущая'))}">${arrow(-1)}</button><button class="rl-ar" data-a="rlstep" data-d="1" aria-label="${esc(lg('Keyingi','Следующая'))}">${arrow(1)}</button></div></div>`};
 const rlIndex=()=>{const tr=$('#rl-t');return tr?Math.round(tr.scrollLeft/tr.clientWidth):0};
-const rlCount=()=>{const tr=$('#rl-t'),n=$('#rl-n');if(tr&&n)n.textContent=(rlIndex()+1)+' / '+tr.children.length};
+const rlCount=()=>{};
 const rlRedraw=id=>{const s=$(`.rl-s[data-id="${id}"]`);if(s)s.innerHTML=slideIn(by(id))};
 
 /* ================= 3. GARDEROB: rows by kind ================= */
-const myLine=()=>GROUPS.map(g=>`<span><small>${esc(nm(g))}</small><b>${esc(S.sizes[g.id]||'—')}</b></span>`).join('');
-const wardHTML=()=>`<div class="gd"><div class="gd-my"><p>${lg("Mening o'lchamim","Мой размер")}</p><div id="gd-my">${myLine()}</div><button class="gd-ch" data-a="sizes" data-tab="mine">${lg("O'zgartirish","Изменить")}</button></div>
+const myLine=()=>GROUPS.map(g=>`<span>${esc(nm(g))} <b>${esc(S.sizes[g.id]||'—')}</b></span>`).join('');
+const wardHTML=()=>`<div class="ogw"><div class="gd-my"><p>${lg("Mening o'lchamim","Мой размер")}</p><div id="gd-my">${myLine()}</div><button class="gd-ch" data-a="sizes" data-tab="mine">${lg("O'zgartirish","Изменить")}</button></div>
  ${LIVE.map(c=>{const ps=P.filter(p=>p.cat===c);return `<section class="gd-r"><header><h3>${esc(t('c_'+c))}</h3><small>${ps.length}</small></header><div class="gd-t">${ps.map(p=>{const k=cardImgs(p)[0],m=mySize(p,p.colors[0]||'');return `<button class="gd-c" data-a="qpiece" data-id="${p.id}" data-c="${p.colors[0]||''}"><span class="gd-im"><img src="${src(k,'t')}" alt="" loading="lazy" width="360" height="480"></span><em>${esc(nm(p))}</em><b>${shortPrice(p)}</b>${p.colors.length>1?`<i class="gd-cs">${p.colors.slice(0,5).map(x=>`<s style="--c:${COL[x].hex}"></s>`).join('')}</i>`:''}</button>`}).join('')}</div></section>`}).join('')}</div>`;
 const myRefresh=()=>{const e=$('#gd-my');if(e)e.innerHTML=myLine()};
 
 /* ================= the switch between the three ================= */
 const VN={wall:['Devor','Стена'],rail:['Birma-bir','По одной'],ward:['Garderob','Гардероб']};
-const VH={wall:["Do'kon devoridagi obrazlar. Kiyimga bosing.","Образы со стены магазина. Нажмите на вещь."],rail:["Har bir kiyim alohida. Suring.","Каждая вещь отдельно. Листайте."],ward:["Hamma kiyim turi bo'yicha.","Все вещи по видам."]};
 const body=()=>view==='rail'?railHTML():view==='ward'?wardHTML():wallHTML();
 const html=()=>{acts();return `<section class="vw" id="vw" data-v="${view}">
- <p class="vw-k">${lg('Andijon butigi · Kuz — Qish 2026','Бутик в Андижане · Осень — Зима 2026')}</p>
  <div class="vw-sw"><div role="tablist" aria-label="${esc(lg("Ko'rinish","Вид"))}">${VIEWS.map(v=>`<button role="tab" data-a="vset" data-v="${v}" aria-selected="${v===view}">${lg(VN[v][0],VN[v][1])}</button>`).join('')}</div></div>
- <p class="vw-h" id="vw-h">${lg(VH[view][0],VH[view][1])}</p>
  <div class="vw-b" id="vw-b">${body()}</div></section>`};
 function wire(){const tr=$('#rl-t');if(tr&&!tr.dataset.on){tr.dataset.on=1;let q=0;tr.addEventListener('scroll',()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;rlCount()})},{passive:true})}
  const ov=$('#ov-size');if(ov&&!ov.dataset.omc){ov.dataset.omc=1;new MutationObserver(myRefresh).observe(ov,{attributes:true,attributeFilter:['hidden']})}}
 function setView(v){if(!VIEWS.includes(v)||v===view)return;view=v;try{localStorage.setItem(VK,v)}catch(e){}ev('view_switch',{view:v});
- const b=$('#vw-b'),w=$('#vw');if(!b)return;w.dataset.v=v;b.innerHTML=body();$('#vw-h').textContent=lg(VH[v][0],VH[v][1]);
+ const b=$('#vw-b'),w=$('#vw');if(!b)return;w.dataset.v=v;b.innerHTML=body();
  $$('.vw-sw button').forEach(x=>x.setAttribute('aria-selected',x.dataset.v===v));wire();
- const top=w.getBoundingClientRect().top+scrollY-($('#hd')?$('#hd').offsetHeight:0);if(scrollY>top)scrollTo({top,behavior:'instant'});
- if(!RM()&&typeof gsap!=='undefined')gsap.from(b,{opacity:0,y:14,duration:.35,ease:'power2.out',clearProps:'all'})}
+ const top=w.getBoundingClientRect().top+scrollY-($('#hd')?$('#hd').offsetHeight:0);if(scrollY>top)scrollTo({top,behavior:'instant'});}
 
 /* ================= THE ORDER SHEET ================= */
 /* Q.lines: [{pid,c,on}] ; Q.sz: size per piece (single) or per size group (look) ; step: size | contact | done */
@@ -95,7 +89,7 @@ function qOpen(lines,opts,opener){const look=opts&&opts.look||null;
  const d=S.draft||{},a=typeof acc13!=='undefined'&&acc13?acc13:null;Q.name=(a&&a.name)||d.name||'';Q.phone=(a&&a.phone)||d.phone||'';
  if(opts&&opts.step)Q.step=opts.step;
  qDraw();OV.open('ov-q',opener);ev('quick_sheet',{kind:look?'look':'piece',from:view,pieces:lines.map(l=>l.pid)})}
-const qRow=l=>{const p=by(l.pid),k=pic(p,l.c),z=sizeFor(l);return `<span class="th${isCut(k)?' cut':''}"><img src="${src(k,'t')}" alt="" width="120" height="160"></span><span class="nm"><em>${esc(nm(p))}</em><small>${esc(colName(l.c))}${z&&!noSize(p)?' · '+esc(z===HELP?lg("o'lcham: do'kon yordam beradi","размер: поможет магазин"):z):''}</small></span><b>${num(p.price)}</b>`};
+const qRow=l=>{const p=by(l.pid),k=pic(p,l.c),z=sizeFor(l);return `<span class="ogt${isCut(k)?' cut':''}"><img src="${src(k,'t')}" alt="" width="120" height="160"></span><span class="nm"><em>${esc(nm(p))}</em><small>${esc(colName(l.c))}${z&&!noSize(p)?' · '+esc(z===HELP?lg("o'lcham: do'kon yordam beradi","размер: поможет магазин"):z):''}</small></span><b>${num(p.price)}</b>`};
 function qSizeHTML(){const one=single(),l0=Q.lines[0],p0=by(l0.pid),k0=pic(p0,l0.c);
  const head=`<header class="qs-hd"><h2 id="q-h">${esc(one?nm(p0):nm(Q.look))}</h2><button class="qs-x" data-a="ovclose" aria-label="${esc(t('close'))}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button></header>`;
  let mid='';
@@ -104,7 +98,7 @@ function qSizeHTML(){const one=single(),l0=Q.lines[0],p0=by(l0.pid),k0=pic(p0,l0
   ${noSize(p0)?'':`<fieldset class="qs-f"><legend>${lg("O'lchamingiz","Ваш размер")}</legend>${szBtns(p0,l0.c,Q.sz.one,'qsz','data-g="one"')}</fieldset>`}`}
  else{mid=`<ul class="qs-ls">${Q.lines.map((l,i)=>`<li class="${l.on?'':'off'}">${qRow(l)}<button class="qs-tg" data-a="qtog" data-i="${i}" aria-pressed="${l.on}" aria-label="${esc((l.on?lg('Olib tashlash: ','Убрать: '):lg("Qo'shish: ",'Добавить: '))+nm(by(l.pid)))}">${l.on?chk:'+'}</button></li>`).join('')}</ul>
   ${needGroups().map(g=>{const ps=onLines().map(l=>by(l.pid)).filter(p=>p.sz===g),z=[...new Set(ps.flatMap(p=>sizesOf(p,'')))],gr=GROUPS.find(x=>x.id===g),list=gr?gr.list.filter(v=>z.includes(v)):z;
-   return `<fieldset class="qs-f"><legend>${esc(gName(g))}</legend><div class="szs" role="group">${list.map(v=>`<button data-a="qsz" data-g="${g}" data-v="${esc(v)}" aria-pressed="${Q.sz[g]===v}">${esc(v)}</button>`).join('')}<button class="hlp" data-a="qsz" data-g="${g}" data-v="${HELP}" aria-pressed="${Q.sz[g]===HELP}">${lg('Bilmayman','Не знаю')}</button></div></fieldset>`}).join('')}`}
+   return `<fieldset class="qs-f"><legend>${esc(gName(g))}</legend><div class="ogs" role="group">${list.map(v=>`<button data-a="qsz" data-g="${g}" data-v="${esc(v)}" aria-pressed="${Q.sz[g]===v}">${esc(v)}</button>`).join('')}<button class="hlp" data-a="qsz" data-g="${g}" data-v="${HELP}" aria-pressed="${Q.sz[g]===HELP}">${lg('Bilmayman','Не знаю')}</button></div></fieldset>`}).join('')}`}
  const demo=STORE.demoSizes?`<p class="qs-note">${lg("O'lchamlar namuna uchun. Aniq o'lchamni do'kon aytadi.","Размеры для примера. Точный размер скажет магазин.")}</p>`:'';
  const n=onLines().length;
  return head+`<div class="qs-b">${mid}${demo}<p class="qs-err" role="alert"${Q.err?'':' hidden'}>${esc(Q.err)}</p></div>
@@ -129,7 +123,7 @@ function qDraw(focus){const e=$('#qs');if(!e||!Q)return;e.dataset.step=Q.step;e.
  if(Q.err){const r=$('.qs-err',e);if(r)requestAnimationFrame(()=>r.scrollIntoView({block:'nearest'}))}
  if(focus){const f=$(focus,e)||$('h2',e);if(f){if(f.tagName==='H2')f.tabIndex=-1;f.focus({preventScroll:true})}}}
 function qNext(){const miss=single()?(!noSize(by(Q.lines[0].pid))&&!Q.sz.one):needGroups().some(g=>!Q.sz[g]);
- if(miss){Q.err=lg("O'lchamni tanlang yoki «Bilmayman»ni bosing.","Выберите размер или нажмите «Не знаю».");qDraw('.szs button');return}
+ if(miss){Q.err=lg("O'lchamni tanlang yoki «Bilmayman»ni bosing.","Выберите размер или нажмите «Не знаю».");qDraw('.ogs button');return}
  Q.err='';Q.step='contact';qDraw(Q.name?'#q-ph':'#q-name');ev('quick_sheet_next',{pieces:onLines().length})}
 async function qSend(){if(Q.busy)return;const ne=validName(Q.name),p=normPhone(Q.phone);
  if(ne){Q.err=lg('Ismingizni yozing.','Напишите ваше имя.');qDraw('#q-name');return}
@@ -142,7 +136,7 @@ async function qSend(){if(Q.busy)return;const ne=validName(Q.name),p=normPhone(Q
  try{const rec=await post12(o);done12(rec);if(S.draft){S.draft.name=o.name;S.draft.phone=o.phoneShow}save();Q.rec=rec;Q.busy=false;Q.step='done';qDraw('h2');ev('quick_order_placed',{ref:rec.ref,pieces:lines.length,help})}
  catch(x){Q.busy=false;Q.err=x&&x.message==='sold'?lg("Kechirasiz, bu kiyim hozir qolmagan. Do'konga yozing.","Извините, этой вещи сейчас нет. Напишите в магазин."):lg("Yuborilmadi. Internetni tekshirib, qayta bosing.","Не отправилось. Проверьте интернет и нажмите ещё раз.");qDraw()}}
 function qCart(){const lines=onLines().map(l=>({pid:l.pid,vid:'',color:l.c,size:sizeFor(l),qty:1}));
- if(lines.some(l=>!l.size||l.size===HELP)){Q.err=lg("Savat uchun o'lchamni tanlang. Bilmasangiz, «Buyurtma berish»ni bosing — do'kon yordam beradi.","Для корзины выберите размер. Если не знаете, нажмите «Заказать» — магазин поможет.");qDraw('.szs button');return}
+ if(lines.some(l=>!l.size||l.size===HELP)){Q.err=lg("Savat uchun o'lchamni tanlang. Bilmasangiz, «Buyurtma berish»ni bosing — do'kon yordam beradi.","Для корзины выберите размер. Если не знаете, нажмите «Заказать» — магазин поможет.");qDraw('.ogs button');return}
  if(!cartAdd(lines)){Q.err=lg("Savatga qo'shilmadi.","Не добавилось в корзину.");qDraw();return}
  updCounts();OV.close('ov-q');toast(lg("Savatga qo'shildi","Добавлено в корзину"),{a:'cart',l:lg('Savat','Корзина')})}
 
