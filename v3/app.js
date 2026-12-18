@@ -309,7 +309,7 @@ const fmtR=r=>r.ask?(r.max?fmtR(Object.assign({},r,{ask:0}))+' + '+t('askP').toL
 const keyOf=l=>[l.pid,l.vid,l.color,l.size].join('|');
 function mergeLine(l){const f=S.cart.find(c=>keyOf(c)===keyOf(l));if(f)f.qty=Math.min(20,f.qty+l.qty);else S.cart.push(l)}
 /* all-or-nothing: if one line is invalid nothing is added */
-function cartAdd(lines){const c=lines.map(cleanLine);if(!c.length||c.some(x=>!x))return false;c.forEach(mergeLine);save();return true}
+function cartAdd(lines){const c=lines.map(cleanLine);if(!c.length||c.some(x=>!x))return false;c.forEach(mergeLine);save();try{window.posthog&&posthog.capture('add_to_cart',{items:c.length,products:c.map(l=>l.pid),lang:S.lang})}catch(e){}return true}
 function cartQty(key,d){const l=S.cart.find(c=>keyOf(c)===key);if(!l)return;l.qty=Math.max(1,Math.min(20,l.qty+d));save()}
 function cartRemove(key){const i=S.cart.findIndex(c=>keyOf(c)===key);if(i<0)return null;const l=S.cart.splice(i,1)[0];save();return {l,i}}
 function cartPatch(key,patch){const i=S.cart.findIndex(c=>keyOf(c)===key);if(i<0)return null;
@@ -744,8 +744,8 @@ const have12=l=>{const p=by(l.pid);return qtyOf(p,vOf(p,l.color,l.vid),l.size)};
 const short12=l=>{const q=have12(l);return q!=null&&q<l.qty};
 function btn12(){$$('.send12').forEach(b=>{b.disabled=busy12;b.textContent=t(busy12?'sending12':'send12')})}
 /* the order is in the shop: remember it here and forget the waiting copy */
-function done12(rec){pend12=null;keepPend();Object.assign(rec,acc13?{u:acc13.phone,g:false}:{u:'',g:true});saveOrders12([rec,...orders12().filter(x=>x.ref!==rec.ref)])}
-async function send12(){const d=S.draft,p=normPhone(d.phone);busy12=true;d.fail='';const e=$('#sende12');if(e)e.hidden=true;btn12();
+function done12(rec){try{window.posthog&&posthog.capture('order_placed',{ref:rec.ref,total:rec.total,lang:S.lang})}catch(e){}pend12=null;keepPend();Object.assign(rec,acc13?{u:acc13.phone,g:false}:{u:'',g:true});saveOrders12([rec,...orders12().filter(x=>x.ref!==rec.ref)])}
+async function send12(){try{window.posthog&&posthog.capture('checkout_submit',{lang:S.lang})}catch(e){}const d=S.draft,p=normPhone(d.phone);busy12=true;d.fail='';const e=$('#sende12');if(e)e.hidden=true;btn12();
  const o={method:d.method,name:d.name.trim(),phoneShow:p.show,phone:p.e164,address:d.method==='delivery'?d.address.trim().slice(0,400):'',comment:d.comment.trim().slice(0,500),lines:S.cart.map(l=>Object.assign({},l))};
  try{await prev12(o);await Promise.race([loadStock(),new Promise(r=>setTimeout(r,2500))]);
   /* a retry of an order that may already have arrived must not be stopped by the stock it took itself */
