@@ -13,7 +13,7 @@ Plain HTML, CSS and JavaScript. No libraries, no build step. Open `index.html`.
 | `photos.js` | Photo map: `PHOTOS[id] = [big 720x960, small 400x533]` and the two logo SVGs |
 | `img/` | Only the photos named in `photos.js`, plus the two logos |
 | `fonts/` | Cormorant Garamond 500/600 and Inter Tight 400/500 (Latin + Cyrillic) |
-| `owner.html`, `owner.css`, `owner.js` | The owner page, rebuilt for v4 (the old one is still in `final/`) |
+| `owner.html`, `owner.css`, `owner.js` | The owner page, rebuilt for v4 with two looks (the old one is still in `final/`) |
 
 ## Rules this version follows
 
@@ -41,15 +41,18 @@ Plain HTML, CSS and JavaScript. No libraries, no build step. Open `index.html`.
 
 Open `owner.html` and enter the owner code. The code is kept only in that browser tab, never in a file.
 
-Three layouts from one page:
+It is a work tool, so it does not look like the shop: a light ground, white cards, a wine menu with the gold logo, one sans typeface (Inter Tight), an icon on every tab and a colour for every order status.
 
-- **Big screen (1500px and wider, the shop's 27-inch):** the page does not scroll. Queue on the left, the open order in the middle, the customer on the right. Text grows with the screen (16px, 17px from 1500px, 19px from 2200px).
-- **Laptop (1000 to 1499px):** queue on the left, the order and the customer in one pane on the right.
-- **Phone:** the list, then one order with "call" and the next step fixed at the bottom.
+Two looks, one page. The switch "Ko'rinish: Panel | Doska" is in the header on a big screen. `owner.html?look=panel` and `owner.html?look=board` open one directly. The choice is remembered in the browser.
+
+- **A, Panel:** wine side menu, four number tiles (new, in progress, today's sales, sold-out sizes), then the queue, the open order and the customer side by side (three columns from 1500px, two on a laptop). The page does not scroll, each pane does.
+- **C, Doska (board):** wine top bar, one column for each step (Yangi, Tasdiqlandi, Qadoqlandi, Yetkazishga berildi, Yetkazildi), a button on every card that does its next step, the open order in a panel on the right. "Bekor qilingan" shows the cancelled column.
+- **Phone (below 1000px), both looks:** the list, then one order with "call" and the next step fixed at the bottom.
+- Text grows with the screen (16px, 17px from 1500px, 19px from 2200px).
 
 Tabs:
 
-- **Buyurtmalar:** filters (all, new, in progress, done, cancelled) and search by number, name or phone. The order: steps, next-step button, cancel (two taps), print, every piece with photo, colour, size and stock left. The customer: what to settle on the call, name, phone, Telegram, copy, their other orders, address, comment, the Telegram text.
+- **Buyurtmalar:** search by number, name or phone. The order: steps, next-step button, cancel (two taps), print, every piece with photo, colour, size and stock left. The customer: what to settle on the call, name, phone, Telegram, copy, their other orders, address, comment, the Telegram text.
 - **Qoldiq:** on a big screen one table (rows are pieces and colours, columns are sizes): type a number or press plus and minus. On a phone a simple list. "Sold out" and "low" filters, search.
 - **Kutayotganlar:** "tell me when it's back" requests.
 - **Bugun:** today's numbers, orders by status, the last 7 days, top pieces, demo reset.
@@ -58,7 +61,7 @@ Keys (read by key position, so they work in the Russian layout too):
 
 | Key | What it does |
 |---|---|
-| Up / Down | previous / next order |
+| Up / Down | previous / next order (on the board also Left / Right between columns) |
 | Enter | the next step of the open order |
 | Z | put the last step back (also the "Qaytarish" button in the toast, 7 seconds) |
 | / | search |
@@ -73,4 +76,5 @@ Other rules:
 
 - It refreshes every 3 seconds. A save waits at most 15 seconds for an answer.
 - All customer text is escaped before it is shown.
-- Checked with 142 automated checks (three panes at 1920 and 2560, keys, the new-order band, the stock table, phone, print) against a local copy of the database rules, not the real database.
+- Checked with 186 automated checks (both looks at 1920 and 2560, laptop, phone, keys, the new-order band, the stock table, print) against a local copy of the database rules, not the real database.
+- When the owner picks one look, the other can be removed: the panel is `ordersBody()` and `body.la` in the CSS, the board is `boardBody()`, `moveBoard()` and `body.lc`.
