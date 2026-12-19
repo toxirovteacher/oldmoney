@@ -1,15 +1,18 @@
 /* Old Money Club, owner page (v4). Plain JavaScript, no libraries.
    Everything about the shop comes from store.js and photos.js. Orders, stock and "tell me" requests come from the
    server and are read with the owner's code, which is kept only in this tab (sessionStorage), never in a file.
-   Every piece of customer text (name, address, comment, item lines) is escaped before it is shown. */
+   Every piece of customer text (name, address, comment, item lines) is escaped before it is shown.
+   Big screen (the shop's 27-inch): the queue on the left, the open order in the middle, the customer on the right.
+   Keys: Up/Down choose an order, Enter does the next step, / search, P print, N open the new order, Z undo, 1-4 tabs. */
 (function(){
 'use strict';
-const STORE=window.STORE,PHOTOS=window.PHOTOS||{},SV=STORE.server||null,NAME=STORE.name,OKEY=STORE.id+'-owner',ONE='Standart';
+const STORE=window.STORE,PHOTOS=window.PHOTOS||{},SV=STORE.server||null,NAME=STORE.name,OKEY=STORE.id+'-owner',SKEY=STORE.id+'-owner-snd',ONE='Standart';
 const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const app=$('#app');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uq=t=>String(t||'').replace(/([oOgG])['`’]/g,'$1‘').replace(/'/g,'’');
 const wide=()=>matchMedia('(min-width:1000px)').matches;
+const AC=window.AudioContext||window.webkitAudioContext;
 
 /* ---------- the catalogue: names, order, colours, sizes, photos ---------- */
 const P={},COL=STORE.colors||{},SZ=[];
@@ -23,11 +26,19 @@ function photoId(pid,v){const p=P[pid];if(!p)return '';if(p.models){const m=p.mo
 const thumb=(pid,v)=>{const a=PHOTOS[photoId(pid,v)];return a?`<img src="${esc(a[1]||a[0])}" alt="" width="400" height="533" loading="lazy" decoding="async">`:''};
 const swatch=(pid,v)=>{const p=P[pid];return p&&!p.models&&COL[v]?`<i class="sw" style="background:${esc(COL[v].hex)}"></i>`:''};
 const hasSizes=p=>!!(p&&p.sizes&&p.sizes.length);
+/* the stock table: which sizes are the columns of which pieces */
+const SG=(STORE.sizeGroups||[]).map(g=>({id:g.id,uz:uq(g.uz),list:(g.list||[]).map(String)}));
+const noSz=(STORE.products||[]).filter(p=>!hasSizes(p)),oneCat=noSz.length&&noSz.every(p=>p.cat===noSz[0].cat)&&(STORE.cats||[]).find(c=>c.id===noSz[0].cat);
+const ONE_T=oneCat?uq(oneCat.uz):'O‘lchamsiz';
 /* the customer did not know the size: the site sends words instead of a size */
 const sizeUnknown=it=>{const p=P[it.pid];return hasSizes(p)&&!p.sizes.map(String).includes(String(it.s))};
 
 /* ---------- state ---------- */
 let code='',tab='orders',D={orders:null,stock:null,notify:null},ok=true,timer=0,busy=false,known=null,last={},fresh={},hold=0,drawn=0,pushed=false,listY=0;
+/* unseen: orders that arrived while the page was open and nobody has opened yet. shown: the order drawn now.
+   wr, wAt: a change is being saved / when the last one finished, so an older answer from the server is not drawn over it. */
+let unseen={},undo=null,stAt=0,shown=null,wr=0,wAt=0,base='',ringT=0,rings=0,flashT=0,blocked=false,alertH='',snd=true;
+try{snd=localStorage.getItem(SKEY)!=='0'}catch(e){}
 const S={f:'all',q:'',open:null,sf:'all',sq:'',sure:null,armed:false};
 
 /* ---------- orders: words and rules (the same steps as before) ---------- */
@@ -65,22 +76,45 @@ const waitingFor=(pid,v,s)=>waiting().filter(n=>n.pid===pid&&n.color===v&&n.size
 /* ---------- server ---------- */
 function rpc(fn,body){return fetch(SV.u+'/rest/v1/rpc/'+SV.p+'_'+fn,{method:'POST',headers:{apikey:SV.k,Authorization:'Bearer '+SV.k,'Content-Type':'application/json'},body:JSON.stringify(body)})
  .then(r=>{if(r.status===401||r.status===403)throw new Error('forbidden');if(!r.ok)return r.text().then(x=>{throw new Error(/forbidden|42501/.test(x)?'forbidden':'net')});return r.status===204?null:r.json()})}
-let toastT=0;function toast(t){const n=$('#toast');n.textContent=t;n.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{n.hidden=true},2800)}
-let actx=null;function ding(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.value=.08;o.connect(g);g.connect(actx.destination);o.start();o.frequency.setValueAtTime(1320,actx.currentTime+.09);o.stop(actx.currentTime+.2)}catch(e){}}
+const wrpc=(fn,body)=>{wr++;return rpc(fn,body).finally(()=>{wr--;wAt=Date.now()})};
+/* u: the step that can be put back (the toast then carries a "Qaytarish" button) */
+let toastT=0;function toast(t,u){const n=$('#toast');n.innerHTML=esc(t)+(u?'<button data-a="undo">Qaytarish</button>':'');n.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{n.hidden=true;if(u&&undo===u)undo=null},u?7000:2800)}
+/* sound: three rising notes for a new order, two soft ones for a "tell me" request. A browser plays sound only after
+   the first click or key on the page; until then the button in the header says so. */
+let actx=null;
+function chime(soft){if(!snd||!AC)return;try{actx=actx||new AC();if(actx.state==='suspended')actx.resume();
+  if(actx.state!=='running'){if(!blocked){blocked=true;chrome()}return}
+  const t0=actx.currentTime,vol=soft?.12:.35;(soft?[[880,0],[1318.51,.12]]:[[880,0],[1108.73,.17],[1318.51,.34]]).forEach(x=>{const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=x[0];
+   g.gain.setValueAtTime(.0001,t0+x[1]);g.gain.exponentialRampToValueAtTime(vol,t0+x[1]+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+x[1]+.6);o.connect(g);g.connect(actx.destination);o.start(t0+x[1]);o.stop(t0+x[1]+.65)})}catch(e){}}
+function unlock(){if(!AC)return;try{actx=actx||new AC();if(actx.state==='suspended'){const p=actx.resume();if(p&&p.then)p.then(()=>{if(blocked){blocked=false;chrome()}})}}catch(e){}}
+/* a new order: the band stays, the sound repeats (at most ten times) and the tab title flashes until it is opened */
+const unseenList=()=>(D.orders||[]).filter(o=>unseen[o.id]).sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+function stopRing(){clearInterval(ringT);ringT=0;if(flashT){clearInterval(flashT);flashT=0;document.title=base}}
+function ringStart(){chime();rings=0;clearInterval(ringT);ringT=setInterval(()=>{if(!Object.keys(unseen).length||++rings>10){clearInterval(ringT);ringT=0;return}chime()},12000);
+ if(!flashT){let on=false;flashT=setInterval(()=>{on=!on;document.title=on?'● Yangi buyurtma':base},900)}}
+function alertDraw(came){const a=unseenList(),n=$('#alert');if(!a.length){if(alertH){alertH='';n.innerHTML='';n.hidden=true}stopRing();return}
+ const o=a[0],h=`<button class="al" data-a="seenew"><span class="al-k"><i class="al-dot"></i>Yangi buyurtma</span><b>${esc(o.ref)}</b><span class="al-who">${esc(o.name)} · ${esc(o.total)}</span>${a.length>1?`<span class="al-n">${a.length} ta yangi</span>`:''}<span class="al-go">Ochish</span></button>`;
+ if(h!==alertH){alertH=h;n.innerHTML=h}n.hidden=false;if(came){n.classList.remove('in');void n.offsetWidth;n.classList.add('in')}}
 function copy(t){const done=()=>toast('Nusxa olindi'),old=()=>{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');done()}catch(e){}a.remove()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,old);else old()}
-function setStatus(o,s){const prev=o.status;o.status=s;S.sure=null;draw();
- rpc('owner_set_status',{p_key:code,p_id:o.id,p_status:s}).then(()=>{toast(o.ref+': '+stName(o));last={};poll(true)}).catch(()=>{o.status=prev;draw();toast('Saqlanmadi, qayta urining')})}
-function setQty(r,q){q=Math.max(0,Math.min(999,q));const prev=r.qty;r.qty=q;draw();
- rpc('owner_set_stock',{p_key:code,p_pid:r.pid,p_color:r.color,p_size:r.size,p_qty:q}).then(()=>{last.stock='';const n=waitingFor(r.pid,r.color,r.size);if(prev===0&&q>0&&n)toast(n+' kishi shu o‘lchamni kutmoqda: «Kutayotganlar»da xabar bering')})
- .catch(()=>{r.qty=prev;draw();toast('Saqlanmadi, qayta urining')})}
+function setStatus(o,s,noUndo){const prev=o.status;if(prev===s)return;o.status=s;S.sure=null;stAt=Date.now();delete unseen[o.id];alertDraw();draw();
+ wrpc('owner_set_status',{p_key:code,p_id:o.id,p_status:s}).then(()=>{undo=noUndo?null:{id:o.id,prev};toast(o.ref+': '+stName(o),undo);last={};poll(true)}).catch(()=>{o.status=prev;draw();toast('Saqlanmadi, qayta urining')})}
+/* the table is corrected cell by cell, so the cell being typed in keeps its cursor; the phone list is drawn again */
+const stockDraw=()=>{if($('table.stk',app))patchStock();else draw()};
+function setQty(r,q){q=Math.max(0,Math.min(999,q));const prev=r.qty;if(q===prev){stockDraw();return}r.qty=q;stockDraw();
+ wrpc('owner_set_stock',{p_key:code,p_pid:r.pid,p_color:r.color,p_size:r.size,p_qty:q}).then(()=>{last.stock='';const n=waitingFor(r.pid,r.color,r.size);if(prev===0&&q>0&&n)toast(n+' kishi shu o‘lchamni kutmoqda: «Kutayotganlar»da xabar bering')})
+ .catch(()=>{r.qty=prev;stockDraw();toast('Saqlanmadi, qayta urining')})}
 
 /* ---------- header: live dot and tabs ---------- */
+let navH='',sndH='';
 function chrome(){const nn=(D.orders||[]).filter(o=>o.status==='new').length,nw=waiting().length;
- document.title=(nn?'('+nn+') ':'')+NAME+' · Admin';
+ base=(nn?'('+nn+') ':'')+NAME+' · Admin';if(!flashT)document.title=base;
  const l=$('#live');l.hidden=false;$('.dot',l).className='dot '+(ok?'on':'off');$('span',l).textContent=ok?'Jonli · har 3 soniyada yangilanadi':'Aloqa yo‘q, qayta urinilmoqda';
- const nav=$('#tabs');nav.hidden=false;
- nav.innerHTML=[['orders','Buyurtmalar',nn],['stock','Qoldiq',0],['wait','Kutayotganlar',nw],['today','Bugun',0]].map(x=>`<button role="tab" data-a="tab" data-t="${x[0]}" aria-selected="${tab===x[0]}">${x[1]}${x[2]?` <i>${x[2]}</i>`:''}</button>`).join('')}
+ /* written only when something changed, so a focused tab keeps its focus */
+ const nav=$('#tabs'),h=[['orders','Buyurtmalar',nn],['stock','Qoldiq',0],['wait','Kutayotganlar',nw],['today','Bugun',0]].map(x=>`<button role="tab" data-a="tab" data-t="${x[0]}" aria-selected="${tab===x[0]}">${x[1]}${x[2]?` <i>${x[2]}</i>`:''}</button>`).join('');
+ nav.hidden=false;if(h!==navH){navH=h;nav.innerHTML=h}
+ const sb=$('#snd'),t=snd?(blocked?'Ovozni yoqish uchun bosing':'Ovoz yoqilgan'):'Ovoz o‘chirilgan',sh=`<i class="dot ${snd&&!blocked?'on':'off'}"></i><span class="lg">${t}</span><span class="sh">Ovoz</span>`;
+ sb.hidden=!AC;sb.setAttribute('aria-pressed',snd?'true':'false');sb.setAttribute('aria-label',t);if(sh!==sndH){sndH=sh;sb.innerHTML=sh}}
 const filters=(a,cur,act)=>`<div class="flt" role="group">${a.map(x=>`<button data-a="${act}" data-f="${x[0]}" aria-pressed="${cur===x[0]}">${x[1]} <i>${x[2]}</i></button>`).join('')}</div>`;
 const search=(id,val,ph)=>`<input class="srch" id="${id}" type="search" value="${esc(val)}" placeholder="${ph}" aria-label="Qidirish" autocomplete="off">`;
 const empty=(h,t)=>`<div class="empty"><b>${h}</b>${t||''}</div>`;
@@ -91,7 +125,7 @@ function orderList(){const q=S.q.trim().toLowerCase(),qd=digits(q);
   .filter(o=>!q||String(o.ref||'').toLowerCase().includes(q)||String(o.name||'').toLowerCase().includes(q)||(qd.length>2&&digits(o.phone).includes(qd)))}
 function current(list){const o=S.open&&(D.orders||[]).find(x=>x.id===S.open);if(!wide())return o||null;return o&&list.includes(o)?o:list[0]||null}
 function row(o,cur){const its=o.items||[],on=cur&&cur.id===o.id;
- return `<button class="or${on?' on':''}${fresh[o.id]?' fresh':''}" data-a="open" data-id="${esc(o.id)}"${on?' aria-current="true"':''}>
+ return `<button class="or${on?' on':''}${fresh[o.id]?' fresh':''}${unseen[o.id]?' unseen':''}" data-a="open" data-id="${esc(o.id)}"${on?' aria-current="true"':''}>
   <span class="or-1"><b>${esc(o.ref)}</b><span>${esc(timeOf(o))}</span></span>
   <span class="or-2"><span>${esc(o.name)}</span><span>${esc(o.total)}</span></span>
   <span class="or-3">${pill(o)}${waitHtml(o)}<span class="or-th">${its.slice(0,4).map(it=>`<i>${thumb(it.pid,it.cv)}</i>`).join('')}${its.length>4?`<em>+${its.length-4}</em>`:''}</span></span></button>`}
@@ -112,40 +146,86 @@ function detail(o){const its=o.items||[],nx=nextOf(o),reg=regOf(o),tg=tgPhone(o.
  const names=a=>[...new Set(a.map(it=>String(it.n||pName(it.pid))))].join(', ');
  const unk=its.filter(sizeUnknown),ask=its.filter(it=>{const p=P[it.pid];return p&&(!p.price||p.priceTo)});
  const sure=S.sure===o.id;
+ const nxb=nx?`data-a="st" data-id="${esc(o.id)}" data-s="${nx[1]}">${nx[0]}</button>`:'';
  return `<article class="od">
+  <div class="od-main">
   <button class="backl" data-a="back">‹ Buyurtmalar</button>
   <header class="od-h"><div class="od-top"><h2 class="od-ref">${esc(o.ref)}</h2><p>${pill(o)}${waitHtml(o)}</p></div>
    <p class="od-meta">${esc(fullTime(o.created_at))} · Mijoz tili: ${o.lang==='ru'?'ruscha':'o‘zbekcha'}</p>${steps(o)}
-   <div class="acts">${nx?`<button class="btn" data-a="st" data-id="${esc(o.id)}" data-s="${nx[1]}">${nx[0]}</button>`:''}
-    ${o.status==='new'?`<a class="btn ghost" href="${esc(telHref(o.phone))}">Qo‘ng‘iroq qilish</a>`:''}
+   <div class="acts">${nx?`<button class="btn nx" ${nxb}`:''}
     ${o.status!=='cancelled'&&o.status!=='delivered'?`<button class="btn ghost" data-a="st" data-id="${esc(o.id)}" data-s="cancelled">${sure?'Aniqmi? Yana bosing':'Bekor qilish'}</button>`:''}
-    ${o.status==='cancelled'?`<button class="btn ghost" data-a="st" data-id="${esc(o.id)}" data-s="new">Qayta ochish</button>`:''}</div></header>
+    ${o.status==='cancelled'?`<button class="btn ghost" data-a="st" data-id="${esc(o.id)}" data-s="new">Qayta ochish</button>`:''}
+    <button class="btn ghost pr" data-a="print">Chop etish</button></div></header>
+  <section class="od-s s-its"><h3>Buyurtma tarkibi</h3><ul class="its">${its.map(item).join('')}</ul><p class="sum"><span>Jami · ${n} ta</span><b>${esc(o.total)}</b></p></section>
+  </div>
+  <aside class="od-side">
   ${o.status==='new'?`<section class="od-s call"><h3>Qo‘ng‘iroqda aniqlang</h3><ul>${unk.length?`<li>O‘lcham: <b>${esc(names(unk))}</b></li>`:''}${ask.length?`<li>Aniq narx: <b>${esc(names(ask))}</b></li>`:''}<li>${o.method==='pickup'?'To‘lov':'Manzil va to‘lov'}</li></ul></section>`:''}
-  <section class="od-s"><h3>Mijoz</h3><p class="who">${esc(o.name)}</p><p><a class="tel" href="${esc(telHref(o.phone))}">${esc(o.phone)}</a>${reg?` <span class="reg">${esc(reg)}</span>`:''}</p>
+  <section class="od-s s-who"><h3>Mijoz</h3><p class="who">${esc(o.name)}</p><p><a class="tel" href="${esc(telHref(o.phone))}">${esc(o.phone)}</a>${reg?` <span class="reg">${esc(reg)}</span>`:''}</p>
    <p class="row">${tg?`<a class="lnk" href="${esc(tg)}" target="_blank" rel="noopener">Telegramda yozish</a>`:''}<button class="lnk" data-a="copy" data-k="phone" data-id="${esc(o.id)}">Raqamni nusxalash</button></p>
    ${others.length?`<h4>Boshqa buyurtmalari</h4><ul class="hist">${others.map(x=>`<li><button data-a="open" data-id="${esc(x.id)}" data-all="1"><b>${esc(x.ref)}</b><span>${esc(ddmm(new Date(x.created_at)))} · ${esc(stName(x))}</span><span>${esc(x.total)}</span></button></li>`).join('')}</ul>`:''}</section>
-  <section class="od-s"><h3>${o.method==='pickup'?'Olib ketish':'Yetkazib berish'}</h3>
-   ${o.method==='pickup'?'<p>Do‘kondan olib ketadi</p>':`<p>${o.address?esc(o.address):'Manzil ko‘rsatilmagan'}</p>${o.address?`<p class="row"><button class="lnk" data-a="copy" data-k="addr" data-id="${esc(o.id)}">Manzilni nusxalash</button></p>`:''}`}
+  <section class="od-s s-del"><h3>${o.method==='pickup'?'Olib ketish':'Yetkazib berish'}</h3>
+   ${o.method==='pickup'?'<p>Do‘kondan olib ketadi</p>':`<p class="addr">${o.address?esc(o.address):'Manzil ko‘rsatilmagan'}</p>${o.address?`<p class="row"><button class="lnk" data-a="copy" data-k="addr" data-id="${esc(o.id)}">Manzilni nusxalash</button></p>`:''}`}
    ${o.comment?`<h4>Izoh</h4><p class="cmt">${esc(o.comment)}</p>`:''}</section>
-  <section class="od-s"><h3>Buyurtma tarkibi</h3><ul class="its">${its.map(item).join('')}</ul><p class="sum"><span>Jami · ${n} ta</span><b>${esc(o.total)}</b></p></section>
-  <section class="od-s tgm"><h3>Telegram xabari</h3><pre>${esc(botText(o))}</pre><p class="row"><button class="lnk" data-a="copy" data-k="msg" data-id="${esc(o.id)}">Xabarni nusxalash</button><button class="lnk" data-a="print">Chop etish</button></p></section></article>`}
+  <section class="od-s tgm"><h3>Telegram xabari</h3><pre>${esc(botText(o))}</pre><p class="row"><button class="lnk" data-a="copy" data-k="msg" data-id="${esc(o.id)}">Xabarni nusxalash</button></p></section>
+  </aside>
+  <div class="mbar"><a class="btn ghost" href="${esc(telHref(o.phone))}">Qo‘ng‘iroq qilish</a>${nx?`<button class="btn" ${nxb}`:''}</div></article>`}
 function ordersBar(){const all=D.orders||[],c=k=>all.filter(o=>GROUP[k].includes(o.status)).length;
  return `<div class="tb">${filters([['all','Hammasi',all.length],['new','Yangi',c('new')],['prog','Jarayonda',c('prog')],['done','Yakunlangan',c('done')],['canc','Bekor qilingan',c('canc')]],S.f,'f')}${search('q',S.q,'Raqam, ism yoki telefon')}</div>`}
 function ordersBody(){const all=D.orders||[];
  if(!all.length)return empty('Hozircha buyurtma yo‘q','Mijoz saytda «Buyurtmani yuborish»ni bosishi bilan buyurtma shu yerda paydo bo‘ladi.');
- const list=orderList(),cur=current(list);
+ /* on the big screen the open order is pinned: a new order arriving must not replace the one being read */
+ const list=orderList(),cur=current(list);if(wide()&&cur)S.open=cur.id;shown=cur?cur.id:null;
  return `<div class="og"><div class="ol" id="ol">${list.length?list.map(o=>row(o,wide()?cur:null)).join(''):'<p class="none">Hech narsa topilmadi</p>'}</div><div class="od-w">${cur?detail(cur):''}</div></div>`}
 
 /* ---------- Stock: stands in for the CRM ---------- */
 function stockBar(){const st=D.stock||[];return `<p class="banner">Bu CRM o‘rnidagi namoyish: qoldiqni o‘zgartirsangiz, mijoz saytida bir necha soniyada yangilanadi. Haqiqiy tizimda qoldiq CRMdan avtomatik keladi.</p>
  <div class="tb">${filters([['all','Hammasi',st.length],['out','Tugagan',st.filter(r=>r.qty<=0).length],['low','Kam qolgan',st.filter(r=>r.qty>0&&r.qty<=2).length]],S.sf,'sf')}${search('sq',S.sq,'Mahsulot nomi')}</div>`}
-function stockBody(){if(!D.stock)return empty('Yuklanmoqda…');const by={},q=S.sq.trim().toLowerCase(),hit=r=>S.sf==='all'||(S.sf==='out'?r.qty<=0:r.qty>0&&r.qty<=2);
+function stockBody(){if(!D.stock)return empty('Yuklanmoqda…');if(wide())return stockTable();const by={},q=S.sq.trim().toLowerCase(),hit=r=>S.sf==='all'||(S.sf==='out'?r.qty<=0:r.qty>0&&r.qty<=2);
  D.stock.forEach(r=>{((by[r.pid]=by[r.pid]||{})[r.color]=by[r.pid][r.color]||[]).push(r)});
  const h=PO.concat(Object.keys(by).filter(k=>!PO.includes(k))).filter(pid=>by[pid]&&(!q||pName(pid).toLowerCase().includes(q)||(P[pid]&&String(P[pid].ru||'').toLowerCase().includes(q)))).map(pid=>{
   const p=P[pid],vs=(p?vOrder(p).filter(v=>by[pid][v]):[]).concat(Object.keys(by[pid]).filter(v=>!p||!vOrder(p).includes(v))).filter(v=>by[pid][v].some(hit));if(!vs.length)return '';
   return `<section class="prod"><h2>${esc(pName(pid))}</h2>${vs.map(v=>`<div class="vrow"><span class="it-ph">${thumb(pid,v)}</span><div><p class="vn">${swatch(pid,v)}${esc(vName(v,pid))}</p><div class="sizes">${by[pid][v].slice().sort((a,b)=>SZ.indexOf(a.size)-SZ.indexOf(b.size)).map(r=>{const n=waitingFor(pid,v,r.size),lab=esc(pName(pid)+', '+vName(v,pid)+', '+r.size),d=`data-a="qty" data-pid="${esc(pid)}" data-v="${esc(v)}" data-z="${esc(r.size)}"`;
    return `<div class="sz${r.qty<=0?' out':r.qty<=2?' low':''}"><span class="l">${esc(r.size)}</span><button ${d} data-d="-1" aria-label="${lab}: bittaga kamaytirish"${r.qty<=0?' disabled':''}>−</button><span class="q">${r.qty}</span><button ${d} data-d="1" aria-label="${lab}: bittaga ko‘paytirish">+</button>${n?`<span class="w">${n} kishi kutmoqda</span>`:''}</div>`}).join('')}</div></div></div>`).join('')}</section>`}).join('');
  return h||'<p class="none">Hech narsa topilmadi</p>'}
+
+/* the big screen: one table. Rows are pieces and colours, columns are sizes; each group of sizes has its own heading row */
+const srow=d=>(D.stock||[]).find(r=>r.pid===d.pid&&r.color===d.v&&r.size===d.z);
+const cls=r=>'c'+(r.qty<=0?' out':r.qty<=2?' low':'');
+function cell(pid,v,z,r,ci){if(!r)return `<td class="c na" data-ci="${ci}"></td>`;
+ const n=waitingFor(pid,v,z),lab=esc(pName(pid)+', '+vName(v,pid)+(z===ONE?'':', '+z)),d=`data-pid="${esc(pid)}" data-v="${esc(v)}" data-z="${esc(z)}"`;
+ return `<td class="${cls(r)}" data-ci="${ci}"><span class="cw"><button class="cm" tabindex="-1" data-a="qty" ${d} data-d="-1" aria-label="${lab}: bittaga kamaytirish"${r.qty<=0?' disabled':''}>−</button><input class="cq" ${d} value="${r.qty}" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="${lab}: soni"><button class="cp" tabindex="-1" data-a="qty" ${d} data-d="1" aria-label="${lab}: bittaga ko‘paytirish">+</button></span>${n?`<small class="w">${n} kishi kutmoqda</small>`:''}</td>`}
+function stockTable(){const by={},q=S.sq.trim().toLowerCase(),hit=r=>S.sf==='all'||(S.sf==='out'?r.qty<=0:r.qty>0&&r.qty<=2);
+ D.stock.forEach(r=>{((by[r.pid]=by[r.pid]||{})[r.color]=by[r.pid][r.color]||{})[r.size]=r});
+ const G=[],grp=(id,title,cols)=>{let g=G.find(x=>x.id===id);if(!g){g={id,title,cols:cols.slice(),prods:[]};G.push(g)}return g};
+ SG.forEach(g=>grp(g.id,g.uz,g.list));
+ PO.concat(Object.keys(by).filter(k=>!PO.includes(k))).forEach(pid=>{if(!by[pid])return;const p=P[pid];
+  if(q&&!(pName(pid).toLowerCase().includes(q)||(p&&String(p.ru||'').toLowerCase().includes(q))))return;
+  const vs=(p?vOrder(p).filter(v=>by[pid][v]):[]).concat(Object.keys(by[pid]).filter(v=>!p||!vOrder(p).includes(v))).filter(v=>Object.values(by[pid][v]).some(hit));if(!vs.length)return;
+  let g;if(!p){g=grp('?','Katalogda yo‘q',[]);vs.forEach(v=>Object.keys(by[pid][v]).forEach(z=>{if(!g.cols.includes(z))g.cols.push(z)}))}
+  else if(!hasSizes(p))g=grp('one',ONE_T,[ONE]);
+  else{const k=p.sizes.map(String),sg=SG.find(x=>x.list.join('|')===k.join('|'));g=sg?grp(sg.id,sg.uz,sg.list):grp('x'+k.join('|'),'Boshqa o‘lchamlar',k)}
+  g.prods.push({pid,vs})});
+ const live=G.filter(g=>g.prods.length);if(!live.length)return '<p class="none">Hech narsa topilmadi</p>';
+ const n=Math.max.apply(null,live.map(g=>g.cols.length));
+ return `<p class="tip">Katakka son yozing yoki <kbd>+</kbd> <kbd>−</kbd> ni bosing. <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> kataklar orasida yuradi, <kbd>Enter</kbd> saqlab pastga tushadi.</p>
+ <table class="stk"><colgroup><col class="k1"><col class="k2">${'<col>'.repeat(n)}</colgroup>${live.map(g=>`<tbody><tr class="gh"><th colspan="2" scope="colgroup">${esc(g.title)}</th>${g.cols.map(c=>`<th class="sc" scope="col">${g.id==='one'?'Soni':esc(c)}</th>`).join('')}${'<th></th>'.repeat(n-g.cols.length)}</tr>${g.prods.map(pr=>pr.vs.map((v,i)=>`<tr class="v${i===pr.vs.length-1?' last':''}">${i?'':`<th class="pn" scope="rowgroup" rowspan="${pr.vs.length}">${esc(pName(pr.pid))}</th>`}<th class="vn" scope="row"><span class="vw"><span class="it-ph">${thumb(pr.pid,v)}</span>${swatch(pr.pid,v)}<span>${esc(vName(v,pr.pid))}</span></span></th>${g.cols.map((z,ci)=>cell(pr.pid,v,z,by[pr.pid][v][z],ci)).join('')}${'<td></td>'.repeat(n-g.cols.length)}</tr>`).join('')).join('')}</tbody>`).join('')}</table>`}
+function patchStock(){const ae=document.activeElement,st=D.stock||[];
+ $$('input.cq',app).forEach(i=>{const r=srow(i.dataset);if(!r)return;const td=i.closest('td');td.className=cls(r);if(!(i===ae&&i.dataset.dirty))i.value=r.qty;$('.cm',td).disabled=r.qty<=0;
+  const n=waitingFor(r.pid,r.color,r.size);let w=$('.w',td);if(n){if(!w){w=document.createElement('small');w.className='w';td.appendChild(w)}w.textContent=n+' kishi kutmoqda'}else if(w)w.remove()});
+ const c={all:st.length,out:st.filter(r=>r.qty<=0).length,low:st.filter(r=>r.qty>0&&r.qty<=2).length};$$('.flt [data-a=sf]').forEach(b=>{const i=$('i',b);if(i)i.textContent=c[b.dataset.f]})}
+function commitCell(el){const r=srow(el.dataset);if(!r)return;const t=el.value.trim();delete el.dataset.dirty;if(!/^\d{1,3}$/.test(t)){el.value=r.qty;return}if(+t!==r.qty)setQty(r,+t);else el.value=r.qty}
+function neighbour(el,dr,dc){const td=el.closest('td'),tr=td.parentNode;
+ if(dc){let t=td;while((t=dc>0?t.nextElementSibling:t.previousElementSibling)){const i=$('input.cq',t);if(i)return i}return null}
+ const rows=$$('tr.v',tr.closest('table'));let i=rows.indexOf(tr);while((i+=dr)>=0&&i<rows.length){const n=$(`td[data-ci="${td.dataset.ci}"] input.cq`,rows[i]);if(n)return n}return null}
+function cellKey(e,el){const k=e.key,c=e.code;
+ if(k==='Escape'){e.preventDefault();const r=srow(el.dataset);if(el.dataset.dirty&&r){el.value=r.qty;delete el.dataset.dirty;el.select()}else el.blur();return}
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ const plus=k==='+'||c==='NumpadAdd'||c==='Equal',minus=k==='-'||c==='NumpadSubtract'||c==='Minus';
+ if(plus||minus){e.preventDefault();const r=srow(el.dataset);if(!r)return;const t=el.value.trim(),b=/^\d{1,3}$/.test(t)?+t:r.qty;delete el.dataset.dirty;setQty(r,b+(plus?1:-1));el.value=r.qty;el.select();return}
+ const dir={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0],Enter:[1,0]}[k];
+ if(dir){e.preventDefault();commitCell(el);const n=neighbour(el,dir[0],dir[1]);if(n)n.focus();else el.select();return}
+ /* the first digit typed replaces the old number, wherever the cursor is; letters never get in */
+ if(k.length===1){if(!/\d/.test(k))e.preventDefault();else if(!el.dataset.dirty)el.select()}}
 
 /* ---------- Waiting list: "Kelganda xabar bering" ---------- */
 function waitBody(){const list=D.notify||[];
@@ -165,66 +245,107 @@ function todayBody(){const all=D.orders||[],live=all.filter(o=>o.status!=='cance
  const mx=Math.max(1,...days.map(x=>x.s)),cnt={};os.forEach(o=>(o.items||[]).forEach(it=>{const k=it.pid+'|'+(it.cv||'');cnt[k]=cnt[k]||{pid:it.pid,v:it.cv||'',n:it.n,q:0};cnt[k].q+=(+it.q||1)}));
  const top=Object.values(cnt).sort((a,b)=>b.q-a.q).slice(0,5),shop=location.href.replace(/owner\.html.*$/,'');
  return `<div class="kpis">${kp.map(x=>`<div class="kpi"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>
- <section class="blk"><h2>Bugun holat bo‘yicha</h2><ul class="sts">${byS.map(x=>`<li><span>${x[0]}</span><b>${x[1]}</b></li>`).join('')}</ul></section>
+ <div class="blks"><section class="blk"><h2>Bugun holat bo‘yicha</h2><ul class="sts">${byS.map(x=>`<li><span>${x[0]}</span><b>${x[1]}</b></li>`).join('')}</ul></section>
  <section class="blk"><h2>Oxirgi 7 kun</h2><ul class="days">${days.map(x=>`<li><span>${WD[x.d.getDay()]}, ${ddmm(x.d)}</span><i><u style="width:${Math.round(x.s/mx*100)}%"></u></i><span>${x.n} ta</span><b>${num(x.s)} so‘m</b></li>`).join('')}</ul>${all.length>=60?'<p class="hint">Faqat oxirgi 60 ta buyurtma hisobga olingan.</p>':''}</section>
- <section class="blk"><h2>Eng ko‘p olinganlar</h2>${top.length?`<ul class="tops">${top.map(x=>`<li><span class="it-ph">${thumb(x.pid,x.v)}</span><span><b>${esc(x.n||pName(x.pid))}</b><small>${swatch(x.pid,x.v)}${esc(P[x.pid]?vName(x.v,x.pid):'')}</small></span><b>${x.q} ta</b></li>`).join('')}</ul>`:'<p>Bugun hali buyurtma yo‘q.</p>'}</section>
+ <section class="blk"><h2>Eng ko‘p olinganlar</h2>${top.length?`<ul class="tops">${top.map(x=>`<li><span class="it-ph">${thumb(x.pid,x.v)}</span><span><b>${esc(x.n||pName(x.pid))}</b><small>${swatch(x.pid,x.v)}${esc(P[x.pid]?vName(x.v,x.pid):'')}</small></span><b>${x.q} ta</b></li>`).join('')}</ul>`:'<p>Bugun hali buyurtma yo‘q.</p>'}</section></div>
  <button class="btn ghost full" data-a="reset">${S.armed?'Barcha buyurtma va so‘rovlar o‘chadi, qoldiq qaytadi. Yana bosing':'Demo holatga qaytarish'}</button>
  <p class="note">Mijoz sayti: <a class="lnk" href="${esc(shop)}" target="_blank" rel="noopener">${esc(shop.replace(/^https?:\/\//,''))}</a></p>`}
 
 /* ---------- draw and poll ---------- */
 const bar=()=>tab==='orders'?(D.orders&&D.orders.length?ordersBar():''):tab==='stock'?stockBar():'';
 const body=()=>tab==='orders'?ordersBody():tab==='stock'?stockBody():tab==='wait'?waitBody():todayBody();
+const foot=()=>`<footer class="qf">${tab==='orders'?'<p class="keys"><span><kbd>↑</kbd><kbd>↓</kbd> buyurtma</span><span><kbd>Enter</kbd> keyingi qadam</span><span><kbd>/</kbd> qidirish</span><span><kbd>P</kbd> chop etish</span><span><kbd>N</kbd> yangi buyurtma</span><span><kbd>Z</kbd> qaytarish</span></p>':''}<p class="note">Namoyish sahifasi. ${esc(NAME)} do‘konining rasmiy tizimi emas.</p></footer>`;
 function keyOf(e){if(!e||!app.contains(e))return null;if(e.id)return '#'+CSS.escape(e.id);const d=e.dataset;if(!d.a)return null;
  return `[data-a="${d.a}"]`+['id','t','f','s','k','pid','v','z','d'].filter(k=>d[k]!=null).map(k=>`[data-${k}="${CSS.escape(d[k])}"]`).join('')}
-/* part: only the list is drawn again, so a search box being typed in is never replaced */
-function draw(part){const a=document.activeElement,k=keyOf(a),ls=$('#ol')?$('#ol').scrollTop:0;drawn=Date.now();chrome();
- if(part&&$('#rg'))$('#rg').innerHTML=body();else app.innerHTML=bar()+`<div id="rg">${body()}</div><p class="note">Namoyish sahifasi. ${esc(NAME)} do‘konining rasmiy tizimi emas.</p>`;
+const PANES=['#ol','.od-main','.od-side','.od-w'];
+/* part: only the list is drawn again, so a search box being typed in is never replaced.
+   Each pane keeps its scroll; the order panes go back to the top when another order is opened. */
+function draw(part){const a=document.activeElement,k=keyOf(a),sc={},was=shown;PANES.forEach(x=>{const e=$(x,app);if(e)sc[x]=e.scrollTop});drawn=Date.now();chrome();
+ document.body.className='t-'+tab;shown=null;
+ if(part&&$('#rg'))$('#rg').innerHTML=body();else app.innerHTML=bar()+`<div id="rg">${body()}</div>`+foot();
  app.className=tab+(tab==='orders'&&S.open&&(D.orders||[]).some(o=>o.id===S.open)?' detail':'');
- const l=$('#ol');if(l)l.scrollTop=ls;if(k&&!part){const e=$(k,app);if(e&&!e.disabled)e.focus({preventScroll:true})}}
-function poll(force){if(busy&&!force)return;busy=true;clearTimeout(timer);
+ PANES.forEach(x=>{if(sc[x]&&(x==='#ol'||shown===was)){const e=$(x,app);if(e)e.scrollTop=sc[x]}});
+ if(k&&!part){const e=$(k,app);if(e&&!e.disabled)e.focus({preventScroll:true})}}
+function poll(force){if(busy&&!force)return;busy=true;clearTimeout(timer);const t0=Date.now();let soon=false;
  Promise.all([rpc('owner_orders',{p_key:code}),rpc('owner_stock',{p_key:code}),rpc('owner_notify',{p_key:code})]).then(r=>{
+  /* this answer was asked for before the last change was saved: it is out of date, ask again */
+  if(wr>0||t0<wAt){soon=true;return}
   ok=true;const jo=JSON.stringify(r[0]),js=JSON.stringify(r[1]),jn=JSON.stringify(r[2]),ch=jo!==last.orders||js!==last.stock||jn!==last.notify;
-  fresh={};if(known)(r[0]||[]).forEach(o=>{if(!known[o.id])fresh[o.id]=1});
-  const nNew=Object.keys(fresh).length,nW=(r[2]||[]).filter(n=>n.status==='waiting').length,oW=waiting().length;
-  if(known&&(nNew||nW>oW)){if(navigator.vibrate)try{navigator.vibrate(nNew?[120,60,120]:80)}catch(e){}ding();toast(nNew?'Yangi buyurtma keldi':'Yangi «Kelganda xabar bering» so‘rovi')}
+  fresh={};let came=0;if(known)(r[0]||[]).forEach(o=>{if(!known[o.id]){fresh[o.id]=1;if(o.status==='new'){unseen[o.id]=1;came++}}});
+  Object.keys(unseen).forEach(id=>{const o=(r[0]||[]).find(x=>x.id===id);if(!o||o.status!=='new')delete unseen[id]});
+  const nW=(r[2]||[]).filter(n=>n.status==='waiting').length,oW=waiting().length,first=!known;
   known={};(r[0]||[]).forEach(o=>{known[o.id]=1});
   D.orders=r[0]||[];D.stock=r[1]||[];D.notify=r[2]||[];last.orders=jo;last.stock=js;last.notify=jn;
-  const ae=document.activeElement,typing=ae&&ae.tagName==='INPUT'&&app.contains(ae);
-  if((ch||Date.now()-drawn>30000)&&Date.now()>hold&&!(ae&&ae.closest&&ae.closest('.sz')))draw(typing);else chrome()})
+  if(came){if(navigator.vibrate)try{navigator.vibrate([120,60,120])}catch(e){}ringStart()}
+  else if(!first&&nW>oW){if(navigator.vibrate)try{navigator.vibrate(80)}catch(e){}chime(true);toast('Yangi «Kelganda xabar bering» so‘rovi')}
+  alertDraw(came);
+  const ae=document.activeElement,typing=ae&&ae.tagName==='INPUT'&&app.contains(ae),inStock=ae&&ae.closest&&ae.closest('.stk,.sz');
+  if(!(ch||Date.now()-drawn>30000)||Date.now()<=hold)chrome();else if(inStock){if($('table.stk',app))patchStock();chrome()}else draw(typing)})
  .catch(e=>{if(e.message==='forbidden'){try{sessionStorage.removeItem(OKEY)}catch(x){}code='';gate('Kod noto‘g‘ri.');return}ok=false;if(!D.orders){D={orders:[],stock:null,notify:[]};draw()}else chrome()})
- .then(()=>{busy=false;if(code)timer=setTimeout(poll,document.hidden?8000:3000)})}
-function start(){known=null;last={};D={orders:null,stock:null,notify:null};app.innerHTML='';poll(true)}
+ .then(()=>{busy=false;if(code)timer=setTimeout(poll,soon?250:document.hidden?8000:3000)})}
+function start(){known=null;last={};unseen={};undo=null;D={orders:null,stock:null,notify:null};app.innerHTML='';poll(true)}
 
 /* ---------- the door: the owner's code ---------- */
 function readCode(){const m=/[#&]k=([A-Za-z0-9]{6,40})/.exec(location.hash);if(m){try{sessionStorage.setItem(OKEY,m[1])}catch(e){}history.replaceState(null,'',location.pathname);return m[1]}try{return sessionStorage.getItem(OKEY)||''}catch(e){return ''}}
-function gate(msg){clearTimeout(timer);$('#tabs').hidden=true;$('#live').hidden=true;app.className='';
+function gate(msg){clearTimeout(timer);unseen={};alertDraw();$('#tabs').hidden=true;$('#live').hidden=true;$('#snd').hidden=true;app.className='';document.body.className='';
  app.innerHTML=`<form class="gate" id="gate"><h2>Admin sahifasi</h2><p>Kirish kodini kiriting.</p><input id="code" type="password" autocomplete="off" aria-label="Kirish kodi"><button class="btn full" type="submit">Kirish</button><p class="err" role="alert">${esc(msg||'')}</p></form>`}
 
-/* ---------- what a tap does ---------- */
+/* ---------- what a tap or a key does ---------- */
 const byId=id=>(D.orders||[]).find(o=>o.id===id);
+function go(t){tab=t;if(!wide())S.open=null;S.sure=null;draw();scrollTo(0,0)}
+/* o.all: show it whatever the filter and the search say. o.focus: the keyboard is choosing, so focus follows */
+function openId(id,o){o=o||{};if(o.all){S.f='all';S.q=''}const was=S.open;S.open=id;S.sure=null;if(unseen[id]){delete unseen[id];alertDraw()}
+ if(!wide()){if(!was){listY=scrollY;history.pushState({o:1},'');pushed=true}draw();scrollTo(0,0);return}
+ draw();const r=$('.or.on',app);if(r){if(o.focus)r.focus({preventScroll:true});r.scrollIntoView({block:'nearest'})}}
+function move(d){const list=orderList();if(!list.length)return;const cur=current(list);let i=list.indexOf(cur);i=Math.max(0,Math.min(list.length-1,(i<0?0:i)+d));
+ if(cur&&list[i].id===cur.id){const r=$('.or.on',app);if(r)r.focus({preventScroll:true});return}openId(list[i].id,{focus:1})}
 const A={
- tab(el){tab=el.dataset.t;S.open=null;S.sure=null;draw();scrollTo(0,0)},
+ tab(el){go(el.dataset.t)},
  f(el){S.f=el.dataset.f;if(!wide())S.open=null;draw()},
  sf(el){S.sf=el.dataset.f;draw()},
- open(el){if(el.dataset.all){S.f='all';S.q=''}const was=S.open;S.open=el.dataset.id;S.sure=null;
-  if(!wide()){if(!was){listY=scrollY;history.pushState({o:1},'');pushed=true}draw();scrollTo(0,0)}else{draw();const w=$('.od-w');if(w&&el.dataset.all)w.scrollIntoView({block:'nearest'})}},
+ open(el){openId(el.dataset.id,{all:!!el.dataset.all})},
+ seenew(){const a=unseenList();if(!a.length)return;tab='orders';openId(a[0].id,{all:1,focus:1})},
  back(){if(pushed)history.back();else{S.open=null;draw()}},
  st(el){const o=byId(el.dataset.id),s=el.dataset.s;if(!o)return;
   /* cancelling asks for a second tap */
   if(s==='cancelled'&&S.sure!==o.id){S.sure=o.id;hold=Date.now()+4000;draw();setTimeout(()=>{if(S.sure===o.id){S.sure=null;draw()}},4000);return}
   setStatus(o,s)},
+ undo(){const u=undo;undo=null;$('#toast').hidden=true;const o=u&&byId(u.id);if(o)setStatus(o,u.prev,true)},
+ sound(){snd=!snd;try{localStorage.setItem(SKEY,snd?'1':'0')}catch(e){}blocked=false;chrome();if(snd)chime()},
  copy(el){const o=byId(el.dataset.id);if(!o)return;copy(el.dataset.k==='phone'?String(o.phone):el.dataset.k==='addr'?String(o.address||''):botText(o))},
  print(){window.print()},
- qty(el){const d=el.dataset,r=(D.stock||[]).find(r=>r.pid===d.pid&&r.color===d.v&&r.size===d.z);if(r)setQty(r,r.qty+(+d.d))},
- told(el){const n=(D.notify||[]).find(x=>x.id===el.dataset.id);if(!n)return;n.status='told';draw();rpc('owner_notify_done',{p_key:code,p_id:n.id}).then(()=>{last.notify=''}).catch(()=>{n.status='waiting';draw()})},
+ qty(el){const i=$('input.cq',el.parentNode);if(i)delete i.dataset.dirty;const r=srow(el.dataset);if(r)setQty(r,r.qty+(+el.dataset.d))},
+ told(el){const n=(D.notify||[]).find(x=>x.id===el.dataset.id);if(!n)return;n.status='told';draw();wrpc('owner_notify_done',{p_key:code,p_id:n.id}).then(()=>{last.notify=''}).catch(()=>{n.status='waiting';draw()})},
  reset(){if(!S.armed){S.armed=true;draw();setTimeout(()=>{if(S.armed){S.armed=false;if(tab==='today')draw()}},4000);return}S.armed=false;
-  rpc('owner_demo_reset',{p_key:code}).then(()=>{last={};known=null;S.open=null;toast('Demo boshlang‘ich holatga qaytdi');poll(true)}).catch(()=>{toast('Bajarilmadi');draw()})}
+  wrpc('owner_demo_reset',{p_key:code}).then(()=>{last={};known=null;unseen={};S.open=null;toast('Demo boshlang‘ich holatga qaytdi');poll(true)}).catch(()=>{toast('Bajarilmadi');draw()})}
 };
-document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el&&A[el.dataset.a]&&!el.disabled)A[el.dataset.a](el)});
-document.addEventListener('input',e=>{const f=e.target;if(f.id==='q'){S.q=f.value;if(!wide())S.open=null;draw(true)}else if(f.id==='sq'){S.sq=f.value;draw(true)}});
+document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('input.cq');if(c){/* after the browser has placed its cursor */setTimeout(()=>{if(document.activeElement===c&&!c.dataset.dirty)c.select()},0);return}const el=e.target.closest('[data-a]');if(el&&A[el.dataset.a]&&!el.disabled)A[el.dataset.a](el)});
+document.addEventListener('input',e=>{const f=e.target;if(f.id==='q'){S.q=f.value;if(!wide())S.open=null;draw(true)}else if(f.id==='sq'){S.sq=f.value;draw(true)}
+ else if(f.classList.contains('cq')){const v=f.value.replace(/\D/g,'').slice(0,3);if(v!==f.value)f.value=v;f.dataset.dirty='1'}});
+document.addEventListener('focusin',e=>{if(e.target.classList&&e.target.classList.contains('cq'))e.target.select()});
+document.addEventListener('focusout',e=>{if(e.target.classList&&e.target.classList.contains('cq')&&e.target.isConnected)commitCell(e.target)});
+/* keys. Letters are read by their place on the keyboard (e.code), so they work in the Russian layout too */
+document.addEventListener('keydown',e=>{unlock();if(!code||!D.orders)return;const t=e.target,c=e.code;
+ if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable)){
+  if(t.classList.contains('cq'))cellKey(e,t);
+  else if(e.key==='Escape'||(t.id==='q'&&wide()&&(e.key==='ArrowDown'||e.key==='Enter'))){e.preventDefault();t.blur()}
+  return}
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.key==='/'||c==='Slash'||c==='NumpadDivide'){const f=$(tab==='stock'?'#sq':'#q',app);if(f){e.preventDefault();f.focus();f.select()}return}
+ const dg=/^(Digit|Numpad)([1-4])$/.exec(c);if(dg){e.preventDefault();go(['orders','stock','wait','today'][dg[2]-1]);return}
+ if(c==='KeyN'){if(unseenList().length){e.preventDefault();A.seenew()}return}
+ if(c==='KeyZ'){if(undo){e.preventDefault();A.undo()}return}
+ if(tab!=='orders'||!wide())return;
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();move(e.key==='ArrowDown'?1:-1);return}
+ if(c==='KeyP'){e.preventDefault();window.print();return}
+ if(e.key==='Enter'){const b=t&&t.closest&&t.closest('button,a');if(b&&!b.classList.contains('or'))return;e.preventDefault();
+  if(e.repeat||Date.now()-stAt<500)return;const o=current(orderList()),nx=o&&nextOf(o);if(nx)setStatus(o,nx[1])}});
+addEventListener('pointerdown',unlock,{passive:true});
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='gate'){const v=$('#code').value.trim();if(!v)return;code=v;try{sessionStorage.setItem(OKEY,v)}catch(x){}start()}});
 addEventListener('popstate',()=>{if(S.open&&pushed){pushed=false;S.open=null;draw();scrollTo(0,listY)}});
-let rz=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(code&&D.orders)draw()},150)});
+let rz=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{const a=document.activeElement;if(code&&D.orders&&!(a&&a.classList.contains('cq')))draw()},150)});
+/* the header grows when the new-order band shows: things that stick under it follow its real height */
+if(window.ResizeObserver)new ResizeObserver(()=>document.documentElement.style.setProperty('--hdh',$('#hd').offsetHeight+'px')).observe($('#hd'));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&code){clearTimeout(timer);poll(true)}});
 addEventListener('hashchange',()=>{if(/[#&]k=/.test(location.hash)){const c=readCode();if(c){code=c;start()}}});
 code=readCode();if(!SV)app.innerHTML=empty('Ma’lumotlar bazasi hali ulanmagan.');else if(code)start();else gate('');
