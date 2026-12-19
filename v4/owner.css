@@ -123,6 +123,7 @@ main{max-width:1360px;margin:0 auto;padding:20px var(--pad) 0}
 .or-th em{align-self:center;font-style:normal;font-size:.8125rem;color:var(--mute)}
 .or.on{background:var(--paper);border-left-color:var(--ink)}
 .or:focus-visible{outline-offset:-4px}
+@media (hover:hover){.or:not(.on):hover{background:rgba(255,255,255,.45)}}
 .or.unseen{border-left-color:var(--wine)}
 .or.unseen .or-1 b::before{content:"";display:inline-block;width:10px;height:10px;margin-right:8px;border-radius:50%;background:var(--wine);vertical-align:.12em}
 .or.fresh{animation:in .6s var(--ease)}
@@ -200,6 +201,7 @@ main{max-width:1360px;margin:0 auto;padding:20px var(--pad) 0}
   body.t-orders .flt{flex-wrap:wrap;gap:0 18px;overflow:visible;white-space:normal}
   body.t-orders .flt button{min-height:40px}
   body.t-orders .srch{display:block;width:100%;max-width:none;margin:4px 0 0}
+  .ol,.od-w,.od-main,.od-side{scrollbar-width:thin;scrollbar-color:rgba(38,38,38,.35) transparent}
   .ol{grid-column:1;grid-row:2;overflow-y:auto;overscroll-behavior:contain;border-right:1px solid var(--line)}
   .ol .none{padding:28px 16px}
   .or{padding:14px 16px 14px 13px}
@@ -329,7 +331,8 @@ td.c .w{display:block;margin-top:2px;font-size:.75rem;font-weight:500;line-heigh
 @media print{
   html{font-size:100%}
   body,body.t-orders{display:block;height:auto;overflow:visible;background:#fff;padding:0}
-  .hd,.tb,.ol,.qf,.acts,.toast,.backl,.row,.lnk,.mbar,.tgm,.steps,.it-st,.hist,.od-s h4:has(+.hist){display:none!important}
+  .hd,.tb,.ol,.qf,.acts,.toast,.backl,.row,.lnk,.mbar,.tgm,.steps,.it-st,.hist{display:none!important}
+  .od-s h4:has(+.hist){display:none}
   main,body.t-orders main{display:block;max-width:none;padding:0}
   #rg,.og,.od-w{display:block!important;overflow:visible;padding:0}
   .od{display:flex!important;max-width:none}

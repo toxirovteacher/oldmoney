@@ -41,9 +41,36 @@ Plain HTML, CSS and JavaScript. No libraries, no build step. Open `index.html`.
 
 Open `owner.html` and enter the owner code. The code is kept only in that browser tab, never in a file.
 
-- **Buyurtmalar:** list with filters (all, new, in progress, done, cancelled) and search by number, name or phone. One order in detail: steps, next-step button, cancel (two taps), what to settle on the call, customer with call / Telegram / copy, their other orders, address, every piece with photo, colour, size, stock left, the Telegram text and print.
-- **Qoldiq:** stock per colour and size with plus and minus, "sold out" and "low" filters, search.
+Three layouts from one page:
+
+- **Big screen (1500px and wider, the shop's 27-inch):** the page does not scroll. Queue on the left, the open order in the middle, the customer on the right. Text grows with the screen (16px, 17px from 1500px, 19px from 2200px).
+- **Laptop (1000 to 1499px):** queue on the left, the order and the customer in one pane on the right.
+- **Phone:** the list, then one order with "call" and the next step fixed at the bottom.
+
+Tabs:
+
+- **Buyurtmalar:** filters (all, new, in progress, done, cancelled) and search by number, name or phone. The order: steps, next-step button, cancel (two taps), print, every piece with photo, colour, size and stock left. The customer: what to settle on the call, name, phone, Telegram, copy, their other orders, address, comment, the Telegram text.
+- **Qoldiq:** on a big screen one table (rows are pieces and colours, columns are sizes): type a number or press plus and minus. On a phone a simple list. "Sold out" and "low" filters, search.
 - **Kutayotganlar:** "tell me when it's back" requests.
 - **Bugun:** today's numbers, orders by status, the last 7 days, top pieces, demo reset.
-- It refreshes every 3 seconds and rings when a new order arrives.
+
+Keys (read by key position, so they work in the Russian layout too):
+
+| Key | What it does |
+|---|---|
+| Up / Down | previous / next order |
+| Enter | the next step of the open order |
+| Z | put the last step back (also the "Qaytarish" button in the toast, 7 seconds) |
+| / | search |
+| P | print the open order |
+| N | open the new order |
+| 1 to 4 | the four tabs |
+| In the stock table | arrows move between cells, Enter saves and goes down, + and - change by one, Esc cancels |
+
+A new order: a wine band across the top with the order number, a three-note sound that repeats every 12 seconds (at most ten times), and a flashing tab title. They stop when the order is opened or confirmed. The order being read is never replaced by the new one. The sound button in the header turns the sound off and remembers it. A browser plays sound only after the first click or key on the page.
+
+Other rules:
+
+- It refreshes every 3 seconds. A save waits at most 15 seconds for an answer.
 - All customer text is escaped before it is shown.
+- Tests: `owner_suite.py` (142 checks: three panes at 1920 and 2560, keys, the new-order band, the stock table, phone, print). They run against a local copy of the database rules, not the real one.
