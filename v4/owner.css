@@ -56,7 +56,7 @@ kbd{display:inline-block;min-width:1.7em;padding:0 .4em;border:1px solid rgba(38
 /* a new order has arrived: the one loud thing on the page */
 .alert{margin:0 calc(var(--pad)*-1)}
 .al{display:flex;flex-wrap:wrap;align-items:center;gap:4px clamp(12px,2vw,36px);width:100%;min-height:72px;padding:10px var(--pad);background:var(--wine);color:var(--bg)}
-.al-k{display:flex;align-items:center;gap:10px;flex:0 0 100%;font:500 .75rem/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.al-k{display:flex;align-items:center;gap:10px;flex:0 0 100%;font:500 .875rem/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
 .al-dot{width:12px;height:12px;border-radius:50%;background:var(--gold);animation:pulse 1.4s ease-in-out infinite}
 .al b{font:500 clamp(1.75rem,2.6vw,3rem)/1 var(--serif);letter-spacing:.04em;font-variant-numeric:lining-nums}
 .al-who{display:none;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1.125rem}
@@ -122,6 +122,7 @@ main{max-width:1360px;margin:0 auto;padding:20px var(--pad) 0}
 .or-th img,.it-ph img{width:100%;height:100%;object-fit:cover}
 .or-th em{align-self:center;font-style:normal;font-size:.8125rem;color:var(--mute)}
 .or.on{background:var(--paper);border-left-color:var(--ink)}
+.or:focus-visible{outline-offset:-4px}
 .or.unseen{border-left-color:var(--wine)}
 .or.unseen .or-1 b::before{content:"";display:inline-block;width:10px;height:10px;margin-right:8px;border-radius:50%;background:var(--wine);vertical-align:.12em}
 .or.fresh{animation:in .6s var(--ease)}
@@ -231,9 +232,9 @@ main{max-width:1360px;margin:0 auto;padding:20px var(--pad) 0}
   .sum b{font:500 1.75rem/1.2 var(--serif);letter-spacing:.02em;font-variant-numeric:lining-nums}
 }
 @media (min-width:2200px){
-  .its{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:56px}
+  .its.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:56px}
   .it{grid-template-columns:120px minmax(0,1fr)}
-  .it:nth-child(2){border-top:0;padding-top:4px}
+  .its.two .it:nth-child(2){border-top:0;padding-top:4px}
 }
 
 /* stock on a phone: a list */
@@ -270,7 +271,7 @@ body.t-stock main{max-width:2000px}
 .vw .it-ph{flex:none;width:33px}
 .vw .sw{margin-right:0}
 .vw>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.stk td.c{text-align:center}
+.stk td.c{padding-top:6px;padding-bottom:5px;text-align:center;vertical-align:top}
 .cw{display:inline-grid;grid-template-columns:40px 3.5rem 40px;align-items:center;gap:2px}
 .cm,.cp{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);font-size:1.25rem;line-height:1;color:var(--mute)}
 .cm[disabled]{opacity:.3;cursor:default}
@@ -278,7 +279,7 @@ body.t-stock main{max-width:2000px}
 .cq:focus{outline:0;background:var(--paper);border-color:var(--ink);color:var(--ink)}
 td.low .cq{border-color:var(--ink)}
 td.out .cq:not(:focus){background:var(--ink);border-color:var(--ink);color:var(--paper)}
-td.c .w{display:block;font-size:.75rem;font-weight:500;line-height:1.3;padding-bottom:4px}
+td.c .w{display:block;margin-top:2px;font-size:.75rem;font-weight:500;line-height:1.3}
 @media (hover:hover){.stk tr.v:hover td,.stk tr.v:hover .vn{background:rgba(255,255,255,.5)}.cm:not([disabled]):hover,.cp:hover{border-color:var(--ink);color:var(--ink)}.cq:hover{border-color:rgba(38,38,38,.45)}}
 
 /* waiting list */
@@ -328,12 +329,12 @@ td.c .w{display:block;font-size:.75rem;font-weight:500;line-height:1.3;padding-b
 @media print{
   html{font-size:100%}
   body,body.t-orders{display:block;height:auto;overflow:visible;background:#fff;padding:0}
-  .hd,.tb,.ol,.qf,.acts,.toast,.backl,.row,.lnk,.mbar,.tgm{display:none!important}
+  .hd,.tb,.ol,.qf,.acts,.toast,.backl,.row,.lnk,.mbar,.tgm,.steps,.it-st,.hist,.od-s h4:has(+.hist){display:none!important}
   main,body.t-orders main{display:block;max-width:none;padding:0}
   #rg,.og,.od-w{display:block!important;overflow:visible;padding:0}
   .od{display:flex!important;max-width:none}
   .od-main,.od-side{display:contents!important;overflow:visible}
-  .its{display:block}
+  .its.two{display:block}
   .it{break-inside:avoid}
   .call{border:1px solid #999}
 }

@@ -74,8 +74,11 @@ const waiting=()=>(D.notify||[]).filter(n=>n.status==='waiting');
 const waitingFor=(pid,v,s)=>waiting().filter(n=>n.pid===pid&&n.color===v&&n.size===s).length;
 
 /* ---------- server ---------- */
-function rpc(fn,body){return fetch(SV.u+'/rest/v1/rpc/'+SV.p+'_'+fn,{method:'POST',headers:{apikey:SV.k,Authorization:'Bearer '+SV.k,'Content-Type':'application/json'},body:JSON.stringify(body)})
- .then(r=>{if(r.status===401||r.status===403)throw new Error('forbidden');if(!r.ok)return r.text().then(x=>{throw new Error(/forbidden|42501/.test(x)?'forbidden':'net')});return r.status===204?null:r.json()})}
+/* a request that gets no answer in 15 seconds is given up, so a save can never hang for ever */
+function rpc(fn,body){const ac=window.AbortController?new AbortController():null,tm=ac?setTimeout(()=>ac.abort(),15000):0;
+ return fetch(SV.u+'/rest/v1/rpc/'+SV.p+'_'+fn,{method:'POST',headers:{apikey:SV.k,Authorization:'Bearer '+SV.k,'Content-Type':'application/json'},body:JSON.stringify(body),signal:ac?ac.signal:undefined})
+ .then(r=>{if(r.status===401||r.status===403)throw new Error('forbidden');if(!r.ok)return r.text().then(x=>{throw new Error(/forbidden|42501/.test(x)?'forbidden':'net')});return r.status===204?null:r.json()})
+ .finally(()=>clearTimeout(tm))}
 const wrpc=(fn,body)=>{wr++;return rpc(fn,body).finally(()=>{wr--;wAt=Date.now()})};
 /* u: the step that can be put back (the toast then carries a "Qaytarish" button) */
 let toastT=0;function toast(t,u){const n=$('#toast');n.innerHTML=esc(t)+(u?'<button data-a="undo">Qaytarish</button>':'');n.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{n.hidden=true;if(u&&undo===u)undo=null},u?7000:2800)}
@@ -156,7 +159,7 @@ function detail(o){const its=o.items||[],nx=nextOf(o),reg=regOf(o),tg=tgPhone(o.
     ${o.status!=='cancelled'&&o.status!=='delivered'?`<button class="btn ghost" data-a="st" data-id="${esc(o.id)}" data-s="cancelled">${sure?'Aniqmi? Yana bosing':'Bekor qilish'}</button>`:''}
     ${o.status==='cancelled'?`<button class="btn ghost" data-a="st" data-id="${esc(o.id)}" data-s="new">Qayta ochish</button>`:''}
     <button class="btn ghost pr" data-a="print">Chop etish</button></div></header>
-  <section class="od-s s-its"><h3>Buyurtma tarkibi</h3><ul class="its">${its.map(item).join('')}</ul><p class="sum"><span>Jami · ${n} ta</span><b>${esc(o.total)}</b></p></section>
+  <section class="od-s s-its"><h3>Buyurtma tarkibi</h3><ul class="its${its.length>2?' two':''}">${its.map(item).join('')}</ul><p class="sum"><span>Jami · ${n} ta</span><b>${esc(o.total)}</b></p></section>
   </div>
   <aside class="od-side">
   ${o.status==='new'?`<section class="od-s call"><h3>Qo‘ng‘iroqda aniqlang</h3><ul>${unk.length?`<li>O‘lcham: <b>${esc(names(unk))}</b></li>`:''}${ask.length?`<li>Aniq narx: <b>${esc(names(ask))}</b></li>`:''}<li>${o.method==='pickup'?'To‘lov':'Manzil va to‘lov'}</li></ul></section>`:''}
@@ -282,7 +285,7 @@ function poll(force){if(busy&&!force)return;busy=true;clearTimeout(timer);const 
   const ae=document.activeElement,typing=ae&&ae.tagName==='INPUT'&&app.contains(ae),inStock=ae&&ae.closest&&ae.closest('.stk,.sz');
   if(!(ch||Date.now()-drawn>30000)||Date.now()<=hold)chrome();else if(inStock){if($('table.stk',app))patchStock();chrome()}else draw(typing)})
  .catch(e=>{if(e.message==='forbidden'){try{sessionStorage.removeItem(OKEY)}catch(x){}code='';gate('Kod noto‘g‘ri.');return}ok=false;if(!D.orders){D={orders:[],stock:null,notify:[]};draw()}else chrome()})
- .then(()=>{busy=false;if(code)timer=setTimeout(poll,soon?250:document.hidden?8000:3000)})}
+ .then(()=>{busy=false;if(code)timer=setTimeout(poll,soon?(wr>0?1000:250):document.hidden?8000:3000)})}
 function start(){known=null;last={};unseen={};undo=null;D={orders:null,stock:null,notify:null};app.innerHTML='';poll(true)}
 
 /* ---------- the door: the owner's code ---------- */
@@ -309,6 +312,8 @@ const A={
  st(el){const o=byId(el.dataset.id),s=el.dataset.s;if(!o)return;
   /* cancelling asks for a second tap */
   if(s==='cancelled'&&S.sure!==o.id){S.sure=o.id;hold=Date.now()+4000;draw();setTimeout(()=>{if(S.sure===o.id){S.sure=null;draw()}},4000);return}
+  /* the button changes its words after a step: a double click must not also do the step after it */
+  if(s!=='cancelled'&&Date.now()-stAt<500)return;
   setStatus(o,s)},
  undo(){const u=undo;undo=null;$('#toast').hidden=true;const o=u&&byId(u.id);if(o)setStatus(o,u.prev,true)},
  sound(){snd=!snd;try{localStorage.setItem(SKEY,snd?'1':'0')}catch(e){}blocked=false;chrome();if(snd)chime()},
