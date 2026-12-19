@@ -19,7 +19,7 @@ const T={uz:{
  size:'O‘lcham',color:'Rang',model:'Turi',dontKnow:'Bilmayman',helpSize:'do‘kon aniqlaydi',
  dkHint:'Do‘kon qo‘ng‘iroq qilib, o‘lchamni tanlashga yordam beradi.',szDemo:'O‘lchamlar namuna uchun. Aniq o‘lchamni do‘kon aytadi.',
  pickSize:'O‘lchamni tanlang yoki «Bilmayman»ni bosing.',out:'Tugagan',notify:'Kelganda xabar berish',askTg:'Telegramda so‘rash',
- save:'Saqlash',savedOne:'Saqlangan',inLooks:'Shu obrazlarda',order:'Buyurtma berish',sendOrder:'Buyurtmani yuborish',sending:'Yuborilmoqda…',
+ save:'Saqlash',savedOne:'Saqlangan',share:'Ulashish',copied:'Havola nusxalandi',inLooks:'Shu obrazlarda',order:'Buyurtma berish',sendOrder:'Buyurtmani yuborish',sending:'Yuborilmoqda…',
  name:'Ismingiz',phone:'Telefon',delivery:'Yetkazib berish',pickup:'Olib ketish',address:'Manzil',comment:'Izoh',optional:'ixtiyoriy',
  total:'Jami',thanks:'Rahmat',willCall:'Do‘kon sizga qo‘ng‘iroq qiladi',orderNo:'Buyurtma raqami',track:'Buyurtmani kuzatish',
  noPay:'Hozir hech narsa to‘lamaysiz.',pickAt:'Olib ketish manzili',askP:'Narxi so‘raladi',cur:'so‘m',
@@ -40,7 +40,7 @@ const T={uz:{
  size:'Размер',color:'Цвет',model:'Вариант',dontKnow:'Не знаю',helpSize:'уточнит магазин',
  dkHint:'Бутик позвонит и поможет подобрать размер.',szDemo:'Размеры показаны для примера. Точный размер скажет бутик.',
  pickSize:'Выберите размер или нажмите «Не знаю».',out:'Нет в наличии',notify:'Сообщить о поступлении',askTg:'Спросить в Telegram',
- save:'В избранное',savedOne:'В избранном',inLooks:'В этих образах',order:'Оформить заказ',sendOrder:'Отправить заказ',sending:'Отправляем…',
+ save:'В избранное',savedOne:'В избранном',share:'Поделиться',copied:'Ссылка скопирована',inLooks:'В этих образах',order:'Оформить заказ',sendOrder:'Отправить заказ',sending:'Отправляем…',
  name:'Ваше имя',phone:'Телефон',delivery:'Доставка',pickup:'Самовывоз',address:'Адрес',comment:'Комментарий',optional:'необязательно',
  total:'Итого',thanks:'Спасибо',willCall:'Бутик вам позвонит',orderNo:'Номер заказа',track:'Отследить заказ',
  noPay:'Сейчас платить ничего не нужно.',pickAt:'Адрес самовывоза',askP:'Цена по запросу',cur:'сум',
@@ -105,7 +105,7 @@ const SZ={grid:'(min-width:1100px) 25vw, (min-width:700px) 34vw, 50vw',rail:'(mi
 const IC={home:'<path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/>',grid:'<path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z"/>',
  look:'<path d="M12 8.2V7a2 2 0 1 0-2-2"/><path d="M12 8.2 3.6 14.6A1.3 1.3 0 0 0 4.4 17h15.2a1.3 1.3 0 0 0 .8-2.4z"/>',
  save:'<path d="M6.5 4h11v16.5L12 16.6l-5.5 3.9z"/>',bag:'<path d="M5 8.5h14l-.9 11.5H5.9z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/>',
- x:'<path d="M6 6l12 12M18 6 6 18"/>',back:'<path d="M14.5 5.5 8 12l6.5 6.5"/>',plus:'<path d="M12 6v12M6 12h12"/>',minus:'<path d="M6 12h12"/>'};
+ x:'<path d="M6 6l12 12M18 6 6 18"/>',back:'<path d="M14.5 5.5 8 12l6.5 6.5"/>',plus:'<path d="M12 6v12M6 12h12"/>',share:'<path d="M12 15V4.5M8 8.5l4-4 4 4"/><path d="M5.5 12v7.5h13V12"/>',minus:'<path d="M6 12h12"/>'};
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
 
 /* ---------- the shop's stock, sold-out sizes ---------- */
@@ -151,6 +151,7 @@ function tile(p){const out=prodOut(p);
  <div class="tile-i"><h3 class="tile-n"><a href="#/p/${p.id}">${esc(nm(p))}</a></h3>${saveBtn(p)}
  <p class="tile-p">${out?t('out'):fmt(priceOf(p))}</p>${p.colors&&p.colors.length>1?`<p class="sws" role="img" aria-label="${esc(t('colors')+': '+p.colors.map(colName).join(', '))}">${p.colors.map(c=>`<i style="background:${COL[c].hex}"></i>`).join('')}</p>`:''}</div></article>`}
 const grid=a=>`<div class="grid">${a.map(tile).join('')}</div>`;
+const shareBtn=(k,id)=>`<button class="tlink shr" data-a="share" data-k="${k}" data-id="${id}">${ic('share')}<span>${t('share')}</span></button>`;
 const lookCard=L=>`<a class="lk" href="#/look/${L.id}"><span class="arch">${img(L.img,SZ.rail,nm(L))}</span><span class="lk-n">${esc(nm(L))}</span><span class="lk-p">${fmt(lookTotal(L))}</span></a>`;
 
 /* a look: the photo with numbered dots, its pieces, and "add the whole look" */
@@ -161,7 +162,7 @@ function lookBlock(L,tag,eager){const rows=L.slots.map(s=>({s,p:P[s.pid],v:s.col
  <div class="lb-t"><${tag} class="h2">${esc(nm(L))}</${tag}>
   <ol class="pcs">${rows.map((x,i)=>`<li><span class="pcs-n">${i+1}</span><a class="pcs-l" href="#/p/${x.p.id}/${x.v}"><b>${esc(nm(x.p))}</b><small>${esc(colName(x.v))}${colName(x.v)?' · ':''}${varOut(x.p,x.v)?t('out'):fmt(priceOf(x.p,x.v))}</small></a><button class="btn sm ghost" data-a="addone" data-id="${x.p.id}" data-v="${x.v}"${varOut(x.p,x.v)?' disabled':''}>${t('add')}</button></li>`).join('')}</ol>
   <p class="tot"><span>${t('total')}</span><b>${fmt(lookTotal(L))}</b></p>
-  <button class="btn full" data-a="addlook" data-l="${L.id}">${t('addLook')}</button></div></div>`}
+  <button class="btn full" data-a="addlook" data-l="${L.id}">${t('addLook')}</button>${shareBtn('l',L.id)}</div></div>`}
 
 function vHome(){const L=LOOK[STORE.home&&STORE.home.look]||STORE.looks[0],H=STORE.home||{};
  const four=(H.moving||[]).map(id=>P[id]).filter(Boolean).slice(0,4),shop=(H.storePhotos||[])[1]||(H.storePhotos||[])[0];
@@ -202,7 +203,7 @@ function buy(p){const s=selOf(p),vs=variants(p),v=varOf(p,s.v),all=varOut(p,v.id
  else if(vs.length)h+=`<div class="fld"><p class="fld-l">${t('color')}: <b>${esc(colName(v.id))}</b></p><div class="sws big" role="group" aria-label="${t('color')}">${vs.map(x=>`<button class="sw${varOut(p,x.id)?' off':''}" data-a="pv" data-v="${x.id}" aria-pressed="${x.id===v.id}" aria-label="${esc(colName(x.id)+(varOut(p,x.id)?': '+t('out'):''))}"><i style="background:${x.hex}"></i></button>`).join('')}</div></div>`;
  if(!noSize(p))h+=`<div class="fld"><p class="fld-l">${t('size')}</p>${chips(p,v.id,s.size,'psz')}<p class="hint">${s.size===ASK?t('dkHint'):STORE.demoSizes?t('szDemo'):''}</p></div>`;
  h+=`<p class="err" id="pp-e" role="alert" hidden></p><button class="btn full" data-a="add" data-id="${p.id}"${all?' disabled':''}>${all?t('out'):t('addBag')}</button>
- <div class="pp-x">${saveBtn(p,1)}${some?`<button class="tlink" data-a="notify" data-id="${p.id}">${t('notify')}</button>`:''}<a class="tlink" href="https://t.me/${F.tg}" target="_blank" rel="noopener">${t('askTg')}</a></div>`;
+ <div class="pp-x">${saveBtn(p,1)}${shareBtn('p',p.id)}${some?`<button class="tlink" data-a="notify" data-id="${p.id}">${t('notify')}</button>`:''}<a class="tlink" href="https://t.me/${F.tg}" target="_blank" rel="noopener">${t('askTg')}</a></div>`;
  return h}
 function drawBuy(p,keep){const b=$('#buy');if(!b)return;const a=keep&&document.activeElement,q=a&&b.contains(a)&&a.dataset.a?`[data-a="${a.dataset.a}"]`+(a.dataset.v?`[data-v="${a.dataset.v}"]`:a.dataset.s?`[data-s="${a.dataset.s}"]`:''):'';b.innerHTML=buy(p);if(q){const e=$(q,b);e&&e.focus({preventScroll:true})}}
 function vProduct(p,pref){const s=selOf(p);if(pref&&variants(p).some(x=>x.id===pref)&&S.pref!==location.hash){s.v=pref;selOf(p)}S.pref=location.hash;
@@ -358,7 +359,14 @@ async function send(){if(S.busy||!S.bag.length)return;const d=S.draft,ph=normPho
 function validContact(v){const s=String(v||'').trim();if(/^@[A-Za-z0-9_]{3,40}$/.test(s))return s;const p=normPhone(s);return p.ok?p.show:''}
 
 /* ---------- what a tap does ---------- */
+const copyText=s=>navigator.clipboard&&isSecureContext?navigator.clipboard.writeText(s):new Promise((ok,no)=>{const a=document.createElement('textarea');a.value=s;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.append(a);a.select();const done=document.execCommand('copy');a.remove();done?ok():no()});
+let toastT=0;const toast=m=>{const e=$('#toast');if(!e)return;e.textContent=m;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{e.hidden=true},2000)};
 const A={
+ share(el){const k=el.dataset.k,id=el.dataset.id,o=k==='l'?LOOK[id]:P[id];if(!o)return;
+  const url=location.href.split('#')[0]+(k==='l'?'#/look/'+id:'#/p/'+id+(variants(o).length>1?'/'+selOf(o).v:''));
+  cap('share',{kind:k==='l'?'look':'product',id});
+  if(navigator.share){navigator.share({title:nm(o)+' · '+STORE.name,text:nm(o),url}).catch(()=>{});return}
+  copyText(url).then(()=>toast(t('copied'))).catch(()=>{})},
  lang(el){S.lang=el.dataset.l;LS.set('lang',S.lang);render({keep:true});drawSheet()},
  bag(){openSheet('bag')},close(){closeSheet()},tobag(){openSheet('bag')},
  toorder(){if(S.bag.length){openSheet('order');const f=$(S.draft.name?'#f-phone':'#f-name');if(f&&matchMedia('(min-width:900px)').matches)f.focus()}},
@@ -411,4 +419,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){loadStock
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 
 render();loadStock();setInterval(()=>{if(!document.hidden)loadStock()},30000);
+/* weak internet: sw.js keeps the shop's own files; after a few seconds it also gets the small catalogue photos (not when the phone asks to save data) */
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{const c=navigator.connection;
+ if(r.active&&!(c&&c.saveData))setTimeout(()=>r.active.postMessage({warm:[...new Set(Object.values(PHOTOS).map(a=>a[1]))]}),4000)}).catch(()=>{})});
 })();
