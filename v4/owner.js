@@ -3,16 +3,23 @@
    server and are read with the owner's code, which is kept only in this tab (sessionStorage), never in a file.
    Every piece of customer text (name, address, comment, item lines) is escaped before it is shown.
    Big screen (the shop's 27-inch): the queue on the left, the open order in the middle, the customer on the right.
-   Keys: Up/Down choose an order, Enter does the next step, / search, P print, N open the new order, Z undo, 1-4 tabs. */
+   Keys: Up/Down choose an order, Enter does the next step, / search, P print, N open the new order, Z undo, 1-4 tabs.
+   Two looks share everything but the order screen: "a" is the panel (queue, order, customer), "c" is the board
+   (one column per status, the open order in a side panel). The switch is in the header; ?look=panel|board sets it. */
 (function(){
 'use strict';
-const STORE=window.STORE,PHOTOS=window.PHOTOS||{},SV=STORE.server||null,NAME=STORE.name,OKEY=STORE.id+'-owner',SKEY=STORE.id+'-owner-snd',ONE='Standart';
+const STORE=window.STORE,PHOTOS=window.PHOTOS||{},SV=STORE.server||null,NAME=STORE.name,OKEY=STORE.id+'-owner',SKEY=STORE.id+'-owner-snd',LKEY=STORE.id+'-owner-look',ONE='Standart';
 const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const app=$('#app');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uq=t=>String(t||'').replace(/([oOgG])['`’]/g,'$1‘').replace(/'/g,'’');
 const wide=()=>matchMedia('(min-width:1000px)').matches;
 const AC=window.AudioContext||window.webkitAudioContext;
+let look='a';try{const m=/[?&]look=(panel|board|a|c)\b/.exec(location.search);if(m){look=/^(board|c)$/.test(m[1])?'c':'a';localStorage.setItem(LKEY,look)}else if(localStorage.getItem(LKEY)==='c')look='c'}catch(e){}
+const board=()=>look==='c'&&wide();
+/* icons: one stroke, drawn in the text colour */
+const IC={bag:'<path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',box:'<path d="M3 8l9-5 9 5v8l-9 5-9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/>',bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4l2-2z"/><path d="M10 20a2 2 0 0 0 4 0"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',send:'<path d="M21 3L3 10l7 3 3 7 8-17z"/><path d="M10 13l5-5"/>',copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',printer:'<path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v6H7z"/>',pin:'<path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',check:'<path d="M5 12l5 5 9-10"/>',volume:'<path d="M4 10v4h4l5 4V6L8 10H4z"/><path d="M17 9a4 4 0 0 1 0 6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',cash:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="3"/>',alert:'<path d="M12 4l9 16H3L12 4z"/><path d="M12 10v5M12 18v.5"/>',arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>'};
+const ic=(n,z)=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"${z?` style="width:${z}px;height:${z}px"`:''}>${IC[n]}</svg>`;
 
 /* ---------- the catalogue: names, order, colours, sizes, photos ---------- */
 const P={},COL=STORE.colors||{},SZ=[];
@@ -37,9 +44,9 @@ const sizeUnknown=it=>{const p=P[it.pid];return hasSizes(p)&&!p.sizes.map(String
 let code='',tab='orders',D={orders:null,stock:null,notify:null},ok=true,timer=0,busy=false,known=null,last={},fresh={},hold=0,drawn=0,pushed=false,listY=0;
 /* unseen: orders that arrived while the page was open and nobody has opened yet. shown: the order drawn now.
    wr, wAt: a change is being saved / when the last one finished, so an older answer from the server is not drawn over it. */
-let unseen={},undo=null,stAt=0,shown=null,wr=0,wAt=0,base='',ringT=0,rings=0,flashT=0,blocked=false,alertH='',snd=true;
+let unseen={},undo=null,stAt=0,shown=null,dirty=false,wr=0,wAt=0,base='',ringT=0,rings=0,flashT=0,blocked=false,alertH='',snd=true;
 try{snd=localStorage.getItem(SKEY)!=='0'}catch(e){}
-const S={f:'all',q:'',open:null,sf:'all',sq:'',sure:null,armed:false};
+const S={f:'all',q:'',open:null,sf:'all',sq:'',sure:null,armed:false,canc:false};
 
 /* ---------- orders: words and rules (the same steps as before) ---------- */
 const ST={new:'Yangi',accepted:'Tasdiqlandi',called:'Tasdiqlandi',packed:'Qadoqlandi',shipped:'Yetkazishga berildi',delivered:'Yetkazildi',cancelled:'Bekor qilindi'};
@@ -100,7 +107,7 @@ function alertDraw(came){const a=unseenList(),n=$('#alert');if(!a.length){if(ale
  if(h!==alertH){alertH=h;n.innerHTML=h}n.hidden=false;if(came){n.classList.remove('in');void n.offsetWidth;n.classList.add('in')}}
 function copy(t){const done=()=>toast('Nusxa olindi'),old=()=>{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');done()}catch(e){}a.remove()};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,old);else old()}
-function setStatus(o,s,noUndo){const prev=o.status;if(prev===s)return;o.status=s;S.sure=null;stAt=Date.now();delete unseen[o.id];alertDraw();draw();
+function setStatus(o,s,noUndo){const prev=o.status;if(prev===s)return;o.status=s;S.sure=null;hold=0;stAt=Date.now();delete unseen[o.id];alertDraw();draw();
  wrpc('owner_set_status',{p_key:code,p_id:o.id,p_status:s}).then(()=>{undo=noUndo?null:{id:o.id,prev};toast(o.ref+': '+stName(o),undo);last={};poll(true)}).catch(()=>{o.status=prev;draw();toast('Saqlanmadi, qayta urining')})}
 /* the table is corrected cell by cell, so the cell being typed in keeps its cursor; the phone list is drawn again */
 const stockDraw=()=>{if($('table.stk',app))patchStock();else draw()};
@@ -109,15 +116,17 @@ function setQty(r,q){q=Math.max(0,Math.min(999,q));const prev=r.qty;if(q===prev)
  .catch(()=>{r.qty=prev;stockDraw();toast('Saqlanmadi, qayta urining')})}
 
 /* ---------- header: live dot and tabs ---------- */
-let navH='',sndH='';
+let navH='',sndH='',lookH='';
 function chrome(){const nn=(D.orders||[]).filter(o=>o.status==='new').length,nw=waiting().length;
  base=(nn?'('+nn+') ':'')+NAME+' · Admin';if(!flashT)document.title=base;
- const l=$('#live');l.hidden=false;$('.dot',l).className='dot '+(ok?'on':'off');$('span',l).textContent=ok?'Jonli · har 3 soniyada yangilanadi':'Aloqa yo‘q, qayta urinilmoqda';
+ $('#tools').hidden=false;const l=$('#live');$('.dot',l).className='dot '+(ok?'on':'off');$('span',l).textContent=ok?'Jonli · har 3 soniyada':'Aloqa yo‘q, qayta urinilmoqda';
  /* written only when something changed, so a focused tab keeps its focus */
- const nav=$('#tabs'),h=[['orders','Buyurtmalar',nn],['stock','Qoldiq',0],['wait','Kutayotganlar',nw],['today','Bugun',0]].map(x=>`<button role="tab" data-a="tab" data-t="${x[0]}" aria-selected="${tab===x[0]}">${x[1]}${x[2]?` <i>${x[2]}</i>`:''}</button>`).join('');
+ const nav=$('#tabs'),h=[['orders','Buyurtmalar',nn,'bag'],['stock','Qoldiq',0,'box'],['wait','Kutayotganlar',nw,'bell'],['today','Bugun',0,'chart']].map(x=>`<button role="tab" data-a="tab" data-t="${x[0]}" aria-selected="${tab===x[0]}">${ic(x[3],22)}<span>${x[1]}</span>${x[2]?`<i>${x[2]}</i>`:''}</button>`).join('');
  nav.hidden=false;if(h!==navH){navH=h;nav.innerHTML=h}
- const sb=$('#snd'),t=snd?(blocked?'Ovozni yoqish uchun bosing':'Ovoz yoqilgan'):'Ovoz o‘chirilgan',sh=`<i class="dot ${snd&&!blocked?'on':'off'}"></i><span class="lg">${t}</span><span class="sh">Ovoz</span>`;
+ const lh='<span>Ko‘rinish</span>'+[['a','Panel'],['c','Doska']].map(x=>`<button data-a="look" data-l="${x[0]}" aria-pressed="${look===x[0]}">${x[1]}</button>`).join('');if(lh!==lookH){lookH=lh;$('#look').innerHTML=lh}
+ const sb=$('#snd'),t=snd?(blocked?'Ovozni yoqish uchun bosing':'Ovoz yoqilgan'):'Ovoz o‘chirilgan',sh=`${ic('volume')}<span class="lg">${t}</span><span class="sh">Ovoz</span><i class="dot ${snd&&!blocked?'on':'off'}"></i>`;
  sb.hidden=!AC;sb.setAttribute('aria-pressed',snd?'true':'false');sb.setAttribute('aria-label',t);if(sh!==sndH){sndH=sh;sb.innerHTML=sh}}
+const title=t=>`<h1 class="pt">${t}</h1>`;
 const filters=(a,cur,act)=>`<div class="flt" role="group">${a.map(x=>`<button data-a="${act}" data-f="${x[0]}" aria-pressed="${cur===x[0]}">${x[1]} <i>${x[2]}</i></button>`).join('')}</div>`;
 const search=(id,val,ph)=>`<input class="srch" id="${id}" type="search" value="${esc(val)}" placeholder="${ph}" aria-label="Qidirish" autocomplete="off">`;
 const empty=(h,t)=>`<div class="empty"><b>${h}</b>${t||''}</div>`;
@@ -129,9 +138,12 @@ function orderList(){const q=S.q.trim().toLowerCase(),qd=digits(q);
 function current(list){const o=S.open&&(D.orders||[]).find(x=>x.id===S.open);if(!wide())return o||null;return o&&list.includes(o)?o:list[0]||null}
 function row(o,cur){const its=o.items||[],on=cur&&cur.id===o.id;
  return `<button class="or${on?' on':''}${fresh[o.id]?' fresh':''}${unseen[o.id]?' unseen':''}" data-a="open" data-id="${esc(o.id)}"${on?' aria-current="true"':''}>
-  <span class="or-1"><b>${esc(o.ref)}</b><span>${esc(timeOf(o))}</span></span>
-  <span class="or-2"><span>${esc(o.name)}</span><span>${esc(o.total)}</span></span>
-  <span class="or-3">${pill(o)}${waitHtml(o)}<span class="or-th">${its.slice(0,4).map(it=>`<i>${thumb(it.pid,it.cv)}</i>`).join('')}${its.length>4?`<em>+${its.length-4}</em>`:''}</span></span></button>`}
+  <span class="or-a"><span class="or-1"><b>${esc(o.ref)}</b><span>${esc(o.total)}</span></span>
+  <span class="or-2">${pill(o)}<span class="or-n"><b>${esc(o.name)}</b>${waitHtml(o)}</span><span class="or-h">${esc(timeOf(o))}</span></span></span>
+  <span class="or-th">${its.slice(0,2).map(it=>`<i>${thumb(it.pid,it.cv)}</i>`).join('')}${its.length>2?`<em>+${its.length-2}</em>`:''}</span></button>`}
+/* a card on the board: the same face, plus one button that does the next step */
+function bcard(o,cur){const nx=nextOf(o),on=cur&&cur.id===o.id;
+ return `<article class="bc${on?' on':''}">${row(o,cur)}${nx?`<button class="bn" data-a="st" data-id="${esc(o.id)}" data-s="${nx[1]}">${o.status==='new'?'Tasdiqlash':esc(stName({status:nx[1],method:o.method}))}${ic('arrow',16)}</button>`:''}</article>`}
 function steps(o){if(o.status==='cancelled')return '';const a=o.method==='pickup'?['new','called','packed','delivered']:['new','called','packed','shipped','delivered'],at=a.indexOf(o.status==='accepted'?'called':o.status);
  return `<ol class="steps">${a.map((s,i)=>`<li class="${i<at?'was':i===at?'now':''}"${i===at?' aria-current="step"':''}>${esc(stName({status:s,method:o.method}))}</li>`).join('')}</ol>`}
 /* what the shop's Telegram bot would say about this order */
@@ -150,39 +162,54 @@ function detail(o){const its=o.items||[],nx=nextOf(o),reg=regOf(o),tg=tgPhone(o.
  const unk=its.filter(sizeUnknown),ask=its.filter(it=>{const p=P[it.pid];return p&&(!p.price||p.priceTo)});
  const sure=S.sure===o.id;
  const nxb=nx?`data-a="st" data-id="${esc(o.id)}" data-s="${nx[1]}">${nx[0]}</button>`:'';
+ const ini=String(o.name||'').trim().split(/\s+/).slice(0,2).map(w=>Array.from(w)[0]||'').join('').toUpperCase();
  return `<article class="od">
   <div class="od-main">
   <button class="backl" data-a="back">‹ Buyurtmalar</button>
-  <header class="od-h"><div class="od-top"><h2 class="od-ref">${esc(o.ref)}</h2><p>${pill(o)}${waitHtml(o)}</p></div>
+  <header class="od-h"><div class="od-top"><div><p class="lab">Buyurtma</p><h2 class="od-ref">${esc(o.ref)}</h2></div><p class="od-st">${pill(o)}${waitHtml(o)}</p></div>
    <p class="od-meta">${esc(fullTime(o.created_at))} · Mijoz tili: ${o.lang==='ru'?'ruscha':'o‘zbekcha'}</p>${steps(o)}
    <div class="acts">${nx?`<button class="btn nx" ${nxb}`:''}
     ${o.status!=='cancelled'&&o.status!=='delivered'?`<button class="btn ghost" data-a="st" data-id="${esc(o.id)}" data-s="cancelled">${sure?'Aniqmi? Yana bosing':'Bekor qilish'}</button>`:''}
     ${o.status==='cancelled'?`<button class="btn ghost" data-a="st" data-id="${esc(o.id)}" data-s="new">Qayta ochish</button>`:''}
-    <button class="btn ghost pr" data-a="print">Chop etish</button></div></header>
+    <button class="btn ghost pr" data-a="print">${ic('printer')}Chop etish</button></div></header>
   <section class="od-s s-its"><h3>Buyurtma tarkibi</h3><ul class="its${its.length>2?' two':''}">${its.map(item).join('')}</ul><p class="sum"><span>Jami · ${n} ta</span><b>${esc(o.total)}</b></p></section>
   </div>
   <aside class="od-side">
-  ${o.status==='new'?`<section class="od-s call"><h3>Qo‘ng‘iroqda aniqlang</h3><ul>${unk.length?`<li>O‘lcham: <b>${esc(names(unk))}</b></li>`:''}${ask.length?`<li>Aniq narx: <b>${esc(names(ask))}</b></li>`:''}<li>${o.method==='pickup'?'To‘lov':'Manzil va to‘lov'}</li></ul></section>`:''}
-  <section class="od-s s-who"><h3>Mijoz</h3><p class="who">${esc(o.name)}</p><p><a class="tel" href="${esc(telHref(o.phone))}">${esc(o.phone)}</a>${reg?` <span class="reg">${esc(reg)}</span>`:''}</p>
-   <p class="row">${tg?`<a class="lnk" href="${esc(tg)}" target="_blank" rel="noopener">Telegramda yozish</a>`:''}<button class="lnk" data-a="copy" data-k="phone" data-id="${esc(o.id)}">Raqamni nusxalash</button></p>
-   ${others.length?`<h4>Boshqa buyurtmalari</h4><ul class="hist">${others.map(x=>`<li><button data-a="open" data-id="${esc(x.id)}" data-all="1"><b>${esc(x.ref)}</b><span>${esc(ddmm(new Date(x.created_at)))} · ${esc(stName(x))}</span><span>${esc(x.total)}</span></button></li>`).join('')}</ul>`:''}</section>
+  ${o.status==='new'?`<section class="od-s call"><h3>Qo‘ng‘iroqda aniqlang</h3><ul>${unk.length?`<li>${ic('check',18)}<span>O‘lcham: <b>${esc(names(unk))}</b></span></li>`:''}${ask.length?`<li>${ic('check',18)}<span>Aniq narx: <b>${esc(names(ask))}</b></span></li>`:''}<li>${ic('check',18)}<span>${o.method==='pickup'?'To‘lov':'Manzil va to‘lov'}</span></li></ul></section>`:''}
+  <section class="od-s s-who"><h3>Mijoz</h3><div class="who-r"><span class="av" aria-hidden="true">${esc(ini)}</span><div><p class="who">${esc(o.name)}</p>${reg?`<span class="reg">${esc(reg)}</span>`:''}</div></div>
+   <p><a class="tel" href="${esc(telHref(o.phone))}">${esc(o.phone)}</a></p>
+   <p class="row">${tg?`<a class="lb tg" href="${esc(tg)}" target="_blank" rel="noopener">${ic('send',18)}Telegram</a>`:''}<button class="lb" data-a="copy" data-k="phone" data-id="${esc(o.id)}">${ic('copy',18)}Raqamni nusxalash</button></p>
+   ${others.length?`<h4>Boshqa buyurtmalari</h4><ul class="hist">${others.map(x=>`<li><button data-a="open" data-id="${esc(x.id)}" data-all="1"><b>${esc(x.ref)}</b>${pill(x)}<span>${esc(x.total)}</span></button></li>`).join('')}</ul>`:''}</section>
   <section class="od-s s-del"><h3>${o.method==='pickup'?'Olib ketish':'Yetkazib berish'}</h3>
-   ${o.method==='pickup'?'<p>Do‘kondan olib ketadi</p>':`<p class="addr">${o.address?esc(o.address):'Manzil ko‘rsatilmagan'}</p>${o.address?`<p class="row"><button class="lnk" data-a="copy" data-k="addr" data-id="${esc(o.id)}">Manzilni nusxalash</button></p>`:''}`}
+   ${o.method==='pickup'?`<p class="addr">${ic('pin')}<span>Do‘kondan olib ketadi</span></p>`:`<p class="addr">${ic('pin')}<span>${o.address?esc(o.address):'Manzil ko‘rsatilmagan'}</span></p>${o.address?`<p class="row"><button class="lnk" data-a="copy" data-k="addr" data-id="${esc(o.id)}">${ic('copy',18)}Manzilni nusxalash</button></p>`:''}`}
    ${o.comment?`<h4>Izoh</h4><p class="cmt">${esc(o.comment)}</p>`:''}</section>
-  <section class="od-s tgm"><h3>Telegram xabari</h3><pre>${esc(botText(o))}</pre><p class="row"><button class="lnk" data-a="copy" data-k="msg" data-id="${esc(o.id)}">Xabarni nusxalash</button></p></section>
+  <section class="od-s tgm"><h3>Telegram xabari</h3><pre>${esc(botText(o))}</pre><p class="row"><button class="lnk" data-a="copy" data-k="msg" data-id="${esc(o.id)}">${ic('copy',18)}Xabarni nusxalash</button></p></section>
   </aside>
   <div class="mbar"><a class="btn ghost" href="${esc(telHref(o.phone))}">Qo‘ng‘iroq qilish</a>${nx?`<button class="btn" ${nxb}`:''}</div></article>`}
-function ordersBar(){const all=D.orders||[],c=k=>all.filter(o=>GROUP[k].includes(o.status)).length;
- return `<div class="tb">${filters([['all','Hammasi',all.length],['new','Yangi',c('new')],['prog','Jarayonda',c('prog')],['done','Yakunlangan',c('done')],['canc','Bekor qilingan',c('canc')]],S.f,'f')}${search('q',S.q,'Raqam, ism yoki telefon')}</div>`}
+const cnt=k=>(D.orders||[]).filter(o=>GROUP[k].includes(o.status)).length;
+function kpis(){const os=(D.orders||[]).filter(o=>o.status!=='cancelled'&&isToday(o.created_at)),sum=os.reduce((a,o)=>a+sumOf(o),0),outN=(D.stock||[]).filter(r=>r.qty<=0).length;
+ return `<div class="kp4">${[['bag','Yangi buyurtma',cnt('new'),'new',''],['clock','Jarayonda',cnt('prog'),'called',''],['cash','Bugungi savdo',num(sum),'delivered','so‘m'],['alert','Tugagan o‘lcham',outN,'packed','']].map(x=>`<div class="kp ${x[3]}"><span class="kp-i">${ic(x[0],26)}</span><div><p>${x[1]}</p><p class="kp-v"><b>${x[2]}</b>${x[4]?` <small>${x[4]}</small>`:''}</p></div></div>`).join('')}</div>`}
+function ordersBar(){const has=D.orders&&D.orders.length;
+ return `<div class="tb">${title('Buyurtmalar')}${has&&board()?`<button class="cx" data-a="canc" aria-pressed="${S.canc}">Bekor qilingan <i>${cnt('canc')}</i></button>`:''}${has?search('q',S.q,'Raqam, ism yoki telefon'):''}</div>${has&&look==='a'?kpis():''}`}
+const KEYS=b=>`<p class="keys"><span>${b?'<kbd>←</kbd><kbd>→</kbd>':''}<kbd>↑</kbd><kbd>↓</kbd> buyurtma</span><span><kbd>Enter</kbd> keyingi qadam</span><span><kbd>/</kbd> qidirish</span><span><kbd>P</kbd> chop etish</span><span><kbd>N</kbd> yangi buyurtma</span><span><kbd>Z</kbd> qaytarish</span></p>`;
 function ordersBody(){const all=D.orders||[];
  if(!all.length)return empty('Hozircha buyurtma yo‘q','Mijoz saytda «Buyurtmani yuborish»ni bosishi bilan buyurtma shu yerda paydo bo‘ladi.');
+ if(board())return boardBody();
  /* on the big screen the open order is pinned: a new order arriving must not replace the one being read */
  const list=orderList(),cur=current(list);if(wide()&&cur)S.open=cur.id;shown=cur?cur.id:null;
- return `<div class="og"><div class="ol" id="ol">${list.length?list.map(o=>row(o,wide()?cur:null)).join(''):'<p class="none">Hech narsa topilmadi</p>'}</div><div class="od-w">${cur?detail(cur):''}</div></div>`}
+ return `<div class="og"><section class="qc">${filters([['all','Hammasi',all.length],['new','Yangi',cnt('new')],['prog','Jarayonda',cnt('prog')],['done','Yakunlangan',cnt('done')],['canc','Bekor qilingan',cnt('canc')]],S.f,'f')}<div class="ol" id="ol">${list.length?list.map(o=>row(o,wide()?cur:null)).join(''):'<p class="none">Hech narsa topilmadi</p>'}</div>${KEYS(0)}</section><div class="od-w">${cur?detail(cur):''}</div></div>`}
+/* the board: one column per step. Cancelled orders have a column only when asked for */
+const BCOL=['new','called','packed','shipped','delivered'],colOf=o=>o.status==='accepted'?'called':o.status;
+function boardCols(){const q=S.q.trim().toLowerCase(),qd=digits(q);
+ const list=(D.orders||[]).slice().sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).filter(o=>!q||String(o.ref||'').toLowerCase().includes(q)||String(o.name||'').toLowerCase().includes(q)||(qd.length>2&&digits(o.phone).includes(qd)));
+ return BCOL.concat(S.canc?['cancelled']:[]).map(st=>({st,list:list.filter(o=>colOf(o)===st)}))}
+function boardBody(){const cols=boardCols(),flat=[].concat.apply([],cols.map(c=>c.list)),cur=(S.open&&flat.find(o=>o.id===S.open))||flat[0]||null;if(cur)S.open=cur.id;shown=cur?cur.id:null;
+ return `<div class="bd"><div class="cols" id="cols">${cols.map(c=>`<section class="col" data-st="${c.st}"><h2 class="ch ${c.st}">${ST[c.st]}<i>${c.list.length}</i></h2><div class="cl">${c.list.map(o=>bcard(o,cur)).join('')}</div></section>`).join('')}</div><aside class="od-w dr">${cur?detail(cur):'<p class="none">Hech narsa topilmadi</p>'}</aside>${KEYS(1)}</div>`}
 
 /* ---------- Stock: stands in for the CRM ---------- */
-function stockBar(){const st=D.stock||[];return `<p class="banner">Bu CRM o‘rnidagi namoyish: qoldiqni o‘zgartirsangiz, mijoz saytida bir necha soniyada yangilanadi. Haqiqiy tizimda qoldiq CRMdan avtomatik keladi.</p>
- <div class="tb">${filters([['all','Hammasi',st.length],['out','Tugagan',st.filter(r=>r.qty<=0).length],['low','Kam qolgan',st.filter(r=>r.qty>0&&r.qty<=2).length]],S.sf,'sf')}${search('sq',S.sq,'Mahsulot nomi')}</div>`}
+function stockBar(){const st=D.stock||[];return `<div class="tb">${title('Qoldiq')}${search('sq',S.sq,'Mahsulot nomi')}</div>
+ <p class="banner">Bu CRM o‘rnidagi namoyish: qoldiqni o‘zgartirsangiz, mijoz saytida bir necha soniyada yangilanadi. Haqiqiy tizimda qoldiq CRMdan avtomatik keladi.</p>
+ ${filters([['all','Hammasi',st.length],['out','Tugagan',st.filter(r=>r.qty<=0).length],['low','Kam qolgan',st.filter(r=>r.qty>0&&r.qty<=2).length]],S.sf,'sf')}`}
 function stockBody(){if(!D.stock)return empty('Yuklanmoqda…');if(wide())return stockTable();const by={},q=S.sq.trim().toLowerCase(),hit=r=>S.sf==='all'||(S.sf==='out'?r.qty<=0:r.qty>0&&r.qty<=2);
  D.stock.forEach(r=>{((by[r.pid]=by[r.pid]||{})[r.color]=by[r.pid][r.color]||[]).push(r)});
  const h=PO.concat(Object.keys(by).filter(k=>!PO.includes(k))).filter(pid=>by[pid]&&(!q||pName(pid).toLowerCase().includes(q)||(P[pid]&&String(P[pid].ru||'').toLowerCase().includes(q)))).map(pid=>{
@@ -255,19 +282,20 @@ function todayBody(){const all=D.orders||[],live=all.filter(o=>o.status!=='cance
  <p class="note">Mijoz sayti: <a class="lnk" href="${esc(shop)}" target="_blank" rel="noopener">${esc(shop.replace(/^https?:\/\//,''))}</a></p>`}
 
 /* ---------- draw and poll ---------- */
-const bar=()=>tab==='orders'?(D.orders&&D.orders.length?ordersBar():''):tab==='stock'?stockBar():'';
+const bar=()=>tab==='orders'?ordersBar():tab==='stock'?stockBar():`<div class="tb">${title(tab==='wait'?'Kutayotganlar':'Bugun')}</div>`;
 const body=()=>tab==='orders'?ordersBody():tab==='stock'?stockBody():tab==='wait'?waitBody():todayBody();
-const foot=()=>`<footer class="qf">${tab==='orders'?'<p class="keys"><span><kbd>↑</kbd><kbd>↓</kbd> buyurtma</span><span><kbd>Enter</kbd> keyingi qadam</span><span><kbd>/</kbd> qidirish</span><span><kbd>P</kbd> chop etish</span><span><kbd>N</kbd> yangi buyurtma</span><span><kbd>Z</kbd> qaytarish</span></p>':''}<p class="note">Namoyish sahifasi. ${esc(NAME)} do‘konining rasmiy tizimi emas.</p></footer>`;
+const foot=()=>`<footer class="qf"><p class="note">Namoyish sahifasi. ${esc(NAME)} do‘konining rasmiy tizimi emas.</p></footer>`;
 function keyOf(e){if(!e||!app.contains(e))return null;if(e.id)return '#'+CSS.escape(e.id);const d=e.dataset;if(!d.a)return null;
  return `[data-a="${d.a}"]`+['id','t','f','s','k','pid','v','z','d'].filter(k=>d[k]!=null).map(k=>`[data-${k}="${CSS.escape(d[k])}"]`).join('')}
-const PANES=['#ol','.od-main','.od-side','.od-w'];
+const PANES=['#ol','.od-main','.od-side','.od-w','#cols'];
 /* part: only the list is drawn again, so a search box being typed in is never replaced.
    Each pane keeps its scroll; the order panes go back to the top when another order is opened. */
-function draw(part){const a=document.activeElement,k=keyOf(a),sc={},was=shown;PANES.forEach(x=>{const e=$(x,app);if(e)sc[x]=e.scrollTop});drawn=Date.now();chrome();
- document.body.className='t-'+tab;shown=null;
+function draw(part){const a=document.activeElement,k=keyOf(a),sc={},was=shown,cl=$$('.cl',app).map(e=>e.scrollTop),cx=$('#cols',app)?$('#cols',app).scrollLeft:0;PANES.forEach(x=>{const e=$(x,app);if(e)sc[x]=e.scrollTop});drawn=Date.now();dirty=false;chrome();
+ document.body.className='t-'+tab+' l'+look;shown=null;
  if(part&&$('#rg'))$('#rg').innerHTML=body();else app.innerHTML=bar()+`<div id="rg">${body()}</div>`+foot();
  app.className=tab+(tab==='orders'&&S.open&&(D.orders||[]).some(o=>o.id===S.open)?' detail':'');
- PANES.forEach(x=>{if(sc[x]&&(x==='#ol'||shown===was)){const e=$(x,app);if(e)e.scrollTop=sc[x]}});
+ PANES.forEach(x=>{if(sc[x]&&(x==='#ol'||x==='#cols'||shown===was)){const e=$(x,app);if(e)e.scrollTop=sc[x]}});
+ const c2=$$('.cl',app);if(c2.length===cl.length)c2.forEach((e,i)=>{e.scrollTop=cl[i]});if(cx&&$('#cols',app))$('#cols',app).scrollLeft=cx;
  if(k&&!part){const e=$(k,app);if(e&&!e.disabled)e.focus({preventScroll:true})}}
 function poll(force){if(busy&&!force)return;busy=true;clearTimeout(timer);const t0=Date.now();let soon=false;
  Promise.all([rpc('owner_orders',{p_key:code}),rpc('owner_stock',{p_key:code}),rpc('owner_notify',{p_key:code})]).then(r=>{
@@ -283,14 +311,16 @@ function poll(force){if(busy&&!force)return;busy=true;clearTimeout(timer);const 
   else if(!first&&nW>oW){if(navigator.vibrate)try{navigator.vibrate(80)}catch(e){}chime(true);toast('Yangi «Kelganda xabar bering» so‘rovi')}
   alertDraw(came);
   const ae=document.activeElement,typing=ae&&ae.tagName==='INPUT'&&app.contains(ae),inStock=ae&&ae.closest&&ae.closest('.stk,.sz');
-  if(!(ch||Date.now()-drawn>30000)||Date.now()<=hold)chrome();else if(inStock){if($('table.stk',app))patchStock();chrome()}else draw(typing)})
+  /* a change that arrives while the page is held still (the "are you sure" seconds) is drawn as soon as the hold ends */
+  if(ch)dirty=true;
+  if(!(dirty||Date.now()-drawn>30000)||Date.now()<=hold)chrome();else if(inStock){dirty=false;if($('table.stk',app))patchStock();chrome()}else draw(typing)})
  .catch(e=>{if(e.message==='forbidden'){try{sessionStorage.removeItem(OKEY)}catch(x){}code='';gate('Kod noto‘g‘ri.');return}ok=false;if(!D.orders){D={orders:[],stock:null,notify:[]};draw()}else chrome()})
  .then(()=>{busy=false;if(code)timer=setTimeout(poll,soon?(wr>0?1000:250):document.hidden?8000:3000)})}
 function start(){known=null;last={};unseen={};undo=null;D={orders:null,stock:null,notify:null};app.innerHTML='';poll(true)}
 
 /* ---------- the door: the owner's code ---------- */
 function readCode(){const m=/[#&]k=([A-Za-z0-9]{6,40})/.exec(location.hash);if(m){try{sessionStorage.setItem(OKEY,m[1])}catch(e){}history.replaceState(null,'',location.pathname);return m[1]}try{return sessionStorage.getItem(OKEY)||''}catch(e){return ''}}
-function gate(msg){clearTimeout(timer);unseen={};alertDraw();$('#tabs').hidden=true;$('#live').hidden=true;$('#snd').hidden=true;app.className='';document.body.className='';
+function gate(msg){clearTimeout(timer);unseen={};alertDraw();$('#tabs').hidden=true;$('#tools').hidden=true;app.className='';document.body.className='';
  app.innerHTML=`<form class="gate" id="gate"><h2>Admin sahifasi</h2><p>Kirish kodini kiriting.</p><input id="code" type="password" autocomplete="off" aria-label="Kirish kodi"><button class="btn full" type="submit">Kirish</button><p class="err" role="alert">${esc(msg||'')}</p></form>`}
 
 /* ---------- what a tap or a key does ---------- */
@@ -300,12 +330,17 @@ function go(t){tab=t;if(!wide())S.open=null;S.sure=null;draw();scrollTo(0,0)}
 function openId(id,o){o=o||{};if(o.all){S.f='all';S.q=''}const was=S.open;S.open=id;S.sure=null;if(unseen[id]){delete unseen[id];alertDraw()}
  if(!wide()){if(!was){listY=scrollY;history.pushState({o:1},'');pushed=true}draw();scrollTo(0,0);return}
  draw();const r=$('.or.on',app);if(r){if(o.focus)r.focus({preventScroll:true});r.scrollIntoView({block:'nearest'})}}
+function moveBoard(dx,dy){const cols=boardCols().filter(c=>c.list.length);if(!cols.length)return;let ci=cols.findIndex(c=>c.list.some(o=>o.id===shown)),ri=ci<0?0:cols[ci].list.findIndex(o=>o.id===shown);if(ci<0)ci=0;
+ if(dx){ci=Math.max(0,Math.min(cols.length-1,ci+dx));ri=Math.min(ri,cols[ci].list.length-1)}else ri=Math.max(0,Math.min(cols[ci].list.length-1,ri+dy));
+ const o=cols[ci].list[ri];if(o.id===shown){const r=$('.or.on',app);if(r)r.focus({preventScroll:true});return}openId(o.id,{focus:1})}
 function move(d){const list=orderList();if(!list.length)return;const cur=current(list);let i=list.indexOf(cur);i=Math.max(0,Math.min(list.length-1,(i<0?0:i)+d));
  if(cur&&list[i].id===cur.id){const r=$('.or.on',app);if(r)r.focus({preventScroll:true});return}openId(list[i].id,{focus:1})}
 const A={
  tab(el){go(el.dataset.t)},
  f(el){S.f=el.dataset.f;if(!wide())S.open=null;draw()},
  sf(el){S.sf=el.dataset.f;draw()},
+ look(el){look=el.dataset.l==='c'?'c':'a';try{localStorage.setItem(LKEY,look)}catch(e){}S.sure=null;draw()},
+ canc(){S.canc=!S.canc;draw()},
  open(el){openId(el.dataset.id,{all:!!el.dataset.all})},
  seenew(){const a=unseenList();if(!a.length)return;tab='orders';openId(a[0].id,{all:1,focus:1})},
  back(){if(pushed)history.back();else{S.open=null;draw()}},
@@ -341,10 +376,11 @@ document.addEventListener('keydown',e=>{unlock();if(!code||!D.orders)return;cons
  if(c==='KeyN'){if(unseenList().length){e.preventDefault();A.seenew()}return}
  if(c==='KeyZ'){if(undo){e.preventDefault();A.undo()}return}
  if(tab!=='orders'||!wide())return;
- if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();move(e.key==='ArrowDown'?1:-1);return}
+ const ar={ArrowDown:[0,1],ArrowUp:[0,-1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
+ if(ar&&(board()||!ar[0])){e.preventDefault();if(board())moveBoard(ar[0],ar[1]);else move(ar[1]);return}
  if(c==='KeyP'){e.preventDefault();window.print();return}
  if(e.key==='Enter'){const b=t&&t.closest&&t.closest('button,a');if(b&&!b.classList.contains('or'))return;e.preventDefault();
-  if(e.repeat||Date.now()-stAt<500)return;const o=current(orderList()),nx=o&&nextOf(o);if(nx)setStatus(o,nx[1])}});
+  if(e.repeat||Date.now()-stAt<500)return;const o=byId(shown),nx=o&&nextOf(o);if(nx)setStatus(o,nx[1])}});
 addEventListener('pointerdown',unlock,{passive:true});
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='gate'){const v=$('#code').value.trim();if(!v)return;code=v;try{sessionStorage.setItem(OKEY,v)}catch(x){}start()}});
 addEventListener('popstate',()=>{if(S.open&&pushed){pushed=false;S.open=null;draw();scrollTo(0,listY)}});
