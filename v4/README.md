@@ -73,4 +73,4 @@ Other rules:
 
 - It refreshes every 3 seconds. A save waits at most 15 seconds for an answer.
 - All customer text is escaped before it is shown.
-- Tests: `owner_suite.py` (142 checks: three panes at 1920 and 2560, keys, the new-order band, the stock table, phone, print). They run against a local copy of the database rules, not the real one.
+- Checked with 142 automated checks (three panes at 1920 and 2560, keys, the new-order band, the stock table, phone, print) against a local copy of the database rules, not the real database.
