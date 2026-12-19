@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#e0ded8">
+<title>Old Money Club</title>
+<link rel="preload" as="font" type="font/woff2" href="fonts/inter-tight-400-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/cormorant-garamond-500-latin.woff2" crossorigin>
+<link rel="stylesheet" href="v4.css?v=1">
+<script>
+!function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset identify alias people.set people.set_once set_config startSessionRecording stopSessionRecording".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+posthog.init('phc_nzoiGGDHj4sDo6pgc337oFXqsYqJVXFd92sbKEBLqHxE',{api_host:'https://eu.i.posthog.com',person_profiles:'identified_only',capture_pageview:false,capture_pageleave:true});
+posthog.register({shop:'oldmoney',site:'v4'});
+(function(){var last='';function pv(){var h=location.hash||'#/';if(h===last)return;last=h;var parts=h.replace(/^#\/?/,'').split('/');posthog.capture('$pageview',{page:parts[0]||'home',product:parts[0]==='p'?parts[1]:undefined})}addEventListener('hashchange',pv);addEventListener('load',pv)})();
+</script>
+</head>
+<body>
+<a class="skip" href="#app" id="skip">Asosiy qismga o‘tish</a>
+<header class="hd" id="hd">
+  <a class="hd-logo" href="#/" aria-label="Old Money Club"><img class="logo-word" src="img/df51b73b11.svg" alt="" width="904" height="79"><span class="demo" id="demotag">demo</span></a>
+  <nav class="hd-nav" id="hd-nav" aria-label="Old Money Club"></nav>
+  <div class="hd-act" id="hd-act"></div>
+</header>
+<main id="app" tabindex="-1"></main>
+<footer class="ft" id="ft"></footer>
+<nav class="tab" id="tab" aria-label="Old Money Club"></nav>
+<div class="ov" id="ov" hidden>
+  <div class="ov-bg" data-a="close"></div>
+  <aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-h" tabindex="-1"></aside>
+</div>
+<noscript><p style="padding:96px 20px;font:16px sans-serif">Old Money Club: JavaScript kerak / нужен JavaScript.</p></noscript>
+<script src="store.js?v=1"></script>
+<script src="photos.js?v=1"></script>
+<script src="v4.js?v=1"></script>
+</body>
+</html>
