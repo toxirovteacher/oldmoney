@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Old Money Club: jilet namunasi</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#F6F2EA;--ink:#231A1B;--mute:#6B5F58;--wine:#38141B;--gold:#E6D9B4;--btn:#5A1A26;--line:#E6DED2;--card:#E3D9CC}
+*{box-sizing:border-box}
+html{background:#2c2624;-webkit-text-size-adjust:100%}
+body{margin:0 auto;max-width:520px;min-height:100vh;background:var(--cream);color:var(--ink);font:400 16px/1.45 "Inter Tight",system-ui,sans-serif;padding-bottom:96px}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--wine);color:var(--gold);display:flex;align-items:center;justify-content:space-between;padding:14px 16px}
+.bar b{font-weight:600;letter-spacing:.14em;font-size:14px}
+.bar span{font-size:22px;line-height:1;width:28px;text-align:center}
+.note{background:var(--gold);color:var(--wine);font-size:13px;text-align:center;padding:6px 12px}
+</style>
+<header class="bar"><span aria-hidden="true">‹</span><b>OLD MONEY CLUB</b><span aria-hidden="true">♡</span></header>
+<div class="note">Namuna: rasmlar qanday ko'rinishini tekshirish uchun</div>
+
+<style>
+.gal{position:relative;background:#fff}
+.strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.strip img{flex:0 0 100%;min-width:0;width:100%;aspect-ratio:3/4;object-fit:cover;scroll-snap-align:center;display:block}
+.count{position:absolute;right:12px;top:12px;background:rgba(35,26,27,.72);color:#fff;font-size:13px;padding:3px 10px;border-radius:99px}
+.cap{position:absolute;left:12px;top:12px;background:rgba(255,255,255,.9);color:var(--ink);font-size:13px;font-weight:500;padding:3px 10px;border-radius:99px}
+.dots{display:flex;justify-content:center;gap:7px;padding:12px 0 4px;background:var(--cream)}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--card)}
+.dots i.on{background:var(--btn);width:20px;border-radius:99px}
+.thumbs{display:flex;gap:8px;padding:8px 16px 4px}
+.thumbs button{flex:1;min-width:0;padding:0;border:2px solid transparent;border-radius:10px;overflow:hidden;background:#fff}
+.thumbs button.on{border-color:var(--btn)}
+.thumbs img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
+</style>
+<section class="gal">
+  <div class="strip" id="strip"></div>
+  <div class="cap" id="cap"></div>
+  <div class="count" id="count"></div>
+</section>
+<div class="dots" id="dots"></div>
+<div class="thumbs" id="thumbs"></div>
+
+<style>
+.info{padding:14px 16px 0}
+.brand{font-size:13px;letter-spacing:.16em;color:var(--mute);font-weight:600}
+h1{font-size:24px;line-height:1.2;margin:4px 0 2px;font-weight:600}
+.sub{color:var(--mute)}
+.price{margin-top:10px;font-size:15px;color:var(--mute);border:1px dashed var(--card);border-radius:10px;padding:8px 12px;display:inline-block}
+h2{font-size:14px;font-weight:600;margin:20px 0 8px}
+h2 small{font-weight:400;color:var(--mute);font-size:14px}
+.cols{display:flex;gap:12px}
+.cols button{width:44px;height:44px;border-radius:50%;border:1px solid var(--card);padding:0;box-shadow:0 0 0 3px var(--cream) inset}
+.cols button.on{border:2px solid var(--btn)}
+.sizes{display:flex;gap:8px;flex-wrap:wrap}
+.sizes button{min-width:54px;height:46px;border-radius:12px;border:1px solid var(--card);background:#fff;font-weight:500}
+.sizes button.on{background:var(--wine);color:var(--gold);border-color:var(--wine)}
+</style>
+<section class="info">
+  <div class="brand">OLD MONEY CLUB</div>
+  <h1>Jilet</h1>
+  <div class="sub">Tik yoqa, yashirin zamok</div>
+  <div class="price">850 000 so'm</div>
+  <h2>Rang: <small id="cname"></small></h2>
+  <div class="cols" id="cols"></div>
+  <h2>O'lcham</h2>
+  <div class="sizes" id="sizes"></div>
+</section>
+
+<style>
+.buy{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;background:linear-gradient(transparent,var(--cream) 30%);padding:18px 16px calc(14px + env(safe-area-inset-bottom,0px))}
+.buy button{width:100%;max-width:488px;height:54px;border:0;border-radius:14px;background:var(--btn);color:#fff;font-weight:600;font-size:17px}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1}
+</style>
+<div class="buy"><button id="add">Savatga qo'shish</button></div>
+<div class="toast" id="toast">Bu namuna, buyurtma yuborilmaydi</div>
+
+<script>
+const COLORS=[
+ {name:"Kulrang",hex:"#4A4B4E",photos:[["img/grey-1.jpg","Old"],["img/grey-2.jpg","Orqa"],["img/grey-3.jpg","Odamda"],["img/grey-4.jpg","Zamok ochiq"],["img/grey-5.jpg","Detal"]]}
+];
+const $=i=>document.getElementById(i);
+let ci=0,pi=0;
+function draw(){
+  const c=COLORS[ci];
+  $("cname").textContent=c.name;
+  $("strip").innerHTML=c.photos.map(p=>`<img src="${p[0]}" alt="${p[1]}">`).join("");
+  $("dots").innerHTML=c.photos.map(()=>"<i></i>").join("");
+  $("thumbs").innerHTML=c.photos.length>1?c.photos.map((p,i)=>`<button data-i="${i}" aria-label="${p[1]}"><img src="${p[0]}" alt=""></button>`).join(""):"";
+  $("cols").innerHTML=COLORS.map((x,i)=>`<button data-c="${i}" class="${i===ci?"on":""}" style="background:${x.hex}" aria-label="${x.name}"></button>`).join("");
+  $("strip").scrollTo({left:0}); mark(0);
+}
+function mark(i){
+  pi=i; const c=COLORS[ci];
+  $("count").textContent=(i+1)+" / "+c.photos.length;
+  $("cap").textContent=c.photos[i][1];
+  [...$("dots").children].forEach((d,k)=>d.className=k===i?"on":"");
+  [...$("thumbs").children].forEach((d,k)=>d.className=k===i?"on":"");
+}
+function go(i){const s=$("strip"),n=COLORS[ci].photos.length;i=Math.max(0,Math.min(n-1,i));s.scrollTo({left:i*s.clientWidth,behavior:"smooth"})}
+$("strip").addEventListener("scroll",()=>{const s=$("strip");const i=Math.round(s.scrollLeft/s.clientWidth);if(i!==pi)mark(i)});
+$("thumbs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(+b.dataset.i)});
+$("cols").addEventListener("click",e=>{const b=e.target.closest("button");if(b){ci=+b.dataset.c;draw()}});
+addEventListener("keydown",e=>{if(e.key==="ArrowRight")go(pi+1);if(e.key==="ArrowLeft")go(pi-1)});
+$("sizes").innerHTML=["S","M","L","XL","2XL"].map(s=>`<button>${s}</button>`).join("");
+$("sizes").addEventListener("click",e=>{const b=e.target.closest("button");if(b)[...$("sizes").children].forEach(x=>x.className=x===b?"on":"")});
+let tt;$("add").addEventListener("click",()=>{$("toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("on"),1800)});
+draw();
+</script>
+</body>
+</html>
