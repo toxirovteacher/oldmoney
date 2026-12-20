@@ -1,7 +1,7 @@
 /* Old Money Club: keeps the shop open on weak internet.
    It only keeps the shop's own files (page, script, styles, data, photos, fonts).
    It never handles the owner page, orders or any database call. */
-const V='omc-v4-1',SCOPE=new URL(self.registration.scope).pathname;
+const V='omc-v4-2',SCOPE=new URL(self.registration.scope).pathname;
 const CORE=/\.(?:html|js|css|webmanifest)$/,KEEP=/\.(?:webp|svg|png|woff2)$/;
 const own=s=>/\/owner\.[a-z]+(?:[?#]|$)/.test(s||'');
 const put=(e,q,r)=>{if(r&&r.status===200&&r.type==='basic'){const c=r.clone(),w=caches.open(V).then(k=>k.put(q,c)).catch(()=>{});try{e.waitUntil(w)}catch(x){}}return r};
@@ -22,7 +22,7 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
 
 /* page, script, styles, data: the newest from the network; the kept copy if the network is down or slower than 3 s */
 function fresh(e){const q=e.request;return (async()=>{
-  const k=await caches.open(V),hit=await k.match(q)||(q.mode==='navigate'?await k.match('index.html'):undefined);
+  const k=await caches.open(V),hit=await k.match(q)||(q.mode==='navigate'&&!/\/app\//.test(q.url)?await k.match('index.html'):undefined);
   const net=fetch(q).then(r=>put(e,q,r));
   if(!hit)return net;
   e.waitUntil(net.catch(()=>{}));
