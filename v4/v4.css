@@ -14,7 +14,7 @@
 :root{
   --bg:#e0ded8;                 /* Warm Parchment: the page */
   --ink:#262626;                /* Ink Stone: text and 1px lines */
-  --wine:#38141b;               /* Burnt Wine: the visit band only */
+  --wine:#38141b;               /* Burnt Wine: the visit band, and the app's opening screen and icon */
   --paper:#ffffff;              /* White: sheets, text on dark */
   --gold:#E6D9B4;               /* the logo on dark, nothing else */
   --line:rgba(38,38,38,.2);
@@ -328,3 +328,16 @@ body[data-page=home] .ft{margin-top:0;border-top:0}
 .done .btn{margin-top:22px}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+/* app mode: opening screen with the logo (shown only when opened from the home screen icon) */
+.launch{display:none}
+.app .launch{display:grid;place-items:center;position:fixed;inset:0;z-index:90;background:#38141b;transition:opacity .25s ease}
+.app .launch img{width:min(62vw,300px);height:auto}
+.app .launch.out{opacity:0;pointer-events:none}
+.app .launch[hidden]{display:none}
+/* share a piece or a look */
+.toast{position:fixed;left:50%;bottom:calc(var(--tab) + 14px);z-index:40;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:11px 18px;border-radius:999px;background:var(--ink);color:var(--paper);font-size:14px;line-height:1.3;white-space:nowrap;pointer-events:none}
+.toast[hidden]{display:none}
+@media (min-width:900px){.toast{bottom:28px}}
+.shr{gap:6px;white-space:nowrap}
+.shr .ic{width:20px;height:20px;flex:none}
+.lb-t .shr{margin-top:6px}

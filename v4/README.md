@@ -31,6 +31,23 @@ Plain HTML, CSS and JavaScript. No libraries, no build step. Open `index.html`.
 - **Real sizes:** set `demoSizes:false` in `store.js` and the "sizes are an example" line goes away.
 - **The "demo" label:** `#demotag` in `index.html`.
 
+## App parts (phone)
+
+The shop can be put on a phone's home screen and then opens like an app, with no browser bars.
+
+- `manifest.webmanifest`: the name, the app mode and the icons.
+- `icons/`: gold letters of the logo on the wine ground (192, 512, a maskable 512, and 180 for iPhone). They were made from `img/df51b73b11.svg` by stacking its own letters in three lines; a square mark from the shop can replace them under the same file names.
+- Opening screen: `#launch` in `index.html`. It shows the two-line logo only when the shop is opened from the home screen icon, for 0.7 to 3 seconds.
+- `sw.js`: keeps the shop open on weak internet.
+  - Page, script, styles and data: the newest copy from the network; the kept copy if the network is down or slower than 3 seconds.
+  - Photos and logo: the kept copy at once, refreshed behind it. A photo saved again under the same file name reaches a phone from its second view.
+  - Fonts: kept copy only.
+  - A few seconds after opening, the small catalogue photos (88 files, about 1.3 MB) are kept in the background. Not on a phone set to save data.
+  - It never handles `owner.*`, anything the owner page asks for, orders, or any database call. An order always needs the network.
+- Share: the "Ulashish" button on a piece and on a look opens the phone's share sheet with a link to that piece (in the chosen colour) or look. Where there is no share sheet the link is copied and a short note says so.
+
+When `v4.js` or `v4.css` change, raise their `?v=` number in `index.html` as before. `sw.js` needs no change for that.
+
 ## Server (the demo database, `om_` prefix)
 
 - Order: `POST /rest/v1/om_orders` with `id, ref, lang, name, phone, method, address, comment, pin, items, total`. The same `id` is kept on a retry; 409 means it already arrived.

@@ -5,10 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#e0ded8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Old Money Club">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script>if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)document.documentElement.classList.add('app')</script><!-- opened from the home screen icon -->
 <title>Old Money Club</title>
 <link rel="preload" as="font" type="font/woff2" href="fonts/inter-tight-400-latin.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="fonts/cormorant-garamond-500-latin.woff2" crossorigin>
-<link rel="stylesheet" href="v4.css?v=1">
+<link rel="stylesheet" href="v4.css?v=2">
 <script>
 !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset identify alias people.set people.set_once set_config startSessionRecording stopSessionRecording".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
 posthog.init('phc_nzoiGGDHj4sDo6pgc337oFXqsYqJVXFd92sbKEBLqHxE',{api_host:'https://eu.i.posthog.com',person_profiles:'identified_only',capture_pageview:false,capture_pageleave:true});
@@ -18,6 +24,8 @@ posthog.register({shop:'oldmoney',site:'v4'});
 </head>
 <body>
 <script>if(/^(#\/?)?$/.test(location.hash))document.body.classList.add('on-hero')</script><!-- the home hero starts with a clear header, with no flash -->
+<div class="launch" id="launch" aria-hidden="true"><img src="img/eff7b035de.svg" alt="" width="601" height="128"></div>
+<script>(function(l){if(!document.documentElement.classList.contains('app'))return;var t=Date.now(),m=document.querySelector('meta[name=theme-color]'),c=m.content,off=function(){off=function(){};setTimeout(function(){l.classList.add('out');m.content=c;setTimeout(function(){l.hidden=true},260)},Math.max(0,700-(Date.now()-t)))};m.content='#38141b';document.addEventListener('DOMContentLoaded',function(){off()});setTimeout(function(){off()},3000)})(document.getElementById('launch'))</script><!-- opening screen: only in app mode, at least 0.7 s, at most 3 s -->
 <a class="skip" href="#app" id="skip">Asosiy qismga o‘tish</a>
 <header class="hd" id="hd">
   <a class="hd-logo" href="#/" aria-label="Old Money Club"><img class="logo-word" src="img/df51b73b11.svg" alt="" width="904" height="79"><span class="demo" id="demotag">demo</span></a>
@@ -31,9 +39,10 @@ posthog.register({shop:'oldmoney',site:'v4'});
   <div class="ov-bg" data-a="close"></div>
   <aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-h" tabindex="-1"></aside>
 </div>
+<div class="toast" id="toast" role="status" hidden></div>
 <noscript><p style="padding:96px 20px;font:16px sans-serif">Old Money Club: JavaScript kerak / нужен JavaScript.</p></noscript>
 <script src="store.js?v=1"></script>
 <script src="photos.js?v=1"></script>
-<script src="v4.js?v=1"></script>
+<script src="v4.js?v=2"></script>
 </body>
 </html>
