@@ -250,3 +250,15 @@ body[data-bar="1"] #app{padding-bottom:calc(110px + var(--sb))}
 .sug-l em{font-style:normal}
 .rail .pc-i{display:block}.rail .pc-i b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rail .pc-i span{font-size:15px}
 input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
+.set-h{margin:20px 0 2px;font-size:18px;font-weight:700}
+.set{display:flex;align-items:center;gap:10px;margin-top:8px;padding:9px 10px;border-radius:16px;background:#fff;border:1px solid var(--card);box-shadow:0 2px 8px rgba(56,20,27,.06)}
+.set.all{background:var(--wine);border-color:var(--wine);color:#fff}
+.set-ph{display:flex;flex:none}
+.set-ph span{width:36px;height:50px;margin-left:-16px;border-radius:10px;border:2px solid #fff;overflow:hidden;background:#e7dfd3}
+.set-ph span:first-child{margin-left:0}.set.all .set-ph span{border-color:var(--wine)}
+.set-ph img{width:100%;height:100%;object-fit:cover}
+.set-t{flex:1;min-width:0}
+.set-t small{display:block;font-size:13px;line-height:1.25;font-weight:600;color:var(--mute);white-space:normal}.set.all .set-t small{color:#E9DDD9}
+.set-t b{display:block;font-size:16px;font-weight:700;white-space:nowrap}
+.set .btn{width:auto;flex:none;gap:5px;padding:0 11px;height:42px;font-size:14px}
+@media (max-width:380px){.set-ph span:nth-child(3){display:none}}

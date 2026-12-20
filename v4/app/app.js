@@ -180,13 +180,13 @@ Object.assign(T.uz,{search:'Qidirish',lookTag:'OBRAZ',youMay:'Sizga yoqishi mumk
  loc:'Joylashuvimni yuborish',locS:'Bir bosishda, yozish shart emas',locOk:'Joylashuv qo‘shildi',locWait:'Aniqlanmoqda…',
  locErr:'Joylashuvni olib bo‘lmadi. Manzilni yozing.',orAddr:'Yoki manzilni yozing',addrMore:'Manzilga qo‘shimcha (uy, mo‘ljal)',
  eAddr2:'Joylashuvni yuboring yoki manzilni yozing.',change:'O‘zgartirish',nothing:'Hech narsa topilmadi',customer:'Mijoz',shop:'Do‘kon',locWord:'Joylashuv',added:'Savatga qo‘shildi',
- o_everyday:'kundalik',o_work:'ish',o_meeting:'uchrashuv',o_meetingL:'uchrashuvlar',o_uni:'o‘qish',o_special:'maxsus kunlar',o_one:'Har kun uchun',o_for:'{x} uchun',o_and:' va '});
+ together:'Birga olish',both:'Ikkalasi birga',three:'Uchalasi birga',whole:'Butun obraz',o_everyday:'kundalik',o_work:'ish',o_meeting:'uchrashuv',o_meetingL:'uchrashuvlar',o_uni:'o‘qish',o_special:'maxsus kunlar',o_one:'Har kun uchun',o_for:'{x} uchun',o_and:' va '});
 Object.assign(T.ru,{search:'Поиск',lookTag:'ОБРАЗ',youMay:'Вам может понравиться',goOn:'Продолжить покупки',
  phoneH:'Ваш номер телефона',phoneP:'Бутик позвонит на этот номер, чтобы подтвердить заказ.',next:'Продолжить',
  loc:'Отправить моё местоположение',locS:'В одно нажатие, писать не нужно',locOk:'Местоположение добавлено',locWait:'Определяем…',
  locErr:'Не удалось определить местоположение. Напишите адрес.',orAddr:'Или напишите адрес',addrMore:'Дополнение к адресу (дом, ориентир)',
  eAddr2:'Отправьте местоположение или напишите адрес.',change:'Изменить',nothing:'Ничего не найдено',customer:'Клиент',shop:'Бутик',locWord:'Местоположение',added:'Добавлено в корзину',
- o_everyday:'каждого дня',o_work:'работы',o_meeting:'встреч',o_meetingL:'встреч',o_uni:'учёбы',o_special:'особых дней',o_one:'На каждый день',o_for:'Для {x}',o_and:' и '});
+ together:'Купить вместе',both:'Оба вместе',three:'Все три вместе',whole:'Весь образ',o_everyday:'каждого дня',o_work:'работы',o_meeting:'встреч',o_meetingL:'встреч',o_uni:'учёбы',o_special:'особых дней',o_one:'На каждый день',o_for:'Для {x}',o_and:' и '});
 /* the short line under a look, from the look's own tags in store.js */
 const OCC=['everyday','work','meeting','uni','special'];
 function lookLine(L){const a=OCC.filter(k=>(L.occ||[]).includes(k));if(!a.length)return '';if(a.length===1&&a[0]==='everyday')return t('o_one');
@@ -255,8 +255,11 @@ function vLooks(){const a=STORE.looks,i=Math.min(a.length-1,S.li||0);
 function vLook(L){const rows=L.slots.map(s=>({p:P[s.pid],v:s.color})).filter(x=>x.p);
  return `<div class="top lk">${img(L.img,BIG,nm(L),1)}</div><div class="fl">${`<button class="rb" data-a="back" data-to="#/looks" aria-label="${t('back')}">${ic('back')}</button>`}<span class="sp"></span><button class="rb" data-a="share" data-k="l" data-id="${L.id}" aria-label="${t('share')}">${ic('share')}</button></div>
  <div class="sh"><div class="sh-t"><h1 class="h1">${esc(nm(L))}</h1><p class="n">${fmt(lookTotal(L))}</p></div><p class="sub">${esc(lookLine(L))}</p>
- <div class="rail">${rows.map(x=>{const out=varOut(x.p,x.v);return `<div class="pp"><a href="#/p/${x.p.id}/${x.v}"><span class="pp-ph">${img(firstPhoto(x.p,x.v),MID,'')}</span><b class="ell">${esc(nm(x.p))}</b><small class="n ell">${esc(colName(x.v))}${colName(x.v)?' · ':''}<em>${out?t('out'):fmt(priceOf(x.p,x.v))}</em></small></a><button class="btn gold" data-a="addone" data-id="${x.p.id}" data-v="${x.v}"${out?' disabled':''}>${ic('plus')}${t('add')}</button></div>`}).join('')}</div></div>
- <div class="bar"><button class="btn" data-a="addlook" data-l="${L.id}">${t('addLook')}</button></div>`}
+ <div class="rail">${rows.map(x=>{const out=varOut(x.p,x.v);return `<div class="pp"><a href="#/p/${x.p.id}/${x.v}"><span class="pp-ph">${img(firstPhoto(x.p,x.v),MID,'')}</span><b class="ell">${esc(nm(x.p))}</b><small class="n ell">${esc(colName(x.v))}${colName(x.v)?' · ':''}<em>${out?t('out'):fmt(priceOf(x.p,x.v))}</em></small></a><button class="btn gold" data-a="addone" data-id="${x.p.id}" data-v="${x.v}"${out?' disabled':''}>${ic('plus')}${t('add')}</button></div>`}).join('')}</div>
+ ${rows.length>1?`<h2 class="set-h">${t('together')}</h2>${rows.length>2?setRow(L,rows.slice(0,2),0):''}${setRow(L,rows,1)}`:''}</div>`}
+/* pieces bought together: the first two of the look, and the whole look; the price is the plain sum */
+function setRow(L,rows,all){const off=rows.every(x=>varOut(x.p,x.v)),n=rows.length;
+ return `<div class="set${all?' all':''}"><span class="set-ph">${rows.slice(0,3).map(x=>`<span>${img(firstPhoto(x.p,x.v),SML,'')}</span>`).join('')}</span><span class="set-t"><small class="ell">${all?t(n===2?'both':n===3?'three':'whole'):esc(rows.map(x=>nm(x.p)).join(' + '))}</small><b class="n">${fmt(sum(rows.map(x=>({pid:x.p.id,v:x.v,qty:1}))))}</b></span><button class="btn gold" data-a="addset" data-l="${L.id}" data-n="${n}"${off?' disabled':''}>${ic('plus')}${t('add')}</button></div>`}
 
 function szChips(p,v,cur,act,extra){const all=varOut(p,v);
  return `<div class="szs" role="group" aria-label="${t('size')}">${p.sizes.map(s=>{const o=isOut(p.id,v,s);return `<button class="sz" data-a="${act}" ${extra||''} data-s="${esc(s)}" aria-pressed="${cur===s}"${o?` disabled aria-label="${esc(s+': '+t('out'))}"`:''}>${esc(s)}</button>`}).join('')}<button class="sz ask" data-a="${act}" ${extra||''} data-s="${ASK}" aria-pressed="${cur===ASK}"${all?' disabled':''}>${t('dontKnow')}</button></div>`}
@@ -415,6 +418,7 @@ const A={
  addone(el){const p=P[el.dataset.id],v=el.dataset.v;if(noSize(p)){addLines([{pid:p.id,v,size:ONE,qty:1}]);toast(t('added'));go('#/bag');return}
   S.pick={items:[{pid:p.id,v,size:startSize(p,v),off:varOut(p,v)}]};go('#/sizes')},
  addlook(el){const L=LOOK[el.dataset.l];if(!L)return;S.pick={items:L.slots.filter(s=>P[s.pid]).map(s=>{const p=P[s.pid];return {pid:p.id,v:s.color,size:startSize(p,s.color),off:varOut(p,s.color)}})};go('#/sizes')},
+ addset(el){const L=LOOK[el.dataset.l];if(!L)return;S.pick={items:L.slots.filter(x=>P[x.pid]).slice(0,+el.dataset.n).map(x=>{const p=P[x.pid];return {pid:p.id,v:x.color,size:startSize(p,x.color),off:varOut(p,x.color)}})};go('#/sizes')},
  sz(el){const d=S.pick,x=d.items[+el.dataset.i];x.size=el.dataset.s;rememberSize(P[x.pid],x.size);
   d.items.forEach(y=>{if(!y.size&&!y.off&&groupOf(P[y.pid])===groupOf(P[x.pid]))y.size=startSize(P[y.pid],y.v)});render({keep:true})},
  addsel(){const d=S.pick,live=d.items.filter(x=>!x.off);if(live.some(x=>!x.size)){showErr('e-sz',t('pickSize'));return}
