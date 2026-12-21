@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Old Money Club: sayt uchun 5 g'oya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Hanken+Grotesk:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#f1ece2;color:#1a1814;font-family:'Hanken Grotesk',system-ui,sans-serif}
+header{padding:40px clamp(20px,4vw,56px) 10px;display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+header img{height:54px}
+header p{font-size:17px;max-width:420px}
+main{padding:24px clamp(20px,4vw,56px) 90px;display:grid;gap:22px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{position:relative;display:block;border-radius:28px;overflow:hidden;aspect-ratio:16/10;background:#1a1814;color:#fff}
+.card:first-child{grid-column:1/-1;aspect-ratio:16/7}
+.card img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.card:hover img{transform:scale(1.05)}
+.card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.72) 100%)}
+.card .row{position:absolute;left:28px;right:28px;bottom:24px;z-index:1;display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+.card h2{font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(30px,4vw,56px);line-height:1}
+.card .t{font-size:16px;font-weight:500}
+.card b{flex:none;width:56px;height:56px;border-radius:50%;background:#fff;color:#1a1814;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:500}
+@media (max-width:760px){main{grid-template-columns:1fr}.card,.card:first-child{aspect-ratio:4/3}header img{height:42px}}
+@media (prefers-reduced-motion:reduce){.card img{transition:none}.card:hover img{transform:none}}
+</style>
+</head>
+<body>
+<header>
+<img src="brand/wordmark-ink.png" alt="Old Money Club">
+<p>Sayt uchun 5 g'oya. Har birini oching, aylantiring va sinab ko'ring.</p>
+</header>
+<main>
+<a class="card" href="kino.html"><img src="img/car.webp" alt=""><div class="row"><div class="t"><h2>A · Kino</h2>Kino kabi: har sahna butun ekranda</div><b aria-hidden="true">→</b></div></a>
+<a class="card" href="harflar.html"><img src="img/library.webp" alt=""><div class="row"><div class="t"><h2>B · Katta harflar</h2>Rasm harflarning ichida</div><b aria-hidden="true">→</b></div></a>
+<a class="card" href="korgazma.html"><img src="img/cafe-s.webp" alt=""><div class="row"><div class="t"><h2>C · Ko'rgazma</h2>Muzey zali: ramkadan ramkaga</div><b aria-hidden="true">→</b></div></a>
+<a class="card" href="muqova.html"><img src="img/lake.webp" alt=""><div class="row"><div class="t"><h2>D · Muqova</h2>Jurnal kollaji</div><b aria-hidden="true">→</b></div></a>
+<a class="card" href="klub.html"><img src="img/colonnade.webp" alt=""><div class="row"><div class="t"><h2>E · Klub</h2>To'q ko'k va oltin, ravoqlar</div><b aria-hidden="true">→</b></div></a>
+</main>
+</body>
+</html>

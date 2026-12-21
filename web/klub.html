@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Old Money Club · Klub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Jost:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--navy:#13213f;--deep:#0f1a33;--gold:#c9a45c;--cream:#f1e9d6;--pad:clamp(18px,4vw,56px)}
+body{background:var(--navy);color:var(--cream);font-family:'Jost',system-ui,sans-serif;overflow-x:hidden}
+.glow{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(520px circle at var(--mx,50%) var(--my,30%),rgba(201,164,92,.16),rgba(201,164,92,0) 70%)}
+.top{position:absolute;inset:0 0 auto 0;z-index:30;height:92px;padding:0 var(--pad);display:flex;align-items:center;justify-content:space-between;font-size:17px;font-weight:500;letter-spacing:1px}
+.top nav{display:flex;gap:40px}
+.top .app{border:1.5px solid var(--gold);min-height:48px;padding:0 26px}
+.top .app:hover{background:var(--gold);color:var(--navy)}
+.hero{position:relative;z-index:1;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding-top:104px;overflow:hidden}
+.hero .logo{width:min(650px,76vw)}
+.arches{display:flex;align-items:flex-end;justify-content:center;gap:clamp(12px,2.5vw,36px);width:100%;padding:0 var(--pad);margin-top:30px}
+.arch{flex:1 1 0;max-width:400px;padding:10px 10px 0;border:2px solid var(--gold);border-bottom:0;border-radius:999px 999px 0 0}
+.arch .in{overflow:hidden;border-radius:999px 999px 0 0;aspect-ratio:4/5}
+.arch.mid{max-width:440px}.arch.mid .in{aspect-ratio:4/5.5}
+.arch img{width:100%;height:100%;object-fit:cover;transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}
+.arch:hover img{transform:scale(1.06)}
+.js .arch{opacity:0;transform:translateY(60px);animation:rise 1.2s cubic-bezier(.2,.7,.2,1) forwards}
+.js .arch:nth-child(1){animation-delay:.25s}.js .arch:nth-child(2){animation-delay:.05s}.js .arch:nth-child(3){animation-delay:.45s}
+@keyframes rise{to{opacity:1;transform:none}}
+.list{position:relative;z-index:1;background:var(--deep);padding:120px var(--pad);display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(30px,6vw,90px);align-items:center}
+.list .show{position:sticky;top:60px;padding:10px;border:2px solid var(--gold);border-radius:999px 999px 0 0}
+.list .show .in{position:relative;aspect-ratio:4/5;overflow:hidden;border-radius:999px 999px 0 0}
+.list .show img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s ease}
+.list .show img.on{opacity:1}
+.list .lbl{font-size:16px;letter-spacing:5px;color:#e3c88e;margin-bottom:20px}
+.rowx{display:flex;align-items:baseline;justify-content:space-between;gap:20px;border-bottom:1px solid var(--gold);padding:22px 0;transition:padding .35s ease,color .35s ease}
+.rowx h2{font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(40px,6.4vw,96px);line-height:1}
+.rowx span{font-size:17px;color:#e3c88e;white-space:nowrap}
+.rowx:hover,.rowx.on{padding-left:22px;color:#fff}
+.stores{position:relative;z-index:1;padding:120px var(--pad) 130px;display:flex;flex-direction:column;align-items:center;gap:36px;text-align:center}
+.stores .wide{width:min(980px,100%);padding:10px;border:2px solid var(--gold);border-radius:999px 999px 0 0}
+.stores .wide .in{overflow:hidden;border-radius:999px 999px 0 0;aspect-ratio:16/9}
+.stores .wide img{width:100%;height:100%;object-fit:cover}
+.stores h2{font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(44px,8vw,120px);line-height:1}
+.stores .row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.stores .pill{border:1.5px solid var(--gold);font-size:17px}
+.stores .pill.go{background:var(--gold);color:var(--navy)}
+.stores .soc{display:flex;gap:26px;font-size:16px;color:#e3c88e}
+@media (max-width:760px){
+.top nav{display:none}
+.arches{gap:10px;padding:0 12px}.arch{padding:6px 6px 0}.arch:nth-child(3){display:none}.arch .in{aspect-ratio:4/6.4}.arch.mid .in{aspect-ratio:4/7}
+.list{grid-template-columns:1fr;padding:80px var(--pad)}.list .show{position:relative;top:auto;width:76vw;margin:0 auto}
+.rowx span{display:none}
+}
+@media (prefers-reduced-motion:reduce){.js .arch{opacity:1;transform:none;animation:none}.arch img,.list .show img,.rowx{transition:none}.arch:hover img{transform:none}.glow{display:none}}
+</style>
+</head>
+<body>
+<div class="glow" id="glow" aria-hidden="true"></div>
+<header class="top">
+<nav aria-label="Asosiy"><a href="#list">Kolleksiya</a><a href="#stores">Do'konlar</a></nav>
+<a class="pill app" href="../v4/app/">Ilova</a>
+</header>
+
+<section class="hero">
+<h1 style="display:contents"><img class="logo" src="brand/wordmark-gold-flat.png" alt="Old Money Club"></h1>
+<div class="arches">
+<div class="arch"><div class="in"><img src="img/arcade.webp" alt="Ravoqlar ostida to'q ko'k vetrovka kiygan erkak"></div></div>
+<div class="arch mid"><div class="in"><img src="img/window.webp" alt="Baland deraza oldida to'q ko'k polo kiygan erkak"></div></div>
+<div class="arch"><div class="in"><img src="img/stairs.webp" alt="Tosh zinada kulrang jilet kiygan erkak"></div></div>
+</div>
+</section>
+
+<section class="list" id="list">
+<div class="show rv"><div class="in" id="show">
+<img class="on" src="img/car.webp" alt="Yashil kabriolet yonida zamsha vetrovka kiygan erkak" loading="lazy">
+<img src="img/cafe.webp" alt="Kafe stolida to'q ko'k polo kiygan erkak" loading="lazy">
+<img src="img/library.webp" alt="Kutubxonada jigarrang jilet kiygan erkak" loading="lazy">
+</div></div>
+<div>
+<div class="lbl">KOLLEKSIYA</div>
+<a class="rowx on rv" href="../v4/app/bomber/" data-i="0"><h2>Zamsha vetrovka</h2><span>Ilovada ko'rish →</span></a>
+<a class="rowx rv" style="--d:.1s" href="../v4/app/polo/" data-i="1"><h2>Zamokli polo</h2><span>Ilovada ko'rish →</span></a>
+<a class="rowx rv" style="--d:.2s" href="../v4/app/vest/" data-i="2"><h2>Jilet</h2><span>Ilovada ko'rish →</span></a>
+</div>
+</section>
+
+<section class="stores" id="stores">
+<div class="wide rv"><div class="in"><img src="img/colonnade.webp" alt="Tosh ustunlar orasida yurib ketayotgan ikki erkak" loading="lazy"></div></div>
+<h2 class="rv">Andijon · Toshkent</h2>
+<div class="row"><a class="pill go" href="../v4/app/">Ilovada xarid qilish →</a><a class="pill" href="tel:+998993333326">+998 99 333 33 26</a></div>
+<div class="soc"><a href="https://instagram.com/oldmoneyclb.andijon">Instagram</a><a href="https://t.me/oldmoneyclbandijon">Telegram</a></div>
+</section>
+<a class="back" href="index.html">‹ 5 ta g'oya</a>
+
+<script src="fx.js"></script>
+<script>
+(function(){
+  var calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* soft gold light follows the mouse */
+  var glow=document.getElementById('glow');
+  if(!calm&&matchMedia('(hover: hover)').matches){
+    addEventListener('mousemove',function(e){ glow.style.setProperty('--mx',e.clientX+'px'); glow.style.setProperty('--my',e.clientY+'px'); },{passive:true});
+  }
+  /* the arch shows the piece you point at */
+  var imgs=[].slice.call(document.querySelectorAll('#show img')), rows=[].slice.call(document.querySelectorAll('.rowx'));
+  function pick(i){ imgs.forEach(function(m,j){ m.classList.toggle('on',j===i); }); rows.forEach(function(r,j){ r.classList.toggle('on',j===i); }); }
+  rows.forEach(function(r){
+    var i=+r.dataset.i;
+    r.addEventListener('mouseenter',function(){ pick(i); });
+    r.addEventListener('focus',function(){ pick(i); });
+  });
+  document.querySelectorAll('a[href^="#"]').forEach(function(a){
+    a.addEventListener('click',function(e){ var t=document.querySelector(a.getAttribute('href')); if(t){ e.preventDefault(); t.scrollIntoView({behavior:calm?'auto':'smooth'}); } });
+  });
+})();
+</script>
+</body>
+</html>

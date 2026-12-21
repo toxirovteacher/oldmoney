@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Old Money Club · Muqova</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--ink:#221d18;--paper:#f6f3ee;--wal:#4f3a2a;--pad:clamp(18px,4vw,56px)}
+body{background:var(--paper);color:var(--ink);font-family:'Figtree',system-ui,sans-serif;overflow-x:hidden}
+.top{position:absolute;inset:0 0 auto 0;z-index:30;height:92px;padding:0 var(--pad);display:flex;align-items:center;justify-content:space-between;font-size:17px;font-weight:600}
+.top img{height:46px}
+.top nav{display:flex;gap:40px;align-items:center}
+.top .app{background:var(--wal);color:#fff;min-height:48px;padding:0 26px}
+.word{font-family:'Newsreader',serif;font-style:italic;font-weight:400;line-height:.84;letter-spacing:-.035em;white-space:nowrap;pointer-events:none}
+.cover{position:relative;height:100vh;height:100svh;min-height:640px;overflow:hidden}
+.cover .ph{position:absolute;overflow:hidden}
+.cover .ph img{width:100%;height:100%;object-fit:cover}
+.c1{left:6.6vw;top:15%;width:30.5vw;height:61%;border-radius:15.3vw 15.3vw 0 0}
+.c2{left:50vw;top:13%;width:43.3vw;aspect-ratio:16/9;border-radius:28px}
+.c3{left:71.5vw;top:66.5%;width:23vw;aspect-ratio:16/9;border-radius:24px;box-shadow:0 30px 60px rgba(34,29,24,.25);z-index:3}
+.cover .word{position:absolute;z-index:2;left:18vw;top:50%;font-size:17.8vw}
+.cover .word span{display:block}
+.cover .word span+span{padding-left:23vw}
+.cover .lab{position:absolute;bottom:30px;font-size:17px;font-weight:600}
+.split{position:relative;height:100vh;height:100svh;min-height:600px;overflow:hidden;color:#fff}
+.split>img{position:absolute;left:0;top:-8%;width:100%;height:116%;object-fit:cover}
+.split::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,16,12,0) 35%,rgba(20,16,12,.74) 100%)}
+.split .tx{position:absolute;z-index:2;right:var(--pad);top:14%;display:flex;flex-direction:column;align-items:flex-end;gap:20px;text-align:right}
+.split .tx .n{font-size:16px;font-weight:600;letter-spacing:3px}
+.split h2{font-family:'Newsreader',serif;font-style:italic;font-weight:400;font-size:clamp(56px,9.4vw,140px);line-height:.9;letter-spacing:-.025em}
+.split .tx p{font-size:19px}
+.split .tx .pill{background:#fff;color:var(--ink);font-size:17px;margin-top:10px}
+.page2{position:relative;padding:130px var(--pad) 150px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(14px,2vw,28px);align-items:start;overflow:hidden}
+.page2 .word{position:absolute;left:-2vw;top:60px;font-size:20vw;color:#e9e2d6;z-index:0}
+.sh{position:relative;z-index:1;display:block}
+.sh .ph{overflow:hidden}
+.sh img{width:100%;height:100%;object-fit:cover;transition:transform 1.1s cubic-bezier(.2,.7,.2,1)}
+.sh:hover img{transform:scale(1.05)}
+.sh .cp{display:flex;justify-content:space-between;gap:12px;margin-top:14px;font-size:18px;font-weight:600}
+.sh .cp span{color:#6a5f52;font-weight:500}
+.p1{grid-column:1/5;margin-top:120px}.p1 .ph{aspect-ratio:4/5;border-radius:999px 999px 0 0}
+.p2{grid-column:5/12;margin-top:20px}.p2 .ph{aspect-ratio:16/9;border-radius:28px}
+.p3{grid-column:2/9;margin-top:40px}.p3 .ph{aspect-ratio:16/9;border-radius:28px}
+.p4{grid-column:9/13;margin-top:-80px}.p4 .ph{aspect-ratio:4/5;border-radius:28px}
+.foot{background:var(--wal);color:#f6f3ee;padding:100px var(--pad) 120px;display:flex;flex-direction:column;gap:34px}
+.foot .word{font-size:clamp(60px,13vw,200px);white-space:normal}
+.foot .row{display:flex;gap:14px;flex-wrap:wrap}
+.foot .pill{border:1.5px solid #f6f3ee;font-size:17px}
+.foot .pill.go{background:#f6f3ee;color:var(--ink)}
+.foot .soc{display:flex;gap:26px;font-size:16px;color:#e3d6c3}
+@media (max-width:760px){
+.top nav a:not(.app){display:none}.top img{height:38px}
+.c1{left:6vw;top:14%;width:56vw;height:44%;border-radius:28vw 28vw 0 0}
+.c2{left:34vw;top:60%;width:60vw}
+.c3{display:none}
+.cover .word{left:5vw;top:41%;font-size:20.5vw}.cover .word span+span{padding-left:16vw}
+.cover .lab{display:none}
+.split::after{background:linear-gradient(180deg,rgba(20,16,12,.1) 30%,rgba(20,16,12,.78) 100%)}
+.split .tx{top:auto;bottom:70px;left:var(--pad);align-items:flex-start;text-align:left}
+.page2{display:flex;flex-direction:column;gap:44px;padding-top:90px}.sh{margin-top:0!important}
+}
+@media (prefers-reduced-motion:reduce){.sh img{transition:none}.sh:hover img{transform:none}}
+</style>
+</head>
+<body>
+<header class="top">
+<a href="index.html"><img src="brand/wordmark-walnut.png" alt="Old Money Club"></a>
+<nav aria-label="Asosiy"><a href="#page2">Kolleksiya</a><a href="#foot">Do'konlar</a><a class="pill app" href="../v4/app/">Ilova</a></nav>
+</header>
+
+<section class="cover">
+<div class="ph c1" data-par="0.10"><img src="img/stairs.webp" alt="Tosh zinada kulrang jilet kiygan erkak"></div>
+<div class="ph c2" data-par="0.22"><img src="img/table.webp" alt="Yong'oq stol ustida zamsha vetrovka, polo, charm sumka va soat"></div>
+<h1 class="word" aria-label="Old Money Club"><span data-parx="0.16">Old Money</span><span data-parx="-0.2">Club</span></h1>
+<div class="ph c3" data-par="0.34"><img src="img/wheel-s.webp" alt="Eski mashina rulida zamsha yeng yaqindan"></div>
+<div class="lab" style="left:6.6vw">01 &nbsp; Jilet</div>
+<div class="lab" style="right:6.6vw">02 &nbsp; Zamsha vetrovka</div>
+</section>
+
+<section class="split">
+<img src="img/lake.webp" alt="Ko'l bo'yidagi ayvonda bej polo kiygan erkak" data-par="-0.08" loading="lazy">
+<div class="tx"><div class="n rv">03</div><h2 class="rv" style="--d:.1s">Zamokli<br>polo</h2><p class="rv" style="--d:.2s">Uzun yeng, trikotaj</p><a class="pill rv" style="--d:.3s" href="../v4/app/polo/">Ilovada ko'rish →</a></div>
+</section>
+
+<section class="page2" id="page2">
+<div class="word" aria-hidden="true" data-parx="0.12">Kolleksiya</div>
+<a class="sh p1 rv" href="../v4/app/polo/"><div class="ph"><img src="img/cafe.webp" alt="Kafe stolida to'q ko'k polo kiygan erkak" loading="lazy"></div><div class="cp">04 &nbsp; Zamokli polo <span>→</span></div></a>
+<a class="sh p2 rv" href="../v4/app/vest/"><div class="ph"><img src="img/library.webp" alt="Kutubxonada jigarrang jilet kiygan erkak" loading="lazy"></div><div class="cp">05 &nbsp; Jilet <span>Ilovada ko'rish →</span></div></a>
+<a class="sh p3 rv" href="../v4/app/bomber/"><div class="ph"><img src="img/car.webp" alt="Yashil kabriolet yonida zamsha vetrovka kiygan erkak" loading="lazy"></div><div class="cp">06 &nbsp; Zamsha vetrovka <span>Ilovada ko'rish →</span></div></a>
+<a class="sh p4 rv" href="../v4/app/bomber/"><div class="ph"><img src="img/arcade.webp" alt="Ravoqlar ostida to'q ko'k vetrovka kiygan erkak" loading="lazy"></div><div class="cp">07 &nbsp; Zamsha vetrovka <span>→</span></div></a>
+</section>
+
+<footer class="foot" id="foot">
+<div class="word rv">Andijon, Toshkent</div>
+<div class="row"><a class="pill go" href="../v4/app/">Ilovada xarid qilish →</a><a class="pill" href="tel:+998993333326">+998 99 333 33 26</a></div>
+<div class="soc"><a href="https://instagram.com/oldmoneyclb.andijon">Instagram</a><a href="https://t.me/oldmoneyclbandijon">Telegram</a></div>
+</footer>
+<a class="back" href="index.html">‹ 5 ta g'oya</a>
+<script src="fx.js"></script>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Old Money Club · Ko'rgazma</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--ink:#1c1a17;--frame:#3b2a1d;--pad:clamp(18px,4vw,56px)}
+html,body{height:100%}
+body{color:var(--ink);font-family:'DM Sans',system-ui,sans-serif;overflow:hidden;background:linear-gradient(180deg,#faf9f6 0%,#f3f1ec 72%,#e4e0d7 72%,#d9d4c8 100%)}
+.top{position:fixed;inset:0 0 auto 0;z-index:30;height:88px;padding:0 var(--pad);display:flex;align-items:center;justify-content:space-between;font-size:17px;font-weight:500}
+.top img{height:46px}
+.top nav{display:flex;gap:40px;align-items:center}
+.top .app{background:var(--ink);color:#fff;min-height:48px;padding:0 26px}
+.hall{height:100vh;height:100dvh;display:flex;align-items:center;gap:clamp(40px,8vw,130px);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;padding:0 50vw 0 max(var(--pad),calc(50vw - 34vh));scrollbar-width:none;cursor:grab}
+.hall::-webkit-scrollbar{display:none}
+.hall.drag{cursor:grabbing;scroll-snap-type:none}
+.ex{flex:none;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:26px;padding-top:40px;transition:transform .6s cubic-bezier(.2,.7,.2,1),opacity .6s;transform:scale(.86);opacity:.62}
+.ex.on{transform:none;opacity:1}
+.fr{display:block;background:#fff;padding:clamp(14px,2.2vh,30px);border:clamp(8px,1.3vh,13px) solid var(--frame);box-shadow:0 44px 60px rgba(28,26,23,.3);cursor:pointer}
+.fr img{height:clamp(240px,50vh,520px);width:auto;max-width:none;pointer-events:none}
+.pl{background:#fff;padding:16px 26px 18px;min-width:230px;box-shadow:0 8px 20px rgba(28,26,23,.12);text-align:left}
+.pl .n{font-size:14px;letter-spacing:3px;color:#5d564b}
+.pl h2{font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(30px,4.6vh,46px);line-height:1.02;margin-top:2px}
+.pl p{font-size:16px;margin-top:4px}
+.endx{flex:none;scroll-snap-align:center;width:min(560px,82vw);display:flex;flex-direction:column;gap:24px;align-items:flex-start}
+.endx img{height:64px}
+.endx h2{font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(44px,7vh,84px);line-height:1}
+.endx .row{display:flex;gap:12px;flex-wrap:wrap}
+.endx .pill{border:1.5px solid var(--ink);font-size:17px}
+.endx .pill.go{background:var(--ink);color:#fff}
+.endx .soc{display:flex;gap:24px;font-size:16px;color:#5d564b}
+.bar{position:fixed;z-index:30;left:var(--pad);right:var(--pad);bottom:26px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.bar>*{pointer-events:auto}
+.bar .cnt{font-size:17px;font-weight:500;margin-left:120px}
+.bar .nav{display:flex;gap:12px}
+.bar button{width:60px;height:60px;border-radius:50%;border:1.5px solid var(--ink);background:none;font-size:22px}
+.bar button.nx{background:var(--ink);color:#fff}
+.bar button:disabled{opacity:.3;cursor:default}
+dialog{border:0;padding:0;margin:auto;width:min(1180px,94vw);max-height:92vh;background:#faf9f6;color:var(--ink);box-shadow:0 60px 120px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(28,26,23,.62)}
+.dl{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);max-height:92vh}
+.dl .im{background:#fff;padding:26px;border:12px solid var(--frame);display:flex}
+.dl .im img{width:100%;height:100%;max-height:calc(92vh - 76px);object-fit:cover}
+.dl .tx{padding:clamp(24px,4vw,56px);display:flex;flex-direction:column;gap:18px;justify-content:center;overflow:auto}
+.dl .num{font-family:'Instrument Serif',serif;font-style:italic;font-size:clamp(70px,10vw,140px);line-height:.85;color:#8a6a3c}
+.dl h2{font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(40px,5vw,80px);line-height:1}
+.dl dl{margin:0;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:16px 0;display:grid;gap:10px;font-size:18px}
+.dl dl div{display:flex;justify-content:space-between;gap:20px}
+.dl dt{color:#5d564b}.dl dd{margin:0;text-align:right}
+.dl .pill{background:var(--ink);color:#fff;align-self:flex-start;font-size:17px}
+dialog .x{position:absolute;right:14px;top:14px;width:48px;height:48px;border-radius:50%;border:0;background:var(--ink);color:#fff;font-size:20px}
+@media (max-width:760px){
+.top nav a:not(.app){display:none}.top img{height:38px}
+.hall{padding:0 12vw;gap:9vw}
+.fr img{height:auto;width:70vw}
+.ex[data-w] .fr img{width:78vw}
+.bar .cnt{margin-left:110px}.bar button{width:52px;height:52px}
+.dl{grid-template-columns:1fr;overflow:auto}.dl .im img{max-height:46vh}
+}
+@media (prefers-reduced-motion:reduce){.ex{transition:none;transform:none;opacity:1}.hall{scroll-snap-type:none}}
+</style>
+</head>
+<body>
+<header class="top">
+<a href="index.html"><img src="brand/wordmark-ink.png" alt="Old Money Club"></a>
+<nav aria-label="Asosiy"><a href="#" id="toEnd">Do'konlar</a><a class="pill app" href="../v4/app/">Ilova</a></nav>
+</header>
+
+<main class="hall" id="hall" tabindex="0" aria-label="Ko'rgazma zali"></main>
+
+<div class="bar">
+<div class="cnt" id="cnt" aria-live="polite">01 / 10</div>
+<div class="nav"><button type="button" id="pv" aria-label="Oldingi rasm">←</button><button type="button" class="nx" id="nx" aria-label="Keyingi rasm">→</button></div>
+</div>
+
+<dialog id="dlg" aria-labelledby="dT">
+<div class="dl">
+<div class="im"><img id="dI" src="" alt=""></div>
+<div class="tx">
+<div class="num" id="dN"></div>
+<h2 id="dT"></h2>
+<dl><div><dt>Brend</dt><dd id="dB"></dd></div><div><dt>Rang</dt><dd id="dC"></dd></div><div><dt>Tavsif</dt><dd id="dD"></dd></div></dl>
+<a class="pill" id="dL" href="../v4/app/">Ilovada xarid qilish →</a>
+</div>
+</div>
+<button type="button" class="x" id="dX" aria-label="Yopish">✕</button>
+</dialog>
+<a class="back" href="index.html">‹ 5 ta g'oya</a>
+
+<script src="fx.js"></script>
+<script>
+(function(){
+  var V='Zamsha vetrovka', P='Zamokli polo', J='Jilet';
+  var vd='Yoqa, manjet va etagi trikotaj', pd='Uzun yeng, trikotaj', jd='Tik yoqa, yashirin zamok';
+  var items=[
+    {f:'car',w:1,t:V,b:'VARESI',c:'Jigarrang',d:vd,l:'bomber/',a:'Yashil kabriolet yonida zamsha vetrovka kiygan erkak'},
+    {f:'cafe',t:P,b:'CLUB',c:"To'q ko'k",d:pd,l:'polo/',a:"Kafe stolida to'q ko'k polo kiygan erkak"},
+    {f:'library',w:1,t:J,b:'OLD MONEY CLUB',c:'Jigarrang',d:jd,l:'vest/',a:'Kutubxonada jigarrang jilet kiygan erkak'},
+    {f:'arcade',t:V,b:'VARESI',c:"To'q ko'k",d:vd,l:'bomber/',a:"Ravoqlar ostida to'q ko'k vetrovka kiygan erkak"},
+    {f:'stairs',t:J,b:'OLD MONEY CLUB',c:'Kulrang',d:jd,l:'vest/',a:'Tosh zinada kulrang jilet kiygan erkak'},
+    {f:'lake',w:1,t:P,b:'CLUB',c:'Bej',d:pd,l:'polo/',a:"Ko'l bo'yida bej polo kiygan erkak"},
+    {f:'wheel',w:1,t:V,b:'VARESI',c:'Jigarrang',d:vd,l:'bomber/',a:'Eski mashina rulida zamsha yeng yaqindan'},
+    {f:'window',t:P,b:'CLUB',c:"To'q ko'k",d:pd,l:'polo/',a:"Deraza oldida to'q ko'k polo kiygan erkak"},
+    {f:'colonnade',w:1,t:V+' va jilet',b:'VARESI · OLD MONEY CLUB',c:"To'q ko'k, kulrang",d:'Ikki obraz',l:'',a:'Ustunlar orasida yurib ketayotgan ikki erkak'},
+    {f:'table',w:1,t:V+' va polo',b:'VARESI · CLUB',c:'Jigarrang, bej',d:'Stol ustida',l:'',a:"Stol ustida vetrovka, polo, sumka va soat"}
+  ];
+  var hall=document.getElementById('hall'), cnt=document.getElementById('cnt'), pv=document.getElementById('pv'), nx=document.getElementById('nx');
+  var calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function p2(n){ return (n<10?'0':'')+n; }
+  items.forEach(function(it,i){
+    var ex=document.createElement('article'); ex.className='ex'; if(it.w) ex.setAttribute('data-w','1');
+    var b=document.createElement('button'); b.type='button'; b.className='fr'; b.setAttribute('aria-label','№ '+p2(i+1)+' '+it.t+': ochish');
+    var im=document.createElement('img'); im.src='img/'+it.f+'.webp'; im.alt=it.a; if(i>1) im.loading='lazy'; im.draggable=false; b.appendChild(im);
+    var pl=document.createElement('div'); pl.className='pl';
+    pl.innerHTML='<div class="n"></div><h2></h2><p></p>';
+    pl.children[0].textContent='№ '+p2(i+1); pl.children[1].textContent=it.t; pl.children[2].textContent=it.c;
+    ex.appendChild(b); ex.appendChild(pl); hall.appendChild(ex);
+    b.addEventListener('click',function(){ if(!moved) open(i); });
+  });
+  var end=document.createElement('section'); end.className='endx';
+  end.innerHTML='<img src="brand/wordmark-ink.png" alt="Old Money Club"><h2>Andijon · Toshkent</h2><div class="row"><a class="pill go" href="../v4/app/">Ilovada xarid qilish →</a><a class="pill" href="tel:+998993333326">+998 99 333 33 26</a></div><div class="soc"><a href="https://instagram.com/oldmoneyclb.andijon">Instagram</a><a href="https://t.me/oldmoneyclbandijon">Telegram</a></div>';
+  hall.appendChild(end);
+  var stops=[].slice.call(hall.children), cur=0;
+  function go(i){ i=Math.max(0,Math.min(stops.length-1,i)); stops[i].scrollIntoView({behavior:calm?'auto':'smooth',inline:'center',block:'nearest'}); }
+  function mark(){
+    var mid=hall.scrollLeft+hall.clientWidth/2, best=0, bd=1e9;
+    stops.forEach(function(s,i){ var c=s.offsetLeft+s.offsetWidth/2, d=Math.abs(c-mid); if(d<bd){bd=d;best=i;} });
+    cur=best;
+    stops.forEach(function(s,i){ s.classList.toggle('on',i===best); });
+    cnt.textContent=best<items.length?(p2(best+1)+' / '+p2(items.length)):"Do'konlar";
+    pv.disabled=best===0; nx.disabled=best===stops.length-1;
+  }
+  var t=false; hall.addEventListener('scroll',function(){ if(!t){ t=true; requestAnimationFrame(function(){ t=false; mark(); }); } },{passive:true});
+  addEventListener('resize',mark); mark();
+  pv.addEventListener('click',function(){ go(cur-1); }); nx.addEventListener('click',function(){ go(cur+1); });
+  document.getElementById('toEnd').addEventListener('click',function(e){ e.preventDefault(); go(stops.length-1); });
+  /* mouse wheel moves the hall sideways */
+  hall.addEventListener('wheel',function(e){ if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){ e.preventDefault(); hall.scrollLeft+=e.deltaY*1.4; } },{passive:false});
+  /* pull with the mouse */
+  var down=false, sx=0, sl=0, moved=false;
+  hall.addEventListener('pointerdown',function(e){ if(e.pointerType!=='mouse') return; down=true; moved=false; sx=e.clientX; sl=hall.scrollLeft; });
+  addEventListener('pointermove',function(e){ if(!down) return; var dx=e.clientX-sx; if(Math.abs(dx)>6){ moved=true; hall.classList.add('drag'); } if(moved) hall.scrollLeft=sl-dx; });
+  addEventListener('pointerup',function(){ if(!down) return; down=false; hall.classList.remove('drag'); if(moved){ go(cur); setTimeout(function(){ moved=false; },60); } });
+  addEventListener('keydown',function(e){ if(dlg.open) return; if(e.key==='ArrowRight'){ e.preventDefault(); go(cur+1); } if(e.key==='ArrowLeft'){ e.preventDefault(); go(cur-1); } });
+  /* one picture, opened */
+  var dlg=document.getElementById('dlg');
+  function open(i){
+    var it=items[i];
+    document.getElementById('dI').src='img/'+it.f+'.webp'; document.getElementById('dI').alt=it.a;
+    document.getElementById('dN').textContent='№ '+p2(i+1); document.getElementById('dT').textContent=it.t;
+    document.getElementById('dB').textContent=it.b; document.getElementById('dC').textContent=it.c; document.getElementById('dD').textContent=it.d;
+    document.getElementById('dL').href='../v4/app/'+it.l;
+    if(dlg.showModal) dlg.showModal(); else dlg.setAttribute('open','');
+  }
+  document.getElementById('dX').addEventListener('click',function(){ dlg.close(); });
+  dlg.addEventListener('click',function(e){ if(e.target===dlg) dlg.close(); });
+})();
+</script>
+</body>
+</html>
