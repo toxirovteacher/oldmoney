@@ -9,11 +9,11 @@ Plain HTML, CSS and JavaScript. No libraries, no build step. Open `index.html`.
 | `index.html` | The page shell and the PostHog snippet (`site:'v4'`) |
 | `v4.css` | The whole look. Tokens are at the top (Ashton Bespoke) |
 | `v4.js` | Pages, bag, order form, my orders, saved, languages |
-| `store.js` | The shop's data: products, looks, prices, facts, server. Same file as `final/` |
+| `store.js` | The shop's data: the Day 1 products (Dec 2026), prices, facts, server. `m1-01` is model 1-01 of the Google Sheet |
 | `photos.js` | Photo map: `PHOTOS[id] = [big 720x960, small 400x533]` and the two logo SVGs |
-| `img/` | Only the photos named in `photos.js`, plus the two logos |
+| `img/` | Only the photos named in `photos.js` (`<sheet code>-<1..4>.webp` and `-s.webp`: front, back, detail, worn), plus the two logos |
 | `fonts/` | Cormorant Garamond 500/600 and Inter Tight 400/500 (Latin + Cyrillic) |
-| `owner.html`, `owner.css`, `owner.js` | The owner page, rebuilt for v4 with two looks (the old one is still in `final/`) |
+| `owner.html`, `owner.css`, `owner.js` | The owner page, rebuilt for v4 with two looks |
 
 ## Rules this version follows
 
@@ -25,8 +25,12 @@ Plain HTML, CSS and JavaScript. No libraries, no build step. Open `index.html`.
 
 ## To change things
 
+- **Looks:** `looks` in `store.js` is empty, so every "Obrazlar" link hides itself. Add a look and they come back.
+- **Price not known:** leave `price` out (whole piece) or name the colour in `ask`; the shop shows "Narxi so'raladi".
+- **Not in the shop yet:** 1-03 and 1-10a, waiting for their price.
+
 - **New photo:** save it under the same file name in `img/`. Nothing else changes.
-- **Hero photos:** `HERO` at the top of `v4.js` (three look photos on desktop, the first one on phones).
+- **Hero photos:** `HERO` at the top of `v4.js` (three photos on desktop, the first one on phones); it reads `home.hero` in `store.js`; the app's top picture is `home.app`.
 - **Words:** the `T` table at the top of `v4.js` (Uzbek and Russian).
 - **Real sizes:** set `demoSizes:false` in `store.js` and the "sizes are an example" line goes away.
 - **The "demo" label:** `#demotag` in `index.html`.
@@ -42,7 +46,7 @@ The shop can be put on a phone's home screen and then opens like an app, with no
   - Page, script, styles and data: the newest copy from the network; the kept copy if the network is down or slower than 3 seconds.
   - Photos and logo: the kept copy at once, refreshed behind it. A photo saved again under the same file name reaches a phone from its second view.
   - Fonts: kept copy only.
-  - A few seconds after opening, the small catalogue photos (88 files, about 1.3 MB) are kept in the background. Not on a phone set to save data.
+  - A few seconds after opening, the small catalogue photos (the front picture of every colour) are kept in the background. Not on a phone set to save data.
   - It never handles `owner.*`, anything the owner page asks for, orders, or any database call. An order always needs the network.
 - Share: the "Ulashish" button on a piece and on a look opens the phone's share sheet with a link to that piece (in the chosen colour) or look. Where there is no share sheet the link is copied and a short note says so.
 

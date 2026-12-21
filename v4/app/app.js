@@ -60,7 +60,7 @@ const LS={get(k,d){try{const v=localStorage.getItem(KEY+k);return v==null?d:JSON
  set(k,v){try{localStorage.setItem(KEY+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(KEY+k)}catch(e){}}};
 const P={};STORE.products.forEach(p=>P[p.id]=p);
 const LOOK={};STORE.looks.forEach(l=>LOOK[l.id]=l);
-const COL=STORE.colors;
+const COL=STORE.colors,LK=STORE.looks.length>0; /* LK: with no looks in store.js every link to the looks is hidden */
 const S={lang:LS.get('lang',null),bag:[],saved:[],sizes:LS.get('sizes',{})||{},orders:[],draft:null,pend:null,stock:{},sel:{},seen:{},sheet:null,opener:null,tk:0,busy:false};
 if(S.lang!=='uz'&&S.lang!=='ru')S.lang=/^ru/i.test(navigator.language||'')?'ru':'uz';
 
@@ -77,7 +77,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const noSize=p=>!p.sizes||!p.sizes.length;
 const sizesOf=p=>noSize(p)?[ONE]:p.sizes;
 const groupOf=p=>{if(noSize(p))return '';const g=STORE.sizeGroups.find(g=>g.list.includes(p.sizes[0]));return g?g.id:''};
-const variants=p=>p.models?p.models.map((m,i)=>({id:m.id,n:i+1,name:m,photos:[m.img]}))
+const variants=p=>p.models?p.models.map((m,i)=>({id:m.id,n:i+1,name:m,photos:m.photos||[m.img]}))
  :(p.colors||[]).map(c=>({id:c,name:COL[c],hex:COL[c].hex,photos:(p.ph&&p.ph[c])||[]}));
 const varOf=(p,v)=>{const a=variants(p);return a.find(x=>x.id===v)||a[0]};
 const firstPhoto=(p,v)=>{const x=varOf(p,v);return (x&&x.photos[0])||''};
@@ -89,7 +89,7 @@ function detail(l){const p=P[l.pid],a=[p.models?modelName(p,l.v):colName(l.v)];i
 
 /* ---------- prices (the only place they are worked out) ---------- */
 const num=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,NB);
-function priceOf(p,v){const m=p.models&&p.models.find(x=>x.id===v);if(m&&m.price)return {min:m.price,max:m.price};
+function priceOf(p,v){if(v&&p.ask&&p.ask.includes(v))return {min:0,max:0,ask:1};const m=p.models&&p.models.find(x=>x.id===v);if(m&&m.price)return {min:m.price,max:m.price};
  return p.price?{min:p.price,max:p.priceTo||p.price}:{min:0,max:0,ask:1}} /* no price given: the shop is asked, never 0 so'm */
 function fmt(r){if(r.ask)return r.max?fmt({min:r.min,max:r.max})+' + '+t('askP').toLowerCase():t('askP');
  return (r.min===r.max?num(r.min):num(r.min)+' – '+num(r.max))+NB+t('cur')}
@@ -229,13 +229,18 @@ function vHome(){const L=LOOK[STORE.home&&STORE.home.look]||STORE.looks[0],H=STO
  const some=(H.moving||[]).map(id=>P[id]).filter(Boolean).slice(0,6);
  return `<header class="hh"><div class="hh-r"><a class="ib" href="#/orders" aria-label="${t('orders')}">${ic('rcpt')}</a><h1><img src="${LFULL}" alt="${esc(STORE.name)}" width="601" height="128"></h1>${bagBtn()}</div>
   <a class="srch" href="#/search">${ic('find')}<span>${t('search')}</span></a></header>
- ${lcard(L,{cls:'hero',tag:1,go:1,noLine:1,sizes:BIG,eager:1})}
+ ${LK?`${lcard(L,{cls:'hero',tag:1,go:1,noLine:1,sizes:BIG,eager:1})}
  <div class="sec-h"><h2>${t('looks')}</h2><a class="lnk" href="#/looks">${t('allLooks')}</a></div>
- <div class="rail">${rest.map(x=>lcard(x)).join('')}</div>
+ <div class="rail">${rest.map(x=>lcard(x)).join('')}</div>`:pHero(H.app)}
  <div class="sec-h"><h2>${t('col')}</h2><a class="lnk" href="#/catalog">${t('allN',{n:STORE.products.length})}</a></div>
  <div class="rail">${some.map(p=>pcard(p,{sizes:MID})).join('')}</div>
+ ${LK?'':STORE.cats.map(c=>`<div class="sec-h"><h2>${esc(nm(c))}</h2><a class="lnk" href="#/catalog/${c.id}">${t('allN',{n:STORE.products.filter(p=>p.cat===c.id).length})}</a></div>
+ <div class="rail">${STORE.products.filter(p=>p.cat===c.id&&!some.includes(p)).slice(0,6).map(p=>pcard(p,{sizes:MID})).join('')}</div>`).join('')}
  <section class="foot card" id="visit"><p><b>${esc(STORE.name)}</b></p><p class="sub">${esc(nm(F.addr))}</p>
   <div class="foot-r"><a href="tel:${F.tel}" class="n">${F.telShow}</a><a href="https://t.me/${F.tg}" target="_blank" rel="noopener">Telegram</a><a href="https://instagram.com/${F.ig}" target="_blank" rel="noopener">Instagram</a></div>${langSw()}</section>`}
+
+/* the big picture on top when there are no looks: one piece, worn */
+function pHero(h){const p=h&&P[h.pid];return p?`<a class="lc hero" href="#/p/${p.id}/${h.v}">${img(h.img,BIG,nm(p),1)}<span class="lc-t"><span><b class="ell">${esc(nm(p))}</b></span><span class="go">${t('more')}</span></span></a>`:''}
 
 function vCatalog(cat){const c=STORE.cats.find(x=>x.id===cat),list=STORE.products.filter(p=>!c||p.cat===c.id);
  const chip=(id,name)=>`<a href="#/catalog${id?'/'+id:''}"${(c?c.id:'')===id?' aria-current="page"':''}>${esc(name)}</a>`;
@@ -329,7 +334,7 @@ const vOrders=()=>hd('#/')+`<div class="ttl"><h1 class="h1">${t('orders')}</h1><
 function vDone(o){const mine=new Set(o.lines.map(l=>l.pid)),L=STORE.looks.find(x=>!x.slots.some(s=>mine.has(s.pid)))||STORE.looks[0],note=S.note;S.note='';
  return hd('#/')+`<div class="thx"><span>${ic('check')}</span><div><h1 class="h1" style="font-size:28px">${t('thanks')}</h1><p class="sub">${t('willCall')}</p></div></div>${note?`<p class="hint pad">${esc(note)}</p>`:''}
  ${orderHero(o)}<div class="sec-h" style="padding-top:16px"><h2 style="font-size:20px">${t('youMay')}</h2></div>
- <a class="sug" href="#/look/${L.id}"><span class="lc">${img(L.img,BIG,nm(L))}<span class="tag">${t('lookTag')}</span><span class="lc-t">${esc(nm(L))}</span></span><span class="sug-l"><em>${esc(lookLine(L))}</em><span>${ic('fwd')}</span></span></a>
+ ${!L?`<div class="rail">${STORE.products.filter(p=>!mine.has(p.id)&&!prodOut(p)).slice(0,6).map(p=>pcard(p,{sizes:MID})).join('')}</div>`:`<a class="sug" href="#/look/${L.id}"><span class="lc">${img(L.img,BIG,nm(L))}<span class="tag">${t('lookTag')}</span><span class="lc-t">${esc(nm(L))}</span></span><span class="sug-l"><em>${esc(lookLine(L))}</em><span>${ic('fwd')}</span></span></a>`}
  <div class="bar"><a class="btn" href="#/">${t('goOn')}</a></div>`}
 
 function vNotify(p,v){const d=S.nt=S.nt&&S.nt.pid===p.id&&S.nt.v===v?S.nt:{pid:p.id,v,size:''},outs=sizesOf(p).filter(s=>isOut(p.id,v,s));
@@ -343,7 +348,7 @@ function vNotify(p,v){const d=S.nt=S.nt&&S.nt.pid===p.id&&S.nt.v===v?S.nt:{pid:p
 /* ---------- tab bar, drawing a screen ---------- */
 const TABS=['home','catalog','search','looks','saved','bag','orders'];
 function tabbar(pg){const cur=a=>a.includes(pg)?' aria-current="page"':'',it=(h,a,i,n,x)=>`<a href="${h}"${cur(a)}><span>${ic(i)}${x||''}</span><em>${n}</em></a>`;
- return `<nav class="tb" aria-label="${esc(STORE.name)}">${it('#/',['home','orders'],'home',t('home'))}${it('#/catalog',['catalog','search','p'],'col',t('col'))}${it('#/looks',['looks','look'],'look',t('looks'))}${it('#/saved',['saved'],'save',t('saved'))}${it('#/bag',['bag'],'bag',t('bag'),'<b data-count hidden></b>')}</nav>`}
+ return `<nav class="tb" aria-label="${esc(STORE.name)}">${it('#/',['home','orders'],'home',t('home'))}${it('#/catalog',['catalog','search','p'],'col',t('col'))}${LK?it('#/looks',['looks','look'],'look',t('looks')):''}${it('#/saved',['saved'],'save',t('saved'))}${it('#/bag',['bag'],'bag',t('bag'),'<b data-count hidden></b>')}</nav>`}
 async function refreshOrders(){clearTimeout(trackT);const on=()=>['orders','done'].includes(parse().page);if(!API||!on())return;let ch=false;
  await Promise.all(S.orders.filter(o=>!FINAL.includes(o.st)).map(async o=>{try{const st=await status(o.ref,o.ph4);if(st!==o.st&&!(st==='gone'&&Date.now()-o.at<6e4)){o.st=st;ch=true}}catch(e){}}));
  if(ch){LS.set('orders',S.orders);if(on())render({keep:true,quiet:true})}
@@ -357,7 +362,7 @@ function render(o){o=o||{};const r=parse(),y=scrollY;let h,title='',pg=r.page;
  else if(pg==='catalog'){h=vCatalog(r.id);title=t('col')}
  else if(pg==='search'){h=vSearch();title=t('search')}
  else if(pg==='p'&&P[r.id]){h=vProduct(P[r.id],r.sub);title=nm(P[r.id])}
- else if(pg==='looks'){h=vLooks();title=t('looks')}
+ else if(pg==='looks'&&LK){h=vLooks();title=t('looks')}
  else if(pg==='look'&&LOOK[r.id]){h=vLook(LOOK[r.id]);title=nm(LOOK[r.id])}
  else if(pg==='saved'){h=vSaved();title=t('saved')}
  else if(pg==='bag'){h=vBag();title=t('bag')}

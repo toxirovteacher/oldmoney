@@ -9,7 +9,7 @@ const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).queryS
 const app=$('#app'),ov=$('#ov'),sheet=$('#sheet');
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const NB='\u00a0',ONE='Standart',ASK='?'; /* ONE: the size of things without sizes; ASK: "I don't know my size" */
-const HERO=['p679-0','p456-0','p803-0']; /* three neighbouring displays of the shop's walnut wall */
+const HERO=(STORE.home&&STORE.home.hero)||[],LK=STORE.looks.length>0; /* LK: with no looks in store.js every link to the looks is hidden */
 
 /* ---------- words ---------- */
 const T={uz:{
@@ -79,7 +79,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const noSize=p=>!p.sizes||!p.sizes.length;
 const sizesOf=p=>noSize(p)?[ONE]:p.sizes;
 const groupOf=p=>{if(noSize(p))return '';const g=STORE.sizeGroups.find(g=>g.list.includes(p.sizes[0]));return g?g.id:''};
-const variants=p=>p.models?p.models.map((m,i)=>({id:m.id,n:i+1,name:m,photos:[m.img]}))
+const variants=p=>p.models?p.models.map((m,i)=>({id:m.id,n:i+1,name:m,photos:m.photos||[m.img]}))
  :(p.colors||[]).map(c=>({id:c,name:COL[c],hex:COL[c].hex,photos:(p.ph&&p.ph[c])||[]}));
 const varOf=(p,v)=>{const a=variants(p);return a.find(x=>x.id===v)||a[0]};
 const firstPhoto=(p,v)=>{const x=varOf(p,v);return (x&&x.photos[0])||''};
@@ -91,7 +91,7 @@ function detail(l){const p=P[l.pid],a=[p.models?modelName(p,l.v):colName(l.v)];i
 
 /* ---------- prices (the only place they are worked out) ---------- */
 const num=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,NB);
-function priceOf(p,v){const m=p.models&&p.models.find(x=>x.id===v);if(m&&m.price)return {min:m.price,max:m.price};
+function priceOf(p,v){if(v&&p.ask&&p.ask.includes(v))return {min:0,max:0,ask:1};const m=p.models&&p.models.find(x=>x.id===v);if(m&&m.price)return {min:m.price,max:m.price};
  return p.price?{min:p.price,max:p.priceTo||p.price}:{min:0,max:0,ask:1}} /* no price given: the shop is asked, never 0 so'm */
 function fmt(r){if(r.ask)return r.max?fmt({min:r.min,max:r.max})+' + '+t('askP').toLowerCase():t('askP');
  return (r.min===r.max?num(r.min):num(r.min)+' – '+num(r.max))+NB+t('cur')}
@@ -165,19 +165,19 @@ function lookBlock(L,tag,eager){const rows=L.slots.map(s=>({s,p:P[s.pid],v:s.col
   <button class="btn full" data-a="addlook" data-l="${L.id}">${t('addLook')}</button>${shareBtn('l',L.id)}</div></div>`}
 
 function vHome(){const L=LOOK[STORE.home&&STORE.home.look]||STORE.looks[0],H=STORE.home||{};
- const four=(H.moving||[]).map(id=>P[id]).filter(Boolean).slice(0,4),shop=(H.storePhotos||[])[1]||(H.storePhotos||[])[0];
+ const four=(H.moving||[]).map(id=>P[id]).filter(Boolean).slice(0,LK?4:8),shop=(H.storePhotos||[])[1]||(H.storePhotos||[])[0];
  const byImg=id=>{const l=STORE.looks.find(x=>x.img===id);return l?nm(l):''};
  return `<section class="hero"><h1 class="vh">${esc(STORE.name)}</h1>
   <div class="hero-ph">${HERO.map((id,i)=>img(id,'(min-width:900px) 34vw, 100vw',byImg(id),i===0)).join('')}</div>
   <div class="hero-in"><img class="logo-full" src="${LFULL}" alt="${esc(STORE.name)}" width="601" height="128"><p class="hero-place">${esc(nm(F.place))}</p>
    <div class="hero-act"><a class="btn light" href="#/catalog">${t('seeCol')}</a><a class="tlink" href="#/visit">${t('visit')}</a></div></div></section>
- <section class="sec" aria-labelledby="h-looks"><div class="wrap sec-h"><h2 class="h2" id="h-looks">${t('looks')}</h2><a class="tlink" href="#/looks">${t('allLooks')}</a></div>
+ ${LK?`<section class="sec" aria-labelledby="h-looks"><div class="wrap sec-h"><h2 class="h2" id="h-looks">${t('looks')}</h2><a class="tlink" href="#/looks">${t('allLooks')}</a></div>
   <div class="rail">${STORE.looks.map(lookCard).join('')}</div></section>
- <section class="sec">${lookBlock(L,'h2')}</section>
+ <section class="sec">${lookBlock(L,'h2')}</section>`:''}
  <section class="sec" aria-labelledby="h-col"><div class="wrap"><h2 class="label" id="h-col">${t('col')}</h2>
   <ul class="lines">${STORE.cats.map(c=>`<li><a href="#/catalog/${c.id}"><span>${esc(nm(c))}</span><i>${STORE.products.filter(p=>p.cat===c.id).length}</i></a></li>`).join('')}</ul></div>
   ${grid(four)}<p class="wrap center"><a class="btn" href="#/catalog">${t('allN',{n:STORE.products.length})}</a></p></section>
- <section class="visit" id="visit" aria-labelledby="h-visit"><div class="wrap visit-in">
+ <section class="visit" id="visit" aria-labelledby="h-visit"><div class="wrap visit-in${shop?'':' solo'}">
   ${shop?`<div class="arch visit-ph">${img(shop,'(min-width:900px) 420px, 80vw',STORE.name+', '+nm(F.place))}</div>`:''}
   <div class="visit-t"><img class="logo-full sm" src="${LFULL}" alt="" width="601" height="128" loading="lazy"><h2 class="h2" id="h-visit">${t('visit')}</h2>
    <p class="visit-a">${esc(nm(F.addr))}</p><a class="visit-tel" href="tel:${F.tel}">${F.telShow}</a>
@@ -241,10 +241,10 @@ async function refreshOrders(){clearTimeout(trackT);if(!API||parse().page!=='ord
 /* ---------- header, tab bar, footer ---------- */
 function chrome(r){const pg=r.page==='visit'?'home':r.page,cur=(a,b)=>a.includes(pg)?' aria-current="page"':'';
  const lang=`<div class="lang" role="group" aria-label="${t('lang')}">${[['uz','UZ'],['ru','RU']].map(([l,n])=>`<button data-a="lang" data-l="${l}" lang="${l}" aria-pressed="${S.lang===l}">${n}</button>`).join('')}</div>`;
- $('#hd-nav').innerHTML=`<a href="#/catalog"${cur(['catalog','p'])}>${t('col')}</a><a href="#/looks"${cur(['looks','look'])}>${t('looks')}</a><a href="#/visit">${t('visit')}</a>`;
+ $('#hd-nav').innerHTML=`<a href="#/catalog"${cur(['catalog','p'])}>${t('col')}</a>${LK?`<a href="#/looks"${cur(['looks','look'])}>${t('looks')}</a>`:''}<a href="#/visit">${t('visit')}</a>`;
  $('#hd-act').innerHTML=`${lang}<a class="ib desk" href="#/saved" aria-label="${t('saved')}"${cur(['saved'])}>${ic('save')}</a><button class="ib desk" data-a="bag" aria-label="${t('bag')}">${ic('bag')}<b data-count hidden></b></button>`;
- $('#tab').innerHTML=`<a href="#/"${cur(['home'])}>${ic('home')}<span>${t('home')}</span></a><a href="#/catalog"${cur(['catalog','p'])}>${ic('grid')}<span>${t('col')}</span></a><a href="#/looks"${cur(['looks','look'])}>${ic('look')}<span>${t('looks')}</span></a><a href="#/saved"${cur(['saved'])}>${ic('save')}<span>${t('saved')}</span></a><button data-a="bag">${ic('bag')}<b data-count hidden></b><span>${t('bag')}</span></button>`;
- $('#ft').innerHTML=`<div class="wrap ft-in"><nav class="ft-n" aria-label="${esc(STORE.name)}"><a href="#/catalog">${t('col')}</a><a href="#/looks">${t('looks')}</a><a href="#/saved">${t('saved')}</a><a href="#/orders">${t('orders')}</a></nav>
+ $('#tab').innerHTML=`<a href="#/"${cur(['home'])}>${ic('home')}<span>${t('home')}</span></a><a href="#/catalog"${cur(['catalog','p'])}>${ic('grid')}<span>${t('col')}</span></a>${LK?`<a href="#/looks"${cur(['looks','look'])}>${ic('look')}<span>${t('looks')}</span></a>`:''}<a href="#/saved"${cur(['saved'])}>${ic('save')}<span>${t('saved')}</span></a><button data-a="bag">${ic('bag')}<b data-count hidden></b><span>${t('bag')}</span></button>`;
+ $('#ft').innerHTML=`<div class="wrap ft-in"><nav class="ft-n" aria-label="${esc(STORE.name)}"><a href="#/catalog">${t('col')}</a>${LK?`<a href="#/looks">${t('looks')}</a>`:''}<a href="#/saved">${t('saved')}</a><a href="#/orders">${t('orders')}</a></nav>
   <div class="ft-c"><a href="tel:${F.tel}">${F.telShow}</a><a href="https://t.me/${F.tg}" target="_blank" rel="noopener">Telegram</a><a href="https://instagram.com/${F.ig}" target="_blank" rel="noopener">Instagram</a></div>
   <div class="ft-a"><p>${esc(nm(F.addr))}</p>${lang}</div></div>
   <a class="ft-logo" href="#/" aria-label="${esc(STORE.name)}"><img class="logo-word" src="${LWORD}" alt="" width="904" height="79" loading="lazy"></a>`;
@@ -256,7 +256,7 @@ function render(o){o=o||{};const r=parse(),y=scrollY;let h,title='';
  if(r.page==='home'||r.page==='visit')h=vHome();
  else if(r.page==='catalog'){h=vCatalog(r.id);title=t('col')}
  else if(r.page==='p'&&P[r.id]){h=vProduct(P[r.id],r.sub);title=nm(P[r.id])}
- else if(r.page==='looks'){h=vLooks();title=t('looks')}
+ else if(r.page==='looks'&&LK){h=vLooks();title=t('looks')}
  else if(r.page==='look'&&LOOK[r.id]){h=vLook(LOOK[r.id]);title=nm(LOOK[r.id])}
  else if(r.page==='orders'){h=vOrders();title=t('orders')}
  else if(r.page==='saved'){h=vSaved();title=t('saved')}
@@ -421,5 +421,5 @@ if('scrollRestoration' in history)history.scrollRestoration='manual';
 render();loadStock();setInterval(()=>{if(!document.hidden)loadStock()},30000);
 /* weak internet: sw.js keeps the shop's own files; after a few seconds it also gets the small catalogue photos (not when the phone asks to save data) */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{const c=navigator.connection;
- if(r.active&&!(c&&c.saveData))setTimeout(()=>r.active.postMessage({warm:[...new Set(Object.values(PHOTOS).map(a=>a[1]))]}),4000)}).catch(()=>{})});
+ if(r.active&&!(c&&c.saveData))setTimeout(()=>r.active.postMessage({warm:[...new Set(Object.keys(PHOTOS).filter(k=>/-1$/.test(k)).map(k=>PHOTOS[k][1]))]}),4000)}).catch(()=>{})});
 })();

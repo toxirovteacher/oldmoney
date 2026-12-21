@@ -104,7 +104,7 @@ body.on-hero [data-count]{background:var(--paper);color:var(--ink)}
 @media (min-width:900px){.hd-nav{display:flex}.desk{display:grid}.hd-logo .logo-word{height:17px}.hd-act{gap:8px}}
 
 /* ---------- phone tab bar ---------- */
-.tab{position:fixed;inset:auto 0 0 0;z-index:20;height:var(--tab);padding-bottom:env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--line)}
+.tab{position:fixed;inset:auto 0 0 0;z-index:20;height:var(--tab);padding-bottom:env(safe-area-inset-bottom);display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--bg);border-top:1px solid var(--line)}
 .tab>*{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;color:var(--mute);font:500 11px/1.1 var(--sans)}
 .tab span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-inline:2px}
 .tab [aria-current]{color:var(--ink)}
@@ -341,3 +341,6 @@ body[data-page=home] .ft{margin-top:0;border-top:0}
 .shr{gap:6px;white-space:nowrap}
 .shr .ic{width:20px;height:20px;flex:none}
 .lb-t .shr{margin-top:6px}
+
+/* no photo beside the visit text */
+.visit-in.solo{grid-template-columns:1fr;justify-items:center;text-align:center}.visit-in.solo .visit-act{justify-content:center}.visit-in.solo .logo-full{margin-inline:auto}

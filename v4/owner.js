@@ -76,7 +76,7 @@ const sumOf=o=>{const m=String(o.total||'').replace(/\s/g,'').match(/\d+/);retur
 const telHref=c=>'tel:'+String(c||'').replace(/[^+\d]/g,'');
 const tgPhone=c=>{const d=digits(c);return d.length>=9?'https://t.me/+'+d:''};
 const contactHref=c=>{c=String(c||'');return /^@/.test(c)?'https://t.me/'+c.slice(1).replace(/[^A-Za-z0-9_]/g,''):telHref(c)};
-function qty(pid,v,s){const r=(D.stock||[]).find(r=>r.pid===pid&&r.color===v&&r.size===s);return r?r.qty:null}
+function qty(pid,v,s){const r=(D.stock||[]).find(r=>r.pid===pid&&r.color===v&&r.size===s);return r&&r.qty>=0?r.qty:null}
 const waiting=()=>(D.notify||[]).filter(n=>n.status==='waiting');
 const waitingFor=(pid,v,s)=>waiting().filter(n=>n.pid===pid&&n.color===v&&n.size===s).length;
 
@@ -111,7 +111,12 @@ function setStatus(o,s,noUndo){const prev=o.status;if(prev===s)return;o.status=s
  wrpc('owner_set_status',{p_key:code,p_id:o.id,p_status:s}).then(()=>{undo=noUndo?null:{id:o.id,prev};toast(o.ref+': '+stName(o),undo);last={};poll(true)}).catch(()=>{o.status=prev;draw();toast('Saqlanmadi, qayta urining')})}
 /* the table is corrected cell by cell, so the cell being typed in keeps its cursor; the phone list is drawn again */
 const stockDraw=()=>{if($('table.stk',app))patchStock();else draw()};
-function setQty(r,q){q=Math.max(0,Math.min(999,q));const prev=r.qty;if(q===prev){stockDraw();return}r.qty=q;stockDraw();
+/* the catalogue decides the rows: rows of pieces no longer in store.js are left out, and a size the shop has not
+   counted yet gets an empty cell (qty NaN: not sold out, not low; typing a number saves it) */
+function fillStock(rows){const a=rows.filter(r=>P[r.pid]&&vOrder(P[r.pid]).includes(r.color)),has=new Set(a.map(r=>r.pid+'|'+r.color+'|'+r.size));
+ PO.forEach(pid=>{const p=P[pid];vOrder(p).forEach(v=>(hasSizes(p)?p.sizes.map(String):[ONE]).forEach(z=>{if(!has.has(pid+'|'+v+'|'+z))a.push({pid,color:v,size:z,qty:NaN})}))});return a}
+const qn=r=>r.qty>=0?r.qty:'';
+function setQty(r,q){q=Math.max(0,Math.min(999,q||0));const prev=r.qty;if(q===prev){stockDraw();return}r.qty=q;stockDraw();
  wrpc('owner_set_stock',{p_key:code,p_pid:r.pid,p_color:r.color,p_size:r.size,p_qty:q}).then(()=>{last.stock='';const n=waitingFor(r.pid,r.color,r.size);if(prev===0&&q>0&&n)toast(n+' kishi shu o‘lchamni kutmoqda: «Kutayotganlar»da xabar bering')})
  .catch(()=>{r.qty=prev;stockDraw();toast('Saqlanmadi, qayta urining')})}
 
@@ -159,7 +164,7 @@ function item(it){const p=P[it.pid],v=it.cv||'',un=sizeUnknown(it),bits=[it.m,it
 function detail(o){const its=o.items||[],nx=nextOf(o),reg=regOf(o),tg=tgPhone(o.phone),n=its.reduce((a,it)=>a+(+it.q||1),0);
  const others=(D.orders||[]).filter(x=>x.id!==o.id&&sameWho(x,o)).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,5);
  const names=a=>[...new Set(a.map(it=>String(it.n||pName(it.pid))))].join(', ');
- const unk=its.filter(sizeUnknown),ask=its.filter(it=>{const p=P[it.pid];return p&&(!p.price||p.priceTo)});
+ const unk=its.filter(sizeUnknown),ask=its.filter(it=>{const p=P[it.pid];return p&&(!p.price||p.priceTo||(p.ask&&p.ask.includes(it.cv)))});
  const sure=S.sure===o.id;
  const nxb=nx?`data-a="st" data-id="${esc(o.id)}" data-s="${nx[1]}">${nx[0]}</button>`:'';
  const ini=String(o.name||'').trim().split(/\s+/).slice(0,2).map(w=>Array.from(w)[0]||'').join('').toUpperCase();
@@ -215,7 +220,7 @@ function stockBody(){if(!D.stock)return empty('Yuklanmoqda…');if(wide())return
  const h=PO.concat(Object.keys(by).filter(k=>!PO.includes(k))).filter(pid=>by[pid]&&(!q||pName(pid).toLowerCase().includes(q)||(P[pid]&&String(P[pid].ru||'').toLowerCase().includes(q)))).map(pid=>{
   const p=P[pid],vs=(p?vOrder(p).filter(v=>by[pid][v]):[]).concat(Object.keys(by[pid]).filter(v=>!p||!vOrder(p).includes(v))).filter(v=>by[pid][v].some(hit));if(!vs.length)return '';
   return `<section class="prod"><h2>${esc(pName(pid))}</h2>${vs.map(v=>`<div class="vrow"><span class="it-ph">${thumb(pid,v)}</span><div><p class="vn">${swatch(pid,v)}${esc(vName(v,pid))}</p><div class="sizes">${by[pid][v].slice().sort((a,b)=>SZ.indexOf(a.size)-SZ.indexOf(b.size)).map(r=>{const n=waitingFor(pid,v,r.size),lab=esc(pName(pid)+', '+vName(v,pid)+', '+r.size),d=`data-a="qty" data-pid="${esc(pid)}" data-v="${esc(v)}" data-z="${esc(r.size)}"`;
-   return `<div class="sz${r.qty<=0?' out':r.qty<=2?' low':''}"><span class="l">${esc(r.size)}</span><button ${d} data-d="-1" aria-label="${lab}: bittaga kamaytirish"${r.qty<=0?' disabled':''}>−</button><span class="q">${r.qty}</span><button ${d} data-d="1" aria-label="${lab}: bittaga ko‘paytirish">+</button>${n?`<span class="w">${n} kishi kutmoqda</span>`:''}</div>`}).join('')}</div></div></div>`).join('')}</section>`}).join('');
+   return `<div class="sz${r.qty<=0?' out':r.qty<=2?' low':''}"><span class="l">${esc(r.size)}</span><button ${d} data-d="-1" aria-label="${lab}: bittaga kamaytirish"${r.qty>0?'':' disabled'}>−</button><span class="q">${r.qty>=0?r.qty:"–"}</span><button ${d} data-d="1" aria-label="${lab}: bittaga ko‘paytirish">+</button>${n?`<span class="w">${n} kishi kutmoqda</span>`:''}</div>`}).join('')}</div></div></div>`).join('')}</section>`}).join('');
  return h||'<p class="none">Hech narsa topilmadi</p>'}
 
 /* the big screen: one table. Rows are pieces and colours, columns are sizes; each group of sizes has its own heading row */
@@ -223,7 +228,7 @@ const srow=d=>(D.stock||[]).find(r=>r.pid===d.pid&&r.color===d.v&&r.size===d.z);
 const cls=r=>'c'+(r.qty<=0?' out':r.qty<=2?' low':'');
 function cell(pid,v,z,r,ci){if(!r)return `<td class="c na" data-ci="${ci}"></td>`;
  const n=waitingFor(pid,v,z),lab=esc(pName(pid)+', '+vName(v,pid)+(z===ONE?'':', '+z)),d=`data-pid="${esc(pid)}" data-v="${esc(v)}" data-z="${esc(z)}"`;
- return `<td class="${cls(r)}" data-ci="${ci}"><span class="cw"><button class="cm" tabindex="-1" data-a="qty" ${d} data-d="-1" aria-label="${lab}: bittaga kamaytirish"${r.qty<=0?' disabled':''}>−</button><input class="cq" ${d} value="${r.qty}" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="${lab}: soni"><button class="cp" tabindex="-1" data-a="qty" ${d} data-d="1" aria-label="${lab}: bittaga ko‘paytirish">+</button></span>${n?`<small class="w">${n} kishi kutmoqda</small>`:''}</td>`}
+ return `<td class="${cls(r)}" data-ci="${ci}"><span class="cw"><button class="cm" tabindex="-1" data-a="qty" ${d} data-d="-1" aria-label="${lab}: bittaga kamaytirish"${r.qty>0?'':' disabled'}>−</button><input class="cq" ${d} value="${qn(r)}" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="${lab}: soni"><button class="cp" tabindex="-1" data-a="qty" ${d} data-d="1" aria-label="${lab}: bittaga ko‘paytirish">+</button></span>${n?`<small class="w">${n} kishi kutmoqda</small>`:''}</td>`}
 function stockTable(){const by={},q=S.sq.trim().toLowerCase(),hit=r=>S.sf==='all'||(S.sf==='out'?r.qty<=0:r.qty>0&&r.qty<=2);
  D.stock.forEach(r=>{((by[r.pid]=by[r.pid]||{})[r.color]=by[r.pid][r.color]||{})[r.size]=r});
  const G=[],grp=(id,title,cols)=>{let g=G.find(x=>x.id===id);if(!g){g={id,title,cols:cols.slice(),prods:[]};G.push(g)}return g};
@@ -240,18 +245,18 @@ function stockTable(){const by={},q=S.sq.trim().toLowerCase(),hit=r=>S.sf==='all
  return `<p class="tip">Katakka son yozing yoki <kbd>+</kbd> <kbd>−</kbd> ni bosing. <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> kataklar orasida yuradi, <kbd>Enter</kbd> saqlab pastga tushadi.</p>
  <table class="stk"><colgroup><col class="k1"><col class="k2">${'<col>'.repeat(n)}</colgroup>${live.map(g=>`<tbody><tr class="gh"><th colspan="2" scope="colgroup">${esc(g.title)}</th>${g.cols.map(c=>`<th class="sc" scope="col">${g.id==='one'?'Soni':esc(c)}</th>`).join('')}${'<th></th>'.repeat(n-g.cols.length)}</tr>${g.prods.map(pr=>pr.vs.map((v,i)=>`<tr class="v${i===pr.vs.length-1?' last':''}">${i?'':`<th class="pn" scope="rowgroup" rowspan="${pr.vs.length}">${esc(pName(pr.pid))}</th>`}<th class="vn" scope="row"><span class="vw"><span class="it-ph">${thumb(pr.pid,v)}</span>${swatch(pr.pid,v)}<span>${esc(vName(v,pr.pid))}</span></span></th>${g.cols.map((z,ci)=>cell(pr.pid,v,z,by[pr.pid][v][z],ci)).join('')}${'<td></td>'.repeat(n-g.cols.length)}</tr>`).join('')).join('')}</tbody>`).join('')}</table>`}
 function patchStock(){const ae=document.activeElement,st=D.stock||[];
- $$('input.cq',app).forEach(i=>{const r=srow(i.dataset);if(!r)return;const td=i.closest('td');td.className=cls(r);if(!(i===ae&&i.dataset.dirty))i.value=r.qty;$('.cm',td).disabled=r.qty<=0;
+ $$('input.cq',app).forEach(i=>{const r=srow(i.dataset);if(!r)return;const td=i.closest('td');td.className=cls(r);if(!(i===ae&&i.dataset.dirty))i.value=qn(r);$('.cm',td).disabled=!(r.qty>0);
   const n=waitingFor(r.pid,r.color,r.size);let w=$('.w',td);if(n){if(!w){w=document.createElement('small');w.className='w';td.appendChild(w)}w.textContent=n+' kishi kutmoqda'}else if(w)w.remove()});
  const c={all:st.length,out:st.filter(r=>r.qty<=0).length,low:st.filter(r=>r.qty>0&&r.qty<=2).length};$$('.flt [data-a=sf]').forEach(b=>{const i=$('i',b);if(i)i.textContent=c[b.dataset.f]})}
-function commitCell(el){const r=srow(el.dataset);if(!r)return;const t=el.value.trim();delete el.dataset.dirty;if(!/^\d{1,3}$/.test(t)){el.value=r.qty;return}if(+t!==r.qty)setQty(r,+t);else el.value=r.qty}
+function commitCell(el){const r=srow(el.dataset);if(!r)return;const t=el.value.trim();delete el.dataset.dirty;if(!/^\d{1,3}$/.test(t)){el.value=qn(r);return}if(+t!==r.qty)setQty(r,+t);else el.value=qn(r)}
 function neighbour(el,dr,dc){const td=el.closest('td'),tr=td.parentNode;
  if(dc){let t=td;while((t=dc>0?t.nextElementSibling:t.previousElementSibling)){const i=$('input.cq',t);if(i)return i}return null}
  const rows=$$('tr.v',tr.closest('table'));let i=rows.indexOf(tr);while((i+=dr)>=0&&i<rows.length){const n=$(`td[data-ci="${td.dataset.ci}"] input.cq`,rows[i]);if(n)return n}return null}
 function cellKey(e,el){const k=e.key,c=e.code;
- if(k==='Escape'){e.preventDefault();const r=srow(el.dataset);if(el.dataset.dirty&&r){el.value=r.qty;delete el.dataset.dirty;el.select()}else el.blur();return}
+ if(k==='Escape'){e.preventDefault();const r=srow(el.dataset);if(el.dataset.dirty&&r){el.value=qn(r);delete el.dataset.dirty;el.select()}else el.blur();return}
  if(e.ctrlKey||e.metaKey||e.altKey)return;
  const plus=k==='+'||c==='NumpadAdd'||c==='Equal',minus=k==='-'||c==='NumpadSubtract'||c==='Minus';
- if(plus||minus){e.preventDefault();const r=srow(el.dataset);if(!r)return;const t=el.value.trim(),b=/^\d{1,3}$/.test(t)?+t:r.qty;delete el.dataset.dirty;setQty(r,b+(plus?1:-1));el.value=r.qty;el.select();return}
+ if(plus||minus){e.preventDefault();const r=srow(el.dataset);if(!r)return;const t=el.value.trim(),b=/^\d{1,3}$/.test(t)?+t:(r.qty||0);delete el.dataset.dirty;setQty(r,b+(plus?1:-1));el.value=qn(r);el.select();return}
  const dir={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0],Enter:[1,0]}[k];
  if(dir){e.preventDefault();commitCell(el);const n=neighbour(el,dir[0],dir[1]);if(n)n.focus();else el.select();return}
  /* the first digit typed replaces the old number, wherever the cursor is; letters never get in */
@@ -306,7 +311,7 @@ function poll(force){if(busy&&!force)return;busy=true;clearTimeout(timer);const 
   Object.keys(unseen).forEach(id=>{const o=(r[0]||[]).find(x=>x.id===id);if(!o||o.status!=='new')delete unseen[id]});
   const nW=(r[2]||[]).filter(n=>n.status==='waiting').length,oW=waiting().length,first=!known;
   known={};(r[0]||[]).forEach(o=>{known[o.id]=1});
-  D.orders=r[0]||[];D.stock=r[1]||[];D.notify=r[2]||[];last.orders=jo;last.stock=js;last.notify=jn;
+  D.orders=r[0]||[];D.stock=fillStock(r[1]||[]);D.notify=r[2]||[];last.orders=jo;last.stock=js;last.notify=jn;
   if(came){if(navigator.vibrate)try{navigator.vibrate([120,60,120])}catch(e){}ringStart()}
   else if(!first&&nW>oW){if(navigator.vibrate)try{navigator.vibrate(80)}catch(e){}chime(true);toast('Yangi «Kelganda xabar bering» so‘rovi')}
   alertDraw(came);
@@ -354,7 +359,7 @@ const A={
  sound(){snd=!snd;try{localStorage.setItem(SKEY,snd?'1':'0')}catch(e){}blocked=false;chrome();if(snd)chime()},
  copy(el){const o=byId(el.dataset.id);if(!o)return;copy(el.dataset.k==='phone'?String(o.phone):el.dataset.k==='addr'?String(o.address||''):botText(o))},
  print(){window.print()},
- qty(el){const i=$('input.cq',el.parentNode);if(i)delete i.dataset.dirty;const r=srow(el.dataset);if(r)setQty(r,r.qty+(+el.dataset.d))},
+ qty(el){const i=$('input.cq',el.parentNode);if(i)delete i.dataset.dirty;const r=srow(el.dataset);if(r)setQty(r,(r.qty||0)+(+el.dataset.d))},
  told(el){const n=(D.notify||[]).find(x=>x.id===el.dataset.id);if(!n)return;n.status='told';draw();wrpc('owner_notify_done',{p_key:code,p_id:n.id}).then(()=>{last.notify=''}).catch(()=>{n.status='waiting';draw()})},
  reset(){if(!S.armed){S.armed=true;draw();setTimeout(()=>{if(S.armed){S.armed=false;if(tab==='today')draw()}},4000);return}S.armed=false;
   wrpc('owner_demo_reset',{p_key:code}).then(()=>{last={};known=null;unseen={};S.open=null;toast('Demo boshlang‘ich holatga qaytdi');poll(true)}).catch(()=>{toast('Bajarilmadi');draw()})}

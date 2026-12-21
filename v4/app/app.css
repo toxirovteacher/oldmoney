@@ -106,7 +106,7 @@ body[data-bar="1"] #app{padding-bottom:calc(110px + var(--sb))}
 .center{text-align:center}
 
 /* tab bar */
-.tb{position:fixed;z-index:6;left:50%;bottom:calc(12px + var(--sb));width:calc(var(--w) - 24px);transform:translateX(-50%);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:68px;padding:0 6px;background:var(--wine);border-radius:26px;box-shadow:0 10px 24px rgba(56,20,27,.28)}
+.tb{position:fixed;z-index:6;left:50%;bottom:calc(12px + var(--sb));width:calc(var(--w) - 24px);transform:translateX(-50%);display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);height:68px;padding:0 6px;background:var(--wine);border-radius:26px;box-shadow:0 10px 24px rgba(56,20,27,.28)}
 .tb a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10.5px;font-weight:500;letter-spacing:.02em;color:#CDBDB8;min-width:0}
 .tb a span{position:relative;display:grid;place-items:center;width:52px;height:30px;border-radius:15px;color:#E9DDD9}
 .tb a .i{stroke-width:1.4}
