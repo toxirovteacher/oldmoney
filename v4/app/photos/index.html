@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Old Money Club: rasmlar</title>
+<style>
+*{box-sizing:border-box}
+html{background:#2c2624;-webkit-text-size-adjust:100%}
+body{margin:0 auto;max-width:520px;min-height:100vh;background:#F6F2EA;color:#231A1B;font:400 16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:40px}
+.bar{position:sticky;top:0;z-index:5;background:#38141B;color:#E6D9B4;text-align:center;padding:14px 16px;font-weight:600;letter-spacing:.14em;font-size:14px}
+.note{background:#E6D9B4;color:#38141B;font-size:13px;text-align:center;padding:6px 12px}
+h1{font-size:20px;font-weight:600;margin:18px 16px 2px}
+.sub{margin:0 16px 14px;color:#6B5F58;font-size:14px}
+figure{margin:0 0 14px;background:#fff}
+figure img{display:block;width:100%;height:auto;aspect-ratio:3/4}
+figcaption{padding:8px 16px 10px;font-size:13px;color:#6B5F58}
+.list a{display:block;padding:12px 16px;border-bottom:1px solid #E6DED2;color:inherit;text-decoration:none}
+.list b{display:inline-block;min-width:64px}
+</style>
+</head>
+<body>
+<header class="bar">OLD MONEY CLUB</header>
+<div class="note">Namuna: rasmlarni tekshirish uchun</div>
+<main id="m"></main>
+<script>
+var P={"1-02c": ["Jilet", "To'q ko'k"], "1-03": ["Jilet", "Och kulrang"], "1-04": ["Pidjak", "Jigarrang"], "1-05": ["Pidjak, ikki bortli, tilla tugma", "To'q ko'k"], "1-06": ["Pidjak, ikki bortli, yo'l-yo'l", "Jigarrang (coffee)"], "1-07": ["Bomber", "To'q ko'k"], "1-08a": ["Vetrovka", "To'q ko'k"], "1-08b": ["Vetrovka", "Jigarrang (coffee)"], "1-09a": ["Vetrovka, cho'ntakli", "Haki"], "1-09b": ["Vetrovka, cho'ntakli", "To'q ko'k"], "1-10a": ["Jaket, 4 cho'ntakli", "To'q ko'k"], "1-10b": ["Jaket, 4 cho'ntakli", "To'q jigarrang (dark coffee)"], "1-11": ["Kurtka, stegan", "To'q ko'k"], "1-12": ["Kurtka", "Bej"], "1-13": ["Kurtka zamsha", "Jigarrang (coffee)"], "1-14": ["Kurtka", "Qora"], "1-15": ["Kurtka, bomber", "Qora"], "1-16": ["Kurtka, bomber", "Ko'k"], "2-01a": ["Kardigan", "Qora"], "2-01b": ["Kardigan", "To'q kulrang"], "2-01c": ["Kardigan", "To'q ko'k"], "2-01d": ["Kardigan", "Yashil"], "2-02": ["Kardigan", "Ko'k"], "2-03": ["Kardigan, to'qima naqsh", "Ko'k"], "2-04": ["Kardigan, yo'lli yoqa", "Kulrang"], "2-05a": ["Kardigan, yengida 4 chiziq", "To'q ko'k"], "2-05b": ["Kardigan, yengida 4 chiziq", "Jigarrang"], "2-06": ["Kardigan polo baza", "Bordo"], "2-07": ["Kardigan, old tomoni zamsha", "Och jigarrang (coffee)"], "3-01a": ["Finka zamok", "Bej"], "3-01b": ["Finka zamok", "To'q ko'k"], "3-01c": ["Finka zamok", "Haki (to'q kulrang)"], "3-01d": ["Finka zamok", "Oq"], "3-02a": ["Sviter zamok, rangli yoqa", "Bordo"], "3-02b": ["Sviter zamok, rangli yoqa", "Jigarrang (coffee)"], "3-02c": ["Sviter zamok, rangli yoqa", "Kulrang"], "3-03a": ["Polzamok, yirik palosa", "Oq, to'q ko'k yo'l"], "3-03b": ["Polzamok, yirik palosa", "Bordo, oq yo'l"], "3-03c": ["Polzamok, yirik palosa", "To'q ko'k, oq yo'l"], "3-04a": ["Polzamok", "Och kulrang"], "3-04b": ["Polzamok", "Oq"], "3-04c": ["Polzamok", "Bordo"], "3-04d": ["Polzamok", "To'q bej"], "3-04e": ["Polzamok", "Och bej"], "3-04f": ["Polzamok", "Jigarrang (coffee)"]};
+var L=["Old","Orqa (taxmin)","Detal (haqiqiy surat)","Odamda"];
+var c=new URLSearchParams(location.search).get("c"),m=document.getElementById("m");
+function el(t,cls,txt){var e=document.createElement(t);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+if(c&&P[c]){
+  document.title="Old Money Club: "+c;
+  m.appendChild(el("h1",null,P[c][0]));
+  m.appendChild(el("p","sub",c+" · "+P[c][1]));
+  for(var i=1;i<=4;i++){var f=el("figure"),im=el("img");im.src=c+"/"+i+".jpg";im.alt=P[c][0]+", "+L[i-1];im.loading=i>1?"lazy":"eager";im.width=1200;im.height=1600;f.appendChild(im);f.appendChild(el("figcaption",null,i+". "+L[i-1]));m.appendChild(f)}
+}else{
+  m.appendChild(el("h1",null,"Barcha mahsulotlar"));
+  var d=el("div","list");
+  Object.keys(P).forEach(function(k){var a=el("a");a.href="?c="+encodeURIComponent(k);a.appendChild(el("b",null,k));a.appendChild(document.createTextNode(P[k][0]+", "+P[k][1]));d.appendChild(a)});
+  m.appendChild(d);
+}
+</script>
+</body>
+</html>
