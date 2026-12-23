@@ -7,8 +7,8 @@ tagline:{uz:'Oddiy emas — darajali uslub',ru:'Не обычный, а стат
 /* The Day 1 collection (December 2026). Product id "m1-01" is model 1-01 of the shop's Google Sheet, photos are named after the sheet code.
    Not here, waiting for the price: 1-03 and 1-10a. `ask`: colours whose price is not known yet, the shop is asked.
    sizes are an example until the shop gives real counts (demoSizes). looks is empty: the "Obrazlar" screens hide themselves until a look is added. */
-cats:[{id:'outer',uz:'Ustki kiyim',ru:'Верхняя одежда'},{id:'kardigan',uz:'Kardiganlar',ru:'Кардиганы'},{id:'knit',uz:'Trikotaj',ru:'Трикотаж'},{id:'tee',uz:'Futbolkalar',ru:'Футболки'}],
-sizeGroups:[{id:'top',uz:'Ustki kiyim',ru:'Верх',list:["S","M","L","XL","2XL","3XL"]},{id:'eu',uz:'Raqamli o\'lcham',ru:'Размер цифрой',list:["46","48","50","52","54","56","58"]}],
+cats:[{id:'outer',uz:'Ustki kiyim',ru:'Верхняя одежда'},{id:'kardigan',uz:'Kardiganlar',ru:'Кардиганы'},{id:'knit',uz:'Trikotaj',ru:'Трикотаж'},{id:'tee',uz:'Futbolkalar',ru:'Футболки'},{id:'shoes',uz:'Poyabzal',ru:'Обувь'}],
+sizeGroups:[{id:'top',uz:'Ustki kiyim',ru:'Верх',list:["S","M","L","XL","2XL","3XL"]},{id:'eu',uz:'Raqamli o\'lcham',ru:'Размер цифрой',list:["46","48","50","52","54","56","58"]},{id:'shoes',uz:'Poyabzal o\'lchami',ru:'Размер обуви',list:["40","41","42","43","44"]}],
 colors:{navy:{"uz":"To'q ko'k","ru":"Тёмно-синий","hex":"#1F2A44"},
 blue:{"uz":"Ko'k","ru":"Синий","hex":"#24355C"},
 black:{"uz":"Qora","ru":"Чёрный","hex":"#1B1A19"},
@@ -74,6 +74,7 @@ products:[
 {"id":"m4-01","cat":"tee","uz":"Futbolka","ru":"Футболка","price":500000,"brand":"CLUB","sizes":["S","M","L","XL","2XL","3XL"],"colors":["burgundy","beige","darkbrown","navy"],"ph":{"burgundy":["4-01a-1","4-01a-2","4-01a-3","4-01a-4","4-01a-5"],"beige":["4-01b-1","4-01b-2","4-01b-3","4-01b-4","4-01b-5"],"darkbrown":["4-01c-1","4-01c-2","4-01c-3","4-01c-4","4-01c-5"],"navy":["4-01d-1","4-01d-2","4-01d-3","4-01d-4"]}},
 {"id":"m4-02","cat":"tee","uz":"Baza futbolka","ru":"Базовая футболка","price":420000,"brand":"CLUB","sizes":["S","M","L","XL","2XL","3XL"],"colors":["navy","grey","darkbrown"],"ph":{"navy":["4-02a-1","4-02a-2","4-02a-3","4-02a-4","4-02a-5"],"grey":["4-02b-1","4-02b-2","4-02b-3","4-02b-4","4-02b-5"],"darkbrown":["4-02c-1","4-02c-2","4-02c-3","4-02c-4","4-02c-5"]}},
 {"id":"m4-03","cat":"tee","uz":"Paxta va modal futbolka","ru":"Футболка из хлопка и модала","price":500000,"brand":"Bebe Reverdy","sizes":["S","M","L","XL","2XL","3XL"],"colors":["white"],"ph":{"white":["4-03-1","4-03-2","4-03-3","4-03-4"]}},
-{"id":"m4-04","cat":"tee","uz":"Futbolka","ru":"Футболка","price":400000,"sizes":["S","M","L","XL","2XL","3XL"],"colors":["beige"],"ph":{"beige":["4-04-1","4-04-2","4-04-3","4-04-4"]}}],
+{"id":"m4-04","cat":"tee","uz":"Futbolka","ru":"Футболка","price":400000,"sizes":["S","M","L","XL","2XL","3XL"],"colors":["beige"],"ph":{"beige":["4-04-1","4-04-2","4-04-3","4-04-4"]}},
+{"id":"m5-01","cat":"shoes","uz":"Slip-on poyabzal","ru":"Слипоны","price":1600000,"brand":"Enzo Marini","sizes":["40","41","42","43","44"],"colors":["navy","black"],"ph":{"navy":["5-01a-1","5-01a-2","5-01a-3","5-01a-4","5-01a-5","5-01a-6","5-01a-7","5-01a-8","5-01a-9"],"black":["5-01b-1","5-01b-2","5-01b-3","5-01b-4","5-01b-5","5-01b-6","5-01b-7","5-01b-8","5-01b-9"]}}],
 looks:[],
 home:{hero:['hero-1','hero-2','hero-3'],app:{img:'hero-app',pid:'m1-01',v:'tan'},moving:['m1-26','m1-25','m1-19','m3-07','m1-21','m2-06','m1-24','m1-01']}};

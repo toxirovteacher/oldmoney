@@ -18,6 +18,7 @@ Plain HTML, CSS and JavaScript. No libraries, no build step. Open `index.html`.
 
 ## A product in `store.js`
 
+- Shoes: category `shoes`, own size table in `sizeGroups`. Nine pictures in the same order for every colour (side, pair, top, front, back, sole, close-up, inside, insole); in the app they have a row of small pictures, and the view stays when the colour changes (`TH` in `app/app.js`).
 - `brand`: the name on the label of the piece. It shows on the card, on the product page, in the "Brendlar" list on the home page, on its own page (`#/brand/<name>`) and in the owner page. Leave it out when the brand is not known or not confirmed.
 - `price` is for all colours. `pc:{colour:price}` gives one colour its own price. `ask:[colour]` shows "Narxi so'raladi".
 - `rev:{colour:[photos]}`: a coat that can be worn on both sides. The page gets a "1-tomoni / 2-tomoni" switch.

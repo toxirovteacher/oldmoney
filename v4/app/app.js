@@ -285,6 +285,9 @@ const photosOf=(p,v)=>p.rev&&p.rev[v]&&(S.sel[p.id]||{}).side?p.rev[v]:varOf(p,v
 const sideBox=p=>p.rev?`<div class="fld stk"><p class="lab">${t('side')}</p><div class="two" role="group" aria-label="${t('side')}">${[0,1].map(i=>`<button data-a="side" data-s="${i}" aria-pressed="${!!S.sel[p.id].side===!!i}">${t('side'+(i+1))}</button>`).join('')}</div></div>`:'';
 function gallery(p,v){const x=varOf(p,v),ph=photosOf(p,x.id),alt=nm(p)+(p.models?', '+nm(x.name):colName(x.id)?', '+colName(x.id):'');
  return `<div class="gal" id="gal">${ph.map((id,i)=>`<figure data-a="zoom" data-i="${i}">${img(id,BIG,i?alt+' ('+(i+1)+')':alt,i===0)}</figure>`).join('')}</div><button class="rb zb" data-a="zoom" aria-label="${t('zoom')}">${ic('zoom')}</button>${ph.length>1?`<div class="gdots" id="gdots" aria-hidden="true">${ph.map((y,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div>`:''}`}
+/* the row of small pictures under the big one. Only the shoes have it: nine views, the same in every colour, so the view also stays when the colour changes */
+const TH=p=>p.cat==='shoes';
+function thumbs(p,v,at){return TH(p)?`<div class="ths" id="ths">${photosOf(p,varOf(p,v).id).map((id,i)=>`<button data-a="view" data-i="${i}" aria-pressed="${i===at}" aria-label="${t('photo')} ${i+1}">${img(id,SML,'')}</button>`).join('')}</div>`:''}
 function buy(p){const s=selOf(p),vs=variants(p),v=varOf(p,s.v),some=sizesOf(p).some(z=>isOut(p.id,v.id,z));
  let h=`${brandLn(p)}<div class="sh-t"><h1 class="h1">${esc(nm(p))}</h1><p class="n">${fmt(priceOf(p,v.id))}</p></div>${p.du?`<p class="sub">${esc(S.lang==='uz'?uzq(p.du):p.dr)}</p>`:''}`+sideBox(p);
  if(p.models)h+=`<div class="fld stk"><p class="lab">${t('model')}: <span>${esc(nm(v.name))}</span></p><div class="cols" role="group" aria-label="${t('model')}">${vs.map(x=>`<button class="md${varOut(p,x.id)?' off':''}" data-a="pv" data-v="${x.id}" aria-pressed="${x.id===v.id}" aria-label="${esc(nm(x.name)+(varOut(p,x.id)?': '+t('out'):''))}">${img(x.photos[0],SML,'')}</button>`).join('')}</div></div>`;
@@ -297,7 +300,7 @@ function drawBuy(p){const b=$('#buy');if(b)b.innerHTML=buy(p);const r=$('#buybar
 function vProduct(p,pref){const s=selOf(p);if(pref&&variants(p).some(x=>x.id===pref)&&S.pref!==location.hash){s.v=pref;selOf(p)}S.pref=location.hash;
  const c=STORE.cats.find(x=>x.id===p.cat),inL=STORE.looks.filter(L=>L.slots.some(x=>x.pid===p.id)),on=S.saved.includes(p.id);
  return `<div class="top" id="pp-g">${gallery(p,s.v)}</div><div class="fl"><button class="rb" data-a="back" data-to="#/catalog${c?'/'+c.id:''}" aria-label="${t('back')}">${ic('back')}</button><span class="sp"></span><button class="rb" data-a="share" data-k="p" data-id="${p.id}" aria-label="${t('share')}">${ic('share')}</button><button class="rb" data-a="save" data-id="${p.id}" aria-pressed="${on}" aria-label="${t(on?'savedOne':'save')}">${ic('heart')}</button></div>
- <div class="sh"><div id="buy">${buy(p)}</div></div>
+ <div class="sh">${thumbs(p,s.v,0)}<div id="buy">${buy(p)}</div></div>
  ${inL.length?`<div class="sec-h"><h2>${t('inLooks')}</h2></div><div class="rail">${inL.map(x=>lcard(x)).join('')}</div>`:''}
  <div class="bar" id="buybar">${buyBar(p)}</div>`}
 
@@ -398,7 +401,10 @@ function render(o){o=o||{};const r=parse(),y=scrollY;let h,title='',pg=r.page;
  if(pg==='p')dots();
  if(pg==='search'&&!o.keep){const q=$('#q');q&&q.focus()}
  if((pg==='orders'||pg==='done')&&!o.quiet)refreshOrders()}
-function dots(){const g=$('#gal');g&&g.addEventListener('scroll',()=>{const i=Math.round(g.scrollLeft/g.clientWidth);$$('#gdots i').forEach((e,k)=>e.classList.toggle('on',k===i))},{passive:true})}
+function dots(at){const g=$('#gal'),w=$('#ths');if(!g)return;let on=0;
+ const mark=(i,soft)=>{on=i;$$('#gdots i').forEach((e,k)=>e.classList.toggle('on',k===i));if(!w)return;const b=$$('button',w);b.forEach((e,k)=>e.setAttribute('aria-pressed',k===i));if(b[i])w.scrollTo({left:b[i].offsetLeft-(w.clientWidth-b[i].offsetWidth)/2,behavior:soft?'smooth':'auto'})};
+ if(at){g.scrollLeft=at*g.clientWidth;mark(at)}
+ g.addEventListener('scroll',()=>{const i=Math.round(g.scrollLeft/g.clientWidth);if(i!==on)mark(i,1)},{passive:true})}
 function pager(){const g=$('#pgr');if(!g||!g.children.length)return;const w=g.children[0].offsetWidth+12,i=Math.max(0,Math.min(g.children.length-1,Math.round(g.scrollLeft/w)));if(i===S.li)return;S.li=i;
  $('#pg-n').textContent=(i+1)+' / '+g.children.length;$('#pg-b').dataset.l=STORE.looks[i].id;$$('#pg-d i').forEach((e,k)=>e.classList.toggle('on',k===i))}
 
@@ -437,7 +443,8 @@ const A={
   $$(`[data-a="save"][data-id="${id}"]`).forEach(b=>b.setAttribute('aria-pressed',i<0))},
  qty(el){const l=S.bag.find(x=>lkey(x)===el.dataset.k);if(!l)return;l.qty=Math.min(20,Math.max(1,l.qty+(+el.dataset.d)));saveBag();render({keep:true})},
  rm(el){S.bag=S.bag.filter(x=>lkey(x)!==el.dataset.k);saveBag();render({keep:true})},
- pv(el){const p=P[parse().id];if(!p)return;const s=selOf(p);s.v=el.dataset.v;selOf(p);$('#pp-g').innerHTML=gallery(p,s.v);dots();drawBuy(p)},
+ pv(el){const p=P[parse().id];if(!p)return;const s=selOf(p),g=$('#gal'),w=$('#ths'),at=w&&g?Math.round(g.scrollLeft/g.clientWidth):0;s.v=el.dataset.v;selOf(p);$('#pp-g').innerHTML=gallery(p,s.v);if(w)w.outerHTML=thumbs(p,s.v,at);dots(at);drawBuy(p)},
+ view(el){const g=$('#gal');g&&g.scrollTo({left:g.clientWidth*el.dataset.i,behavior:'smooth'});scrollTo({top:0,behavior:'smooth'})},
  side(el){const p=P[parse().id];if(!p)return;const s=selOf(p);s.side=+el.dataset.s;$('#pp-g').innerHTML=gallery(p,s.v);dots();drawBuy(p)},
  psz(el){const p=P[parse().id];if(!p)return;selOf(p).size=el.dataset.s;rememberSize(p,el.dataset.s);drawBuy(p)},
  add(el){const p=P[el.dataset.id],s=selOf(p);if(!s.size){showErr('pp-e',t('pickSize'));const e=$('#pp-e');e&&e.scrollIntoView({block:'center'});return}
