@@ -11,7 +11,7 @@ Plain HTML, CSS and JavaScript. No libraries, no build step. Open `index.html`.
 | `v4.js` | Pages, bag, order form, my orders, saved, languages |
 | `store.js` | The shop's data: the Day 1 and Day 2 products (Dec 2026), prices, facts, server. `m1-01` is model 1-01 of the Google Sheet |
 | `photos.js` | Photo map: `PHOTOS[id] = [webp 720x960, webp 400x533, width of the sharp page copy, width of the zoom copy]` and the two logo SVGs |
-| `img/` | Only the photos named in `photos.js`. Every photo has `<sheet code>-<n>.webp` and `-s.webp` for old phones, and sharp AVIF copies for all others: `-s` 400, `-m` 800, `-l` 1440 (product page), `-x` 1752 (zoom). `<code>-in` is the open coat with its lining. The files, plus the two logos. Day 1: front, back, detail, worn. Day 2 coats: front, worn, label, worn open, worn from behind, back, close-ups. Side 2 of a two-sided coat: `<code>-s2-<n>` |
+| `img/` | Only the photos named in `photos.js`. Every photo has `<sheet code>-<n>.webp` and `-s.webp` for old phones, and sharp AVIF copies for all others: `-s` 400, `-m` 800, `-l` 1440 (product page), `-x` 1752 (zoom). `<code>-in` is the open coat with its lining. `<code>-b` is the real brand label of a Day 1 piece. The files, plus the two logos. Day 1: front, back, detail, worn. Day 2 coats: front, worn, label, worn open, worn from behind, back, close-ups. Side 2 of a two-sided coat: `<code>-s2-<n>` |
 | `fonts/` | Cormorant Garamond 500/600 and Inter Tight 400/500 (Latin + Cyrillic) |
 | `zoom.js`, `zoom.css` | The full-screen photo viewer of the shop and the app: swipe, two fingers, double tap, wheel, arrow keys |
 | `owner.html`, `owner.css`, `owner.js` | The owner page, rebuilt for v4 with two looks |
