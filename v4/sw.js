@@ -1,8 +1,8 @@
 /* Old Money Club: keeps the shop open on weak internet.
    It only keeps the shop's own files (page, script, styles, data, photos, fonts).
    It never handles the owner page, orders or any database call. */
-const V='omc-v4-3',SCOPE=new URL(self.registration.scope).pathname;
-const CORE=/\.(?:html|js|css|webmanifest)$/,KEEP=/\.(?:webp|svg|png|woff2)$/;
+const V='omc-v4-4',SCOPE=new URL(self.registration.scope).pathname;
+const CORE=/\.(?:html|js|css|webmanifest)$/,KEEP=/\.(?:webp|avif|svg|png|woff2)$/,BIG=/-x\.avif$/; /* BIG: the zoom copies are never kept, they would fill the phone */
 const own=s=>/\/owner\.[a-z]+(?:[?#]|$)/.test(s||'');
 const put=(e,q,r)=>{if(r&&r.status===200&&r.type==='basic'){const c=r.clone(),w=caches.open(V).then(k=>k.put(q,c)).catch(()=>{});try{e.waitUntil(w)}catch(x){}}return r};
 
@@ -34,7 +34,8 @@ function kept(e){const q=e.request;return (async()=>{
   const k=await caches.open(V),hit=await k.match(q);
   if(hit&&/\.woff2$/.test(new URL(q.url).pathname))return hit;
   const net=fetch(q).then(r=>put(e,q,r));
-  if(!hit)return net;
+  /* no network: the small copy of the same photo is better than no photo */
+  if(!hit)return net.catch(async x=>{const s=await k.match(q.url.replace(/-(?:m|l)\.avif$/,'-s.avif'));if(s)return s;throw x});
   e.waitUntil(net.catch(()=>{}));
   return hit;
 })()}
@@ -42,12 +43,12 @@ function kept(e){const q=e.request;return (async()=>{
 self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET')return;const u=new URL(q.url);
   if(u.origin!==location.origin||!u.pathname.startsWith(SCOPE)||own(u.pathname)||own(q.referrer))return;
   if(q.mode==='navigate'||CORE.test(u.pathname))e.respondWith(fresh(e));
-  else if(KEEP.test(u.pathname))e.respondWith(kept(e));
+  else if(KEEP.test(u.pathname)&&!BIG.test(u.pathname))e.respondWith(kept(e));
 });
 
 /* the shop page sends the list of small catalogue photos; they are fetched one by one in the background */
 self.addEventListener('message',e=>{const w=e.data&&e.data.warm;if(!Array.isArray(w))return;e.waitUntil((async()=>{
   const k=await caches.open(V);
-  for(const u of w.slice(0,400)){if(typeof u!=='string'||!/^img\/[\w-]+\.webp$/.test(u)||await k.match(u))continue;
+  for(const u of w.slice(0,400)){if(typeof u!=='string'||!/^img\/[\w-]+\.(?:webp|avif)$/.test(u)||await k.match(u))continue;
     try{const r=await fetch(u);if(r.ok)await k.put(u,r)}catch(x){return}}
 })())});

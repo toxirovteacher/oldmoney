@@ -10,9 +10,10 @@ Plain HTML, CSS and JavaScript. No libraries, no build step. Open `index.html`.
 | `v4.css` | The whole look. Tokens are at the top (Ashton Bespoke) |
 | `v4.js` | Pages, bag, order form, my orders, saved, languages |
 | `store.js` | The shop's data: the Day 1 and Day 2 products (Dec 2026), prices, facts, server. `m1-01` is model 1-01 of the Google Sheet |
-| `photos.js` | Photo map: `PHOTOS[id] = [big 720x960, small 400x533]` and the two logo SVGs |
-| `img/` | Only the photos named in `photos.js` (`<sheet code>-<n>.webp` and the small `-s.webp`), plus the two logos. Day 1: front, back, detail, worn. Day 2 coats: front, worn, label, worn open, worn from behind, back, close-ups. Side 2 of a two-sided coat: `<code>-s2-<n>` |
+| `photos.js` | Photo map: `PHOTOS[id] = [webp 720x960, webp 400x533, width of the sharp page copy, width of the zoom copy]` and the two logo SVGs |
+| `img/` | Only the photos named in `photos.js`. Every photo has `<sheet code>-<n>.webp` and `-s.webp` for old phones, and sharp AVIF copies for all others: `-s` 400, `-m` 800, `-l` 1440 (product page), `-x` 1752 (zoom). `<code>-in` is the open coat with its lining. The files, plus the two logos. Day 1: front, back, detail, worn. Day 2 coats: front, worn, label, worn open, worn from behind, back, close-ups. Side 2 of a two-sided coat: `<code>-s2-<n>` |
 | `fonts/` | Cormorant Garamond 500/600 and Inter Tight 400/500 (Latin + Cyrillic) |
+| `zoom.js`, `zoom.css` | The full-screen photo viewer of the shop and the app: swipe, two fingers, double tap, wheel, arrow keys |
 | `owner.html`, `owner.css`, `owner.js` | The owner page, rebuilt for v4 with two looks |
 
 ## A product in `store.js`
@@ -36,7 +37,7 @@ Plain HTML, CSS and JavaScript. No libraries, no build step. Open `index.html`.
 - **Price not known:** leave `price` out (whole piece) or name the colour in `ask`; the shop shows "Narxi so'raladi".
 - **Not in the shop yet:** 1-03 and 1-10a, waiting for their price.
 
-- **New photo:** save it under the same file name in `img/`. Nothing else changes.
+- **New photo:** save it under the same file names in `img/` (two WebP and four AVIF sizes). Nothing else changes.
 - **Hero photos:** `HERO` at the top of `v4.js` (three photos on desktop, the first one on phones); it reads `home.hero` in `store.js`; the app's top picture is `home.app`.
 - **Words:** the `T` table at the top of `v4.js` (Uzbek and Russian).
 - **Real sizes:** set `demoSizes:false` in `store.js` and the "sizes are an example" line goes away.
@@ -51,7 +52,7 @@ The shop can be put on a phone's home screen and then opens like an app, with no
 - Opening screen: `#launch` in `index.html`. It shows the two-line logo only when the shop is opened from the home screen icon, for 0.7 to 3 seconds.
 - `sw.js`: keeps the shop open on weak internet.
   - Page, script, styles and data: the newest copy from the network; the kept copy if the network is down or slower than 3 seconds.
-  - Photos and logo: the kept copy at once, refreshed behind it. A photo saved again under the same file name reaches a phone from its second view.
+  - Photos and logo: the kept copy at once, refreshed behind it. With no network the small copy of a photo is shown. The zoom copies (`-x`) are never kept. A photo saved again under the same file name reaches a phone from its second view.
   - Fonts: kept copy only.
   - A few seconds after opening, the small catalogue photos (the front picture of every colour) are kept in the background. Not on a phone set to save data.
   - It never handles `owner.*`, anything the owner page asks for, orders, or any database call. An order always needs the network.

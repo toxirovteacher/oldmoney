@@ -1,0 +1,25 @@
+/* the full-screen photo viewer (zoom.js), the same in the shop and the app: a white room, the piece, three quiet buttons */
+.zm-on,.zm-on body{overflow:hidden}
+.zm{position:fixed;inset:0;z-index:90;color:#262626;outline:0;opacity:0;transition:opacity .2s;font:500 15px/1 "Inter Tight",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.zm.up{opacity:1}
+.zm::before{content:"";position:absolute;inset:0;background:#fff;opacity:var(--o,1)}
+.zm-s{position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:zoom-in}
+.zm.in .zm-s{cursor:grab}.zm.in .zm-s:active{cursor:grabbing}
+.zm-t{position:absolute;inset:0}
+.zm-p{position:absolute;top:0;width:100%;height:100%;overflow:hidden}
+.zm-p img{position:absolute;left:50%;top:50%;max-width:none;height:auto;object-fit:contain;pointer-events:none}
+.zm-b{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.86);color:inherit;border:0;padding:0;cursor:pointer}
+.zm-b:disabled{opacity:.28;cursor:default}
+.zm-b:focus-visible{outline:2px solid #38141b;outline-offset:2px}
+.zm-x{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));right:8px}
+.zm-f{position:absolute;left:8px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:center;pointer-events:none}
+.zm-f>*{pointer-events:auto}
+.zm-nav{display:flex;align-items:center;gap:2px;border-radius:24px;background:rgba(255,255,255,.86)}
+.zm-nav .zm-b{background:none}
+.zm-n{min-width:58px;text-align:center;font-variant-numeric:tabular-nums lining-nums}
+.zm-z{position:absolute;right:0;bottom:0}
+.zm-h{position:absolute;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);margin:0;padding:12px 18px;border-radius:22px;background:rgba(38,38,38,.82);color:#fff;white-space:nowrap;pointer-events:none;animation:zmh 3.4s .5s both}
+.zm.used .zm-h{display:none}
+@keyframes zmh{0%,100%{opacity:0}12%,80%{opacity:1}}
+@media (hover:hover) and (pointer:fine){.zm-h{display:none}.zm-b:hover:not(:disabled){background:#f1efec}}
+@media (prefers-reduced-motion:reduce){.zm,.zm-h{transition:none}}

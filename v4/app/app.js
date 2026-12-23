@@ -22,7 +22,7 @@ const T={uz:{
  total:'Jami',thanks:'Rahmat',willCall:'Do‘kon sizga qo‘ng‘iroq qiladi',orderNo:'Buyurtma raqami',track:'Buyurtmani kuzatish',
  noPay:'Hozir hech narsa to‘lamaysiz.',pickAt:'Olib ketish manzili',askP:'Narxi so‘raladi',cur:'so‘m',
  bagEmpty:'Savat bo‘sh',savedEmpty:'Hozircha hech narsa saqlanmagan',ordersEmpty:'Bu telefondan hali buyurtma berilmagan',
- remove:'Olib tashlash',less:'Kamaytirish',plus:'Ko‘paytirish',qty:'Soni',back:'Orqaga',close:'Yopish',lang:'Til',skip:'Asosiy qismga o‘tish',
+ remove:'Olib tashlash',less:'Kamaytirish',plus:'Ko‘paytirish',qty:'Soni',back:'Orqaga',close:'Yopish',zoom:'Kattalashtirish',zOut:'Kichraytirish',zPrev:'Oldingi rasm',zNext:'Keyingi rasm',zHint:'Ikki barmoq bilan kattalashtiring',lang:'Til',skip:'Asosiy qismga o‘tish',
  eName:'Ismingizni yozing.',ePhone:'Telefon raqamini to‘liq yozing: 9 ta raqam.',eAddr:'Manzilni yozing.',
  eSend:'Buyurtma yuborilmadi. Internetni tekshirib, qayta urinib ko‘ring.',eSold:'Savatdagi narsalardan biri tugab qoldi. Savatni tekshiring.',
  ePrev:'Oldingi buyurtmangiz {r} do‘konga yetib borgan. Yana bittasi kerak bo‘lsa, qayta yuboring.',
@@ -43,7 +43,7 @@ const T={uz:{
  total:'Итого',thanks:'Спасибо',willCall:'Бутик вам позвонит',orderNo:'Номер заказа',track:'Отследить заказ',
  noPay:'Сейчас платить ничего не нужно.',pickAt:'Адрес самовывоза',askP:'Цена по запросу',cur:'сум',
  bagEmpty:'Корзина пуста',savedEmpty:'Пока ничего не сохранено',ordersEmpty:'С этого телефона заказов пока не было',
- remove:'Удалить',less:'Меньше',plus:'Больше',qty:'Количество',back:'Назад',close:'Закрыть',lang:'Язык',skip:'К содержимому',
+ remove:'Удалить',less:'Меньше',plus:'Больше',qty:'Количество',back:'Назад',close:'Закрыть',zoom:'Увеличить',zOut:'Уменьшить',zPrev:'Предыдущее фото',zNext:'Следующее фото',zHint:'Увеличьте двумя пальцами',lang:'Язык',skip:'К содержимому',
  eName:'Напишите ваше имя.',ePhone:'Введите номер полностью: 9 цифр.',eAddr:'Напишите адрес.',
  eSend:'Заказ не отправлен. Проверьте интернет и попробуйте ещё раз.',eSold:'Одна из вещей в корзине закончилась. Проверьте корзину.',
  ePrev:'Ваш предыдущий заказ {r} уже дошёл до бутика. Если нужен ещё один, отправьте снова.',
@@ -199,11 +199,14 @@ function lookLine(L){const a=OCC.filter(k=>(L.occ||[]).includes(k));if(!a.length
  const w=a.map((k,i)=>t(k==='meeting'&&i===a.length-1&&a.length>1?'o_meetingL':'o_'+k));
  const s=w.length>1?w.slice(0,-1).join(', ')+t('o_and')+w[w.length-1]:w[0],x=t('o_for',{x:s});return x.charAt(0).toUpperCase()+x.slice(1)}
 
-/* ---------- photos, icons ---------- */
+/* ---------- photos, icons ----------
+   photos.js: [webp 720, webp 400, width of the sharp page copy, width of the zoom copy]; AVIF files next to the webp: -s 400, -m 800, -l page, -x zoom */
+const av=(a,k)=>R+a[0].slice(0,-5)+'-'+k+'.avif';
 function img(id,sizes,alt,eager){const a=PHOTOS[id];if(!a)return `<span class="noph" role="img" aria-label="${esc(alt||'')}"></span>`;
- return `<img src="${R+(a[1]||a[0])}"${a[1]?` srcset="${R+a[1]} 400w, ${R+a[0]} 720w" sizes="${sizes}"`:''} width="720" height="960" alt="${esc(alt||'')}" ${eager?'fetchpriority="high"':'loading="lazy"'} decoding="async">`}
+ const im=`<img src="${R+(a[1]||a[0])}"${a[1]?` srcset="${R+a[1]} 400w, ${R+a[0]} 720w" sizes="${sizes}"`:''} width="720" height="960" alt="${esc(alt||'')}" ${eager?'fetchpriority="high"':'loading="lazy"'} decoding="async">`;
+ return a[2]?`<picture><source type="image/avif" srcset="${av(a,'s')} 400w, ${av(a,'m')} 800w, ${av(a,'l')} ${a[2]}w" sizes="${sizes}">${im}</picture>`:im}
 const BIG='(min-width:520px) 520px, 100vw',MID='240px',SML='120px';
-const IC={home:'<path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/>',col:'<path d="M8.5 4 12 5.8 15.5 4l5 3-1.8 3.6-2.2-1V20h-9V9.6l-2.2 1L3.5 7z"/>',
+const IC={zoom:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.4-4.4M11 8.2v5.6M8.2 11h5.6"/>',home:'<path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/>',col:'<path d="M8.5 4 12 5.8 15.5 4l5 3-1.8 3.6-2.2-1V20h-9V9.6l-2.2 1L3.5 7z"/>',
  look:'<path d="M12 8.2V7a2 2 0 1 0-2-2"/><path d="M12 8.2 3.6 14.6A1.3 1.3 0 0 0 4.4 17h15.2a1.3 1.3 0 0 0 .8-2.4z"/>',
  save:'<path d="M6.5 4h11v16.5L12 16.6l-5.5 3.9z"/>',bag:'<path d="M5 8.5h14l-.9 11.5H5.9z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/>',
  rcpt:'<path d="M7 4h10v16l-2.5-1.5L12 20l-2.5-1.5L7 20V4z"/><path d="M10 9h4M10 13h4"/>',find:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
@@ -281,7 +284,7 @@ function szChips(p,v,cur,act,extra){const all=varOut(p,v);
 const photosOf=(p,v)=>p.rev&&p.rev[v]&&(S.sel[p.id]||{}).side?p.rev[v]:varOf(p,v).photos;
 const sideBox=p=>p.rev?`<div class="fld stk"><p class="lab">${t('side')}</p><div class="two" role="group" aria-label="${t('side')}">${[0,1].map(i=>`<button data-a="side" data-s="${i}" aria-pressed="${!!S.sel[p.id].side===!!i}">${t('side'+(i+1))}</button>`).join('')}</div></div>`:'';
 function gallery(p,v){const x=varOf(p,v),ph=photosOf(p,x.id),alt=nm(p)+(p.models?', '+nm(x.name):colName(x.id)?', '+colName(x.id):'');
- return `<div class="gal" id="gal">${ph.map((id,i)=>`<figure>${img(id,BIG,alt,i===0)}</figure>`).join('')}</div>${ph.length>1?`<div class="gdots" id="gdots" aria-hidden="true">${ph.map((y,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div>`:''}`}
+ return `<div class="gal" id="gal">${ph.map((id,i)=>`<figure data-a="zoom" data-i="${i}">${img(id,BIG,i?alt+' ('+(i+1)+')':alt,i===0)}</figure>`).join('')}</div><button class="rb zb" data-a="zoom" aria-label="${t('zoom')}">${ic('zoom')}</button>${ph.length>1?`<div class="gdots" id="gdots" aria-hidden="true">${ph.map((y,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div>`:''}`}
 function buy(p){const s=selOf(p),vs=variants(p),v=varOf(p,s.v),some=sizesOf(p).some(z=>isOut(p.id,v.id,z));
  let h=`${brandLn(p)}<div class="sh-t"><h1 class="h1">${esc(nm(p))}</h1><p class="n">${fmt(priceOf(p,v.id))}</p></div>${p.du?`<p class="sub">${esc(S.lang==='uz'?uzq(p.du):p.dr)}</p>`:''}`+sideBox(p);
  if(p.models)h+=`<div class="fld stk"><p class="lab">${t('model')}: <span>${esc(nm(v.name))}</span></p><div class="cols" role="group" aria-label="${t('model')}">${vs.map(x=>`<button class="md${varOut(p,x.id)?' off':''}" data-a="pv" data-v="${x.id}" aria-pressed="${x.id===v.id}" aria-label="${esc(nm(x.name)+(varOut(p,x.id)?': '+t('out'):''))}">${img(x.photos[0],SML,'')}</button>`).join('')}</div></div>`;
@@ -419,6 +422,10 @@ async function send(){if(S.busy||!S.bag.length)return;const d=S.draft,ph=normPho
 
 /* ---------- what a tap does ---------- */
 const A={
+ zoom(el){const p=P[parse().id],g=$('#gal');if(!p||!g||!window.omcZoom)return;const a=photosOf(p,selOf(p).v).filter(id=>PHOTOS[id]),m=$$('img',g),sharp=m.some(x=>/\.avif$/.test(x.currentSrc)),at=el.dataset.i==null?Math.round(g.scrollLeft/g.clientWidth):+el.dataset.i;cap('zoom',{id:p.id,photo:a[at]});
+  omcZoom({n:a.length,at,alt:nm(p),t:{close:t('close'),prev:t('zPrev'),next:t('zNext'),zin:t('zoom'),zout:t('zOut'),hint:LS.get('zoomed',0)<2?t('zHint'):''},
+   src:k=>{const q=PHOTOS[a[k]];return sharp&&q[2]?{mid:m[k]&&m[k].complete&&m[k].currentSrc||av(q,'l'),big:av(q,q[3]?'x':'l')}:{mid:R+q[0]}},
+   done:i=>{g.scrollLeft=i*g.clientWidth}});LS.set('zoomed',Math.min(9,LS.get('zoomed',0)+1))},
  back(el){if(moved&&history.length>1)history.back();else go(el.dataset.to||'#/')},
  share(el){const k=el.dataset.k,id=el.dataset.id,o=k==='l'?LOOK[id]:P[id];if(!o)return;
   const url=location.href.split('#')[0]+(k==='l'?'#/look/'+id:'#/p/'+id+(variants(o).length>1?'/'+selOf(o).v:''));cap('share',{kind:k==='l'?'look':'product',id});

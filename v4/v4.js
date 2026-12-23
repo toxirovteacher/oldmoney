@@ -24,7 +24,7 @@ const T={uz:{
  total:'Jami',thanks:'Rahmat',willCall:'Do‘kon sizga qo‘ng‘iroq qiladi',orderNo:'Buyurtma raqami',track:'Buyurtmani kuzatish',
  noPay:'Hozir hech narsa to‘lamaysiz.',pickAt:'Olib ketish manzili',askP:'Narxi so‘raladi',cur:'so‘m',
  bagEmpty:'Savat bo‘sh',savedEmpty:'Hozircha hech narsa saqlanmagan',ordersEmpty:'Bu telefondan hali buyurtma berilmagan',
- remove:'Olib tashlash',less:'Kamaytirish',plus:'Ko‘paytirish',qty:'Soni',back:'Orqaga',close:'Yopish',lang:'Til',skip:'Asosiy qismga o‘tish',
+ remove:'Olib tashlash',less:'Kamaytirish',plus:'Ko‘paytirish',qty:'Soni',back:'Orqaga',close:'Yopish',zoom:'Kattalashtirish',zOut:'Kichraytirish',zPrev:'Oldingi rasm',zNext:'Keyingi rasm',zHint:'Ikki barmoq bilan kattalashtiring',lang:'Til',skip:'Asosiy qismga o‘tish',
  eName:'Ismingizni yozing.',ePhone:'Telefon raqamini to‘liq yozing: 9 ta raqam.',eAddr:'Manzilni yozing.',
  eSend:'Buyurtma yuborilmadi. Internetni tekshirib, qayta urinib ko‘ring.',eSold:'Savatdagi narsalardan biri tugab qoldi. Savatni tekshiring.',
  ePrev:'Oldingi buyurtmangiz {r} do‘konga yetib borgan. Yana bittasi kerak bo‘lsa, qayta yuboring.',
@@ -45,7 +45,7 @@ const T={uz:{
  total:'Итого',thanks:'Спасибо',willCall:'Бутик вам позвонит',orderNo:'Номер заказа',track:'Отследить заказ',
  noPay:'Сейчас платить ничего не нужно.',pickAt:'Адрес самовывоза',askP:'Цена по запросу',cur:'сум',
  bagEmpty:'Корзина пуста',savedEmpty:'Пока ничего не сохранено',ordersEmpty:'С этого телефона заказов пока не было',
- remove:'Удалить',less:'Меньше',plus:'Больше',qty:'Количество',back:'Назад',close:'Закрыть',lang:'Язык',skip:'К содержимому',
+ remove:'Удалить',less:'Меньше',plus:'Больше',qty:'Количество',back:'Назад',close:'Закрыть',zoom:'Увеличить',zOut:'Уменьшить',zPrev:'Предыдущее фото',zNext:'Следующее фото',zHint:'Увеличьте двумя пальцами',lang:'Язык',skip:'К содержимому',
  eName:'Напишите ваше имя.',ePhone:'Введите номер полностью: 9 цифр.',eAddr:'Напишите адрес.',
  eSend:'Заказ не отправлен. Проверьте интернет и попробуйте ещё раз.',eSold:'Одна из вещей в корзине закончилась. Проверьте корзину.',
  ePrev:'Ваш предыдущий заказ {r} уже дошёл до бутика. Если нужен ещё один, отправьте снова.',
@@ -105,11 +105,15 @@ function fmt(r){if(r.ask)return r.max?fmt({min:r.min,max:r.max})+' + '+t('askP')
 function sum(lines){let min=0,max=0,ask=0,n=0;lines.forEach(l=>{const r=l.min!=null?l:priceOf(P[l.pid],l.v);min+=r.min*l.qty;max+=r.max*l.qty;if(r.ask)ask=1;n+=l.qty});return {min,max,ask,n}}
 const lineSum=l=>sum([l]);
 
-/* ---------- photos ---------- */
+/* ---------- photos ----------
+   photos.js: [webp 720, webp 400, width of the sharp page copy, width of the zoom copy]. The sharp copies are AVIF files next to the webp:
+   -s 400, -m 800, -l the page copy, -x the zoom copy. Old phones that can't show AVIF get the webp. */
+const av=(a,k)=>a[0].slice(0,-5)+'-'+k+'.avif';
 function img(id,sizes,alt,eager){const a=PHOTOS[id];if(!a)return `<span class="noph" role="img" aria-label="${esc(alt)}"></span>`;
- return `<img src="${a[1]||a[0]}"${a[1]?` srcset="${a[1]} 400w, ${a[0]} 720w" sizes="${sizes}"`:''} width="720" height="960" alt="${esc(alt)}" ${eager?'fetchpriority="high"':'loading="lazy"'} decoding="async">`}
-const SZ={grid:'(min-width:1100px) 25vw, (min-width:700px) 34vw, 50vw',rail:'(min-width:700px) 300px, 64vw',look:'(min-width:900px) 40vw, 100vw',thumb:'80px'};
-const IC={home:'<path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/>',grid:'<path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z"/>',
+ const im=`<img src="${a[1]||a[0]}"${a[1]?` srcset="${a[1]} 400w, ${a[0]} 720w" sizes="${sizes}"`:''} width="720" height="960" alt="${esc(alt)}" ${eager?'fetchpriority="high"':'loading="lazy"'} decoding="async">`;
+ return a[2]?`<picture><source type="image/avif" srcset="${av(a,'s')} 400w, ${av(a,'m')} 800w, ${av(a,'l')} ${a[2]}w" sizes="${sizes}">${im}</picture>`:im}
+const SZ={grid:'(min-width:1100px) 25vw, (min-width:700px) 34vw, 58vw',rail:'(min-width:700px) 300px, 64vw',look:'(min-width:900px) 40vw, 100vw',thumb:'80px'};
+const IC={zoom:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.4-4.4M11 8.2v5.6M8.2 11h5.6"/>',home:'<path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/>',grid:'<path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z"/>',
  look:'<path d="M12 8.2V7a2 2 0 1 0-2-2"/><path d="M12 8.2 3.6 14.6A1.3 1.3 0 0 0 4.4 17h15.2a1.3 1.3 0 0 0 .8-2.4z"/>',
  save:'<path d="M6.5 4h11v16.5L12 16.6l-5.5 3.9z"/>',bag:'<path d="M5 8.5h14l-.9 11.5H5.9z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/>',
  x:'<path d="M6 6l12 12M18 6 6 18"/>',back:'<path d="M14.5 5.5 8 12l6.5 6.5"/>',plus:'<path d="M12 6v12M6 12h12"/>',share:'<path d="M12 15V4.5M8 8.5l4-4 4 4"/><path d="M5.5 12v7.5h13V12"/>',minus:'<path d="M6 12h12"/>'};
@@ -210,7 +214,7 @@ function selOf(p){let s=S.sel[p.id];const vs=variants(p);
 function chips(p,v,cur,act,extra){const all=varOut(p,v);
  return `<div class="chips" role="group" aria-label="${t('size')}">${p.sizes.map(s=>{const o=isOut(p.id,v,s);return `<button class="chip" data-a="${act}" ${extra||''} data-s="${esc(s)}" aria-pressed="${cur===s}"${o?` disabled aria-label="${esc(s+': '+t('out'))}"`:''}>${esc(s)}</button>`}).join('')}<button class="chip" data-a="${act}" ${extra||''} data-s="${ASK}" aria-pressed="${cur===ASK}"${all?' disabled':''}>${t('dontKnow')}</button></div>`}
 function gallery(p,v){const x=varOf(p,v),alt=nm(p)+(p.models?', '+nm(x.name):colName(x.id)?', '+colName(x.id):'');
- return `<div class="gal n${photosOf(p,x.id).length}">${photosOf(p,x.id).map((id,i)=>`<figure>${img(id,'(min-width:900px) 40vw, 90vw',alt,i===0)}</figure>`).join('')}</div>`}
+ return `<div class="gal n${photosOf(p,x.id).length}">${photosOf(p,x.id).map((id,i)=>`<figure data-a="zoom" data-i="${i}">${img(id,'(min-width:900px) 34vw, 100vw',i?alt+' ('+(i+1)+')':alt,i===0)}<button class="zb" data-a="zoom" data-i="${i}" aria-label="${t('zoom')}">${ic('zoom')}</button></figure>`).join('')}</div>`}
 function buy(p){const s=selOf(p),vs=variants(p),v=varOf(p,s.v),all=varOut(p,v.id),some=sizesOf(p).some(z=>isOut(p.id,v.id,z));
  let h=`<p class="pp-p">${fmt(priceOf(p,v.id))}</p>`+sideBox(p);
  if(p.models)h+=`<div class="fld"><p class="fld-l">${t('model')}: <b>${esc(nm(v.name))}</b></p><div class="mds" role="group" aria-label="${t('model')}">${vs.map(x=>`<button class="md${varOut(p,x.id)?' off':''}" data-a="pv" data-v="${x.id}" aria-pressed="${x.id===v.id}" aria-label="${esc(nm(x.name)+(varOut(p,x.id)?': '+t('out'):''))}">${img(x.photos[0],SZ.thumb,'')}</button>`).join('')}</div></div>`;
@@ -377,6 +381,10 @@ function validContact(v){const s=String(v||'').trim();if(/^@[A-Za-z0-9_]{3,40}$/
 const copyText=s=>navigator.clipboard&&isSecureContext?navigator.clipboard.writeText(s):new Promise((ok,no)=>{const a=document.createElement('textarea');a.value=s;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.append(a);a.select();const done=document.execCommand('copy');a.remove();done?ok():no()});
 let toastT=0;const toast=m=>{const e=$('#toast');if(!e)return;e.textContent=m;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{e.hidden=true},2000)};
 const A={
+ zoom(el){const p=P[parse().id],g=$('.gal');if(!p||!g||!window.omcZoom)return;const a=photosOf(p,selOf(p).v).filter(id=>PHOTOS[id]),m=$$('figure img',g),sharp=m.some(x=>/\.avif$/.test(x.currentSrc));cap('zoom',{id:p.id,photo:a[+el.dataset.i]});
+  omcZoom({n:a.length,at:+el.dataset.i,alt:nm(p),t:{close:t('close'),prev:t('zPrev'),next:t('zNext'),zin:t('zoom'),zout:t('zOut'),hint:LS.get('zoomed',0)<2?t('zHint'):''},
+   src:k=>{const q=PHOTOS[a[k]];return sharp&&q[2]?{mid:m[k]&&m[k].complete&&m[k].currentSrc||av(q,'l'),big:av(q,q[3]?'x':'l')}:{mid:q[0]}},
+   done:i=>{if(g.scrollWidth>g.clientWidth+4&&g.children[i])g.scrollLeft=g.children[i].offsetLeft-g.offsetLeft}});LS.set('zoomed',Math.min(9,LS.get('zoomed',0)+1))},
  share(el){const k=el.dataset.k,id=el.dataset.id,o=k==='l'?LOOK[id]:P[id];if(!o)return;
   const url=location.href.split('#')[0]+(k==='l'?'#/look/'+id:'#/p/'+id+(variants(o).length>1?'/'+selOf(o).v:''));
   cap('share',{kind:k==='l'?'look':'product',id});
@@ -437,5 +445,5 @@ if('scrollRestoration' in history)history.scrollRestoration='manual';
 render();loadStock();setInterval(()=>{if(!document.hidden)loadStock()},30000);
 /* weak internet: sw.js keeps the shop's own files; after a few seconds it also gets the small catalogue photos (not when the phone asks to save data) */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{const c=navigator.connection;
- if(r.active&&!(c&&c.saveData))setTimeout(()=>r.active.postMessage({warm:[...new Set(Object.keys(PHOTOS).filter(k=>/-1$/.test(k)).map(k=>PHOTOS[k][1]))]}),4000)}).catch(()=>{})});
+ if(r.active&&!(c&&c.saveData))setTimeout(()=>{const sharp=[...document.images].some(m=>/\.avif$/.test(m.currentSrc));r.active.postMessage({warm:[...new Set(Object.keys(PHOTOS).filter(k=>/-1$/.test(k)).map(k=>sharp&&PHOTOS[k][2]?av(PHOTOS[k],'s'):PHOTOS[k][1]))]})},4000)}).catch(()=>{})});
 })();
