@@ -19,6 +19,7 @@ button:disabled{opacity:.45;cursor:default}
 input,textarea{font:inherit;color:inherit}
 img{display:block;max-width:100%}
 picture{display:contents}
+picture>source{display:none} /* else it takes a cell of its own in a grid */
 [hidden]{display:none!important}
 :focus-visible{outline:2px solid var(--btn);outline-offset:2px}
 .i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}

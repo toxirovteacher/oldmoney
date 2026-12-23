@@ -179,7 +179,7 @@ function vHome(){const L=LOOK[STORE.home&&STORE.home.look]||STORE.looks[0],H=STO
  const four=(H.moving||[]).map(id=>P[id]).filter(Boolean).slice(0,LK?4:8),shop=(H.storePhotos||[])[1]||(H.storePhotos||[])[0];
  const byImg=id=>{const l=STORE.looks.find(x=>x.img===id);return l?nm(l):''};
  return `<section class="hero"><h1 class="vh">${esc(STORE.name)}</h1>
-  <div class="hero-ph">${HERO.map((id,i)=>img(id,'(min-width:900px) 34vw, 100vw',byImg(id),i===0)).join('')}</div>
+  <div class="hero-ph">${HERO.map((id,i)=>img(id,'(min-width:900px) max(34vw,80vh), max(100vw,80vh)',byImg(id),i===0)).join('')}</div>
   <div class="hero-in"><img class="logo-full" src="${LFULL}" alt="${esc(STORE.name)}" width="601" height="128"><p class="hero-place">${esc(nm(F.place))}</p>
    <div class="hero-act"><a class="btn light" href="#/catalog">${t('seeCol')}</a><a class="tlink" href="#/visit">${t('visit')}</a></div></div></section>
  ${LK?`<section class="sec" aria-labelledby="h-looks"><div class="wrap sec-h"><h2 class="h2" id="h-looks">${t('looks')}</h2><a class="tlink" href="#/looks">${t('allLooks')}</a></div>
