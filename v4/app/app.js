@@ -200,7 +200,7 @@ function lookLine(L){const a=OCC.filter(k=>(L.occ||[]).includes(k));if(!a.length
  const s=w.length>1?w.slice(0,-1).join(', ')+t('o_and')+w[w.length-1]:w[0],x=t('o_for',{x:s});return x.charAt(0).toUpperCase()+x.slice(1)}
 
 /* ---------- photos, icons ----------
-   photos.js: [webp 720, webp 400, width of the sharp page copy, width of the zoom copy]; AVIF files next to the webp: -s 400, -m 800, -l page, -x zoom */
+   photos.js: [webp 720, webp 400, width of the sharp page copy, width of the zoom copy, 1 = a real photo that fills the frame]; AVIF files next to the webp: -s 400, -m 800, -l page, -x zoom */
 const av=(a,k)=>R+a[0].slice(0,-5)+'-'+k+'.avif';
 function img(id,sizes,alt,eager){const a=PHOTOS[id];if(!a)return `<span class="noph" role="img" aria-label="${esc(alt||'')}"></span>`;
  const im=`<img src="${R+(a[1]||a[0])}"${a[1]?` srcset="${R+a[1]} 400w, ${R+a[0]} 720w" sizes="${sizes}"`:''} width="720" height="960" alt="${esc(alt||'')}" ${eager?'fetchpriority="high"':'loading="lazy"'} decoding="async">`;
@@ -283,11 +283,12 @@ function szChips(p,v,cur,act,extra){const all=varOut(p,v);
 /* a two-sided coat (`rev` in store.js): the photos of side 2, by colour */
 const photosOf=(p,v)=>p.rev&&p.rev[v]&&(S.sel[p.id]||{}).side?p.rev[v]:varOf(p,v).photos;
 const sideBox=p=>p.rev?`<div class="fld stk"><p class="lab">${t('side')}</p><div class="two" role="group" aria-label="${t('side')}">${[0,1].map(i=>`<button data-a="side" data-s="${i}" aria-pressed="${!!S.sel[p.id].side===!!i}">${t('side'+(i+1))}</button>`).join('')}</div></div>`:'';
+/* the two white pieces stand on light grey #D6D6D6: on a low screen the empty sides get the same grey */
+const GREY=/^(3-04b|4-03)-[124]$/;
 function gallery(p,v){const x=varOf(p,v),ph=photosOf(p,x.id),alt=nm(p)+(p.models?', '+nm(x.name):colName(x.id)?', '+colName(x.id):'');
- return `<div class="gal" id="gal">${ph.map((id,i)=>`<figure data-a="zoom" data-i="${i}">${img(id,BIG,i?alt+' ('+(i+1)+')':alt,i===0)}</figure>`).join('')}</div><button class="rb zb" data-a="zoom" aria-label="${t('zoom')}">${ic('zoom')}</button>${ph.length>1?`<div class="gdots" id="gdots" aria-hidden="true">${ph.map((y,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div>`:''}`}
-/* the row of small pictures under the big one. Only the shoes have it: nine views, the same in every colour, so the view also stays when the colour changes */
-const TH=p=>p.cat==='shoes';
-function thumbs(p,v,at){return TH(p)?`<div class="ths" id="ths">${photosOf(p,varOf(p,v).id).map((id,i)=>`<button data-a="view" data-i="${i}" aria-pressed="${i===at}" aria-label="${t('photo')} ${i+1}">${img(id,SML,'')}</button>`).join('')}</div>`:''}
+ return `<div class="gal" id="gal">${ph.map((id,i)=>`<figure data-a="zoom" data-i="${i}"${GREY.test(id)?' class="gr"':(PHOTOS[id]||[])[4]?' class="fb"':''}>${img(id,BIG,i?alt+' ('+(i+1)+')':alt,i===0)}</figure>`).join('')}</div><button class="rb zb" data-a="zoom" aria-label="${t('zoom')}">${ic('zoom')}</button>${ph.length>1?`<div class="gdots" id="gdots" aria-hidden="true">${ph.map((y,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div>`:''}`}
+/* the row of small pictures under the big one, on every product */
+function thumbs(p,v,at){const a=photosOf(p,varOf(p,v).id);return a.length>1?`<div class="ths" id="ths">${a.map((id,i)=>`<button data-a="view" data-i="${i}" aria-pressed="${i===at}" aria-label="${t('photo')} ${i+1}">${img(id,SML,'')}</button>`).join('')}</div>`:''}
 function buy(p){const s=selOf(p),vs=variants(p),v=varOf(p,s.v),some=sizesOf(p).some(z=>isOut(p.id,v.id,z));
  let h=`${brandLn(p)}<div class="sh-t"><h1 class="h1">${esc(nm(p))}</h1><p class="n">${fmt(priceOf(p,v.id))}</p></div>${p.du?`<p class="sub">${esc(S.lang==='uz'?uzq(p.du):p.dr)}</p>`:''}`+sideBox(p);
  if(p.models)h+=`<div class="fld stk"><p class="lab">${t('model')}: <span>${esc(nm(v.name))}</span></p><div class="cols" role="group" aria-label="${t('model')}">${vs.map(x=>`<button class="md${varOut(p,x.id)?' off':''}" data-a="pv" data-v="${x.id}" aria-pressed="${x.id===v.id}" aria-label="${esc(nm(x.name)+(varOut(p,x.id)?': '+t('out'):''))}">${img(x.photos[0],SML,'')}</button>`).join('')}</div></div>`;
@@ -296,6 +297,8 @@ function buy(p){const s=selOf(p),vs=variants(p),v=varOf(p,s.v),some=sizesOf(p).s
  h+=`<p class="err" id="pp-e" role="alert" hidden></p><div class="links">${some?`<a class="lnk" href="#/notify/${p.id}/${v.id}">${t('notify')}</a>`:''}<a class="lnk" href="https://t.me/${F.tg}" target="_blank" rel="noopener">${t('askTg')}</a></div>`;
  return h}
 const buyBar=p=>{const all=varOut(p,selOf(p).v);return `<button class="btn" data-a="add" data-id="${p.id}"${all?' disabled':''}>${all?t('out'):t('addBag')}</button>`};
+/* another colour or side: the big pictures, the row and the dots again */
+function drawPics(p,at){const v=S.sel[p.id].v,w=$('#ths');$('#pp-g').innerHTML=gallery(p,v);if(w)w.outerHTML=thumbs(p,v,at);dots(at)}
 function drawBuy(p){const b=$('#buy');if(b)b.innerHTML=buy(p);const r=$('#buybar');if(r)r.innerHTML=buyBar(p)}
 function vProduct(p,pref){const s=selOf(p);if(pref&&variants(p).some(x=>x.id===pref)&&S.pref!==location.hash){s.v=pref;selOf(p)}S.pref=location.hash;
  const c=STORE.cats.find(x=>x.id===p.cat),inL=STORE.looks.filter(L=>L.slots.some(x=>x.pid===p.id)),on=S.saved.includes(p.id);
@@ -443,9 +446,11 @@ const A={
   $$(`[data-a="save"][data-id="${id}"]`).forEach(b=>b.setAttribute('aria-pressed',i<0))},
  qty(el){const l=S.bag.find(x=>lkey(x)===el.dataset.k);if(!l)return;l.qty=Math.min(20,Math.max(1,l.qty+(+el.dataset.d)));saveBag();render({keep:true})},
  rm(el){S.bag=S.bag.filter(x=>lkey(x)!==el.dataset.k);saveBag();render({keep:true})},
- pv(el){const p=P[parse().id];if(!p)return;const s=selOf(p),g=$('#gal'),w=$('#ths'),at=w&&g?Math.round(g.scrollLeft/g.clientWidth):0;s.v=el.dataset.v;selOf(p);$('#pp-g').innerHTML=gallery(p,s.v);if(w)w.outerHTML=thumbs(p,s.v,at);dots(at);drawBuy(p)},
- view(el){const g=$('#gal');g&&g.scrollTo({left:g.clientWidth*el.dataset.i,behavior:'smooth'});scrollTo({top:0,behavior:'smooth'})},
- side(el){const p=P[parse().id];if(!p)return;const s=selOf(p);s.side=+el.dataset.s;$('#pp-g').innerHTML=gallery(p,s.v);dots();drawBuy(p)},
+ /* a new colour starts at the front; the shoes have the same nine views in every colour, so they stay on the view */
+ pv(el){const p=P[parse().id];if(!p)return;const s=selOf(p),g=$('#gal'),at=g&&p.cat==='shoes'?Math.round(g.scrollLeft/g.clientWidth):0;s.v=el.dataset.v;selOf(p);drawPics(p,at);drawBuy(p)},
+ /* a small picture: slide to the next one, jump to a far one (sliding past nine pictures would load them all) */
+ view(el){const g=$('#gal'),i=+el.dataset.i;g&&g.scrollTo({left:g.clientWidth*i,behavior:Math.abs(g.scrollLeft/g.clientWidth-i)>1.5?'auto':'smooth'});scrollTo({top:0,behavior:'smooth'})},
+ side(el){const p=P[parse().id];if(!p)return;const s=selOf(p);s.side=+el.dataset.s;drawPics(p,0);drawBuy(p)},
  psz(el){const p=P[parse().id];if(!p)return;selOf(p).size=el.dataset.s;rememberSize(p,el.dataset.s);drawBuy(p)},
  add(el){const p=P[el.dataset.id],s=selOf(p);if(!s.size){showErr('pp-e',t('pickSize'));const e=$('#pp-e');e&&e.scrollIntoView({block:'center'});return}
   addLines([{pid:p.id,v:s.v,size:s.size,qty:1}]);toast(t('added'));go('#/bag')},
