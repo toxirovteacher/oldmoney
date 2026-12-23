@@ -13,7 +13,7 @@ const HERO=(STORE.home&&STORE.home.hero)||[],LK=STORE.looks.length>0; /* LK: wit
 
 /* ---------- words ---------- */
 const T={uz:{
- home:'Bosh sahifa',col:'Kolleksiya',looks:'Obrazlar',visit:'Do‘konga kelish',saved:'Saqlanganlar',bag:'Savat',orders:'Buyurtmalarim',
+ home:'Bosh sahifa',col:'Kolleksiya',brands:'Brendlar',side:'Ikki tomonlama',side1:'1-tomoni',side2:'2-tomoni',looks:'Obrazlar',visit:'Do‘konga kelish',saved:'Saqlanganlar',bag:'Savat',orders:'Buyurtmalarim',
  seeCol:'Kolleksiyani ko‘rish',allLooks:'Barcha obrazlar',all:'Hammasi',allN:'Hammasini ko‘rish · {n}',
  add:'Qo‘shish',addBag:'Savatga qo‘shish',addLook:'Butun obrazni savatga qo‘shish',more:'Batafsil',
  size:'O‘lcham',color:'Rang',model:'Turi',dontKnow:'Bilmayman',helpSize:'do‘kon aniqlaydi',
@@ -34,7 +34,7 @@ const T={uz:{
  eContact:'Telefon (+998…) yoki Telegram (@username) yozing.',sizes:'O‘lchamni tanlang',notFound:'Sahifa topilmadi',demo:'demo',
  tel:'Telefon',colors:'Ranglar',photo:'Foto'
 },ru:{
- home:'Главная',col:'Коллекция',looks:'Образы',visit:'Прийти в бутик',saved:'Избранное',bag:'Корзина',orders:'Мои заказы',
+ home:'Главная',col:'Коллекция',brands:'Бренды',side:'Двусторонняя',side1:'Сторона 1',side2:'Сторона 2',looks:'Образы',visit:'Прийти в бутик',saved:'Избранное',bag:'Корзина',orders:'Мои заказы',
  seeCol:'Смотреть коллекцию',allLooks:'Все образы',all:'Все',allN:'Смотреть все · {n}',
  add:'Добавить',addBag:'В корзину',addLook:'Весь образ в корзину',more:'Подробнее',
  size:'Размер',color:'Цвет',model:'Вариант',dontKnow:'Не знаю',helpSize:'уточнит магазин',
@@ -89,9 +89,16 @@ const sizeText=s=>s===ASK?t('helpSize'):s;
 /* what is written next to a piece in the bag and in an order */
 function detail(l){const p=P[l.pid],a=[p.models?modelName(p,l.v):colName(l.v)];if(l.size!==ONE)a.push(t('size')+': '+sizeText(l.size));return a.filter(Boolean).join(' · ')}
 
+/* ---------- brands: the name as it stands on the piece's label (`brand` in store.js) ---------- */
+const bid=b=>b.toLowerCase().replace(/[^a-z0-9]+/g,'-'),bnm=b=>esc(b.replace(/'/g,'’')),BRANDS={};
+STORE.products.forEach(p=>{if(p.brand)(BRANDS[bid(p.brand)]=BRANDS[bid(p.brand)]||{name:p.brand,list:[]}).list.push(p)});
+const BR=Object.keys(BRANDS).sort((a,b)=>BRANDS[b].list.length-BRANDS[a].list.length);
+const brandLn=p=>p.brand?`<p class="br"><a href="#/brand/${bid(p.brand)}">${bnm(p.brand)}</a></p>`:'';
+
 /* ---------- prices (the only place they are worked out) ---------- */
 const num=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,NB);
 function priceOf(p,v){if(v&&p.ask&&p.ask.includes(v))return {min:0,max:0,ask:1};const m=p.models&&p.models.find(x=>x.id===v);if(m&&m.price)return {min:m.price,max:m.price};
+ if(p.pc){const a=p.colors.map(c=>p.pc[c]||p.price);return v?{min:p.pc[v]||p.price,max:p.pc[v]||p.price}:{min:Math.min(...a),max:Math.max(...a)}} /* pc: a colour with its own price */
  return p.price?{min:p.price,max:p.priceTo||p.price}:{min:0,max:0,ask:1}} /* no price given: the shop is asked, never 0 so'm */
 function fmt(r){if(r.ask)return r.max?fmt({min:r.min,max:r.max})+' + '+t('askP').toLowerCase():t('askP');
  return (r.min===r.max?num(r.min):num(r.min)+' – '+num(r.max))+NB+t('cur')}
@@ -148,7 +155,7 @@ const lookTotal=L=>sum(L.slots.filter(s=>P[s.pid]).map(s=>({pid:s.pid,v:s.color,
 const saveBtn=(p,txt)=>{const on=S.saved.includes(p.id);return `<button class="sv${txt?' txt':''}" data-a="save" data-id="${p.id}" aria-pressed="${on}" aria-label="${esc(t('save')+': '+nm(p))}">${ic('save')}${txt?`<span>${t(on?'savedOne':'save')}</span>`:''}</button>`};
 function tile(p){const out=prodOut(p);
  return `<article class="tile"><div class="tile-ph">${img(firstPhoto(p),SZ.grid,'')}</div>
- <div class="tile-i"><h3 class="tile-n"><a href="#/p/${p.id}">${esc(nm(p))}</a></h3>${saveBtn(p)}
+ <div class="tile-i"><div class="tile-h">${brandLn(p)}<h3 class="tile-n"><a href="#/p/${p.id}">${esc(nm(p))}</a></h3></div>${saveBtn(p)}
  <p class="tile-p">${out?t('out'):fmt(priceOf(p))}</p>${p.colors&&p.colors.length>1?`<p class="sws" role="img" aria-label="${esc(t('colors')+': '+p.colors.map(colName).join(', '))}">${p.colors.map(c=>`<i style="background:${COL[c].hex}"></i>`).join('')}</p>`:''}</div></article>`}
 const grid=a=>`<div class="grid">${a.map(tile).join('')}</div>`;
 const shareBtn=(k,id)=>`<button class="tlink shr" data-a="share" data-k="${k}" data-id="${id}">${ic('share')}<span>${t('share')}</span></button>`;
@@ -174,6 +181,7 @@ function vHome(){const L=LOOK[STORE.home&&STORE.home.look]||STORE.looks[0],H=STO
  ${LK?`<section class="sec" aria-labelledby="h-looks"><div class="wrap sec-h"><h2 class="h2" id="h-looks">${t('looks')}</h2><a class="tlink" href="#/looks">${t('allLooks')}</a></div>
   <div class="rail">${STORE.looks.map(lookCard).join('')}</div></section>
  <section class="sec">${lookBlock(L,'h2')}</section>`:''}
+ ${BR.length?`<section class="sec" aria-labelledby="h-br"><div class="wrap"><h2 class="label" id="h-br">${t('brands')}</h2><nav class="brs" aria-label="${t('brands')}">${BR.map(k=>`<a href="#/brand/${k}">${bnm(BRANDS[k].name)}</a>`).join('')}</nav></div></section>`:''}
  <section class="sec" aria-labelledby="h-col"><div class="wrap"><h2 class="label" id="h-col">${t('col')}</h2>
   <ul class="lines">${STORE.cats.map(c=>`<li><a href="#/catalog/${c.id}"><span>${esc(nm(c))}</span><i>${STORE.products.filter(p=>p.cat===c.id).length}</i></a></li>`).join('')}</ul></div>
   ${grid(four)}<p class="wrap center"><a class="btn" href="#/catalog">${t('allN',{n:STORE.products.length})}</a></p></section>
@@ -188,6 +196,12 @@ function vCatalog(cat){const c=STORE.cats.find(x=>x.id===cat),list=STORE.product
  return `<section class="page"><div class="wrap"><h1 class="h1">${t('col')}</h1>
   <nav class="tabs" aria-label="${t('col')}">${tab('',t('all'),STORE.products.length)}${STORE.cats.map(x=>tab(x.id,nm(x),STORE.products.filter(p=>p.cat===x.id).length)).join('')}</nav></div>${grid(list)}</section>`}
 
+const vBrand=b=>`<section class="page"><div class="wrap"><a class="backl" href="#/catalog">${ic('back')}${t('col')}</a><h1 class="h1">${bnm(b.name)}</h1></div>${grid(b.list)}</section>`;
+
+/* a two-sided coat (`rev` in store.js): the photos of side 2, by colour */
+const photosOf=(p,v)=>p.rev&&p.rev[v]&&(S.sel[p.id]||{}).side?p.rev[v]:varOf(p,v).photos;
+const sideBox=p=>p.rev?`<div class="fld"><p class="fld-l">${t('side')}</p><div class="chips" role="group" aria-label="${t('side')}">${[0,1].map(i=>`<button class="chip" data-a="side" data-s="${i}" aria-pressed="${!!S.sel[p.id].side===!!i}">${t('side'+(i+1))}</button>`).join('')}</div></div>`:'';
+
 function selOf(p){let s=S.sel[p.id];const vs=variants(p);
  if(!s)s=S.sel[p.id]={v:(vs.find(x=>!varOut(p,x.id))||vs[0]).id,size:''};
  if(!vs.some(x=>x.id===s.v))s.v=vs[0].id;
@@ -196,9 +210,9 @@ function selOf(p){let s=S.sel[p.id];const vs=variants(p);
 function chips(p,v,cur,act,extra){const all=varOut(p,v);
  return `<div class="chips" role="group" aria-label="${t('size')}">${p.sizes.map(s=>{const o=isOut(p.id,v,s);return `<button class="chip" data-a="${act}" ${extra||''} data-s="${esc(s)}" aria-pressed="${cur===s}"${o?` disabled aria-label="${esc(s+': '+t('out'))}"`:''}>${esc(s)}</button>`}).join('')}<button class="chip" data-a="${act}" ${extra||''} data-s="${ASK}" aria-pressed="${cur===ASK}"${all?' disabled':''}>${t('dontKnow')}</button></div>`}
 function gallery(p,v){const x=varOf(p,v),alt=nm(p)+(p.models?', '+nm(x.name):colName(x.id)?', '+colName(x.id):'');
- return `<div class="gal n${x.photos.length}">${x.photos.map((id,i)=>`<figure>${img(id,'(min-width:900px) 40vw, 90vw',alt,i===0)}</figure>`).join('')}</div>`}
+ return `<div class="gal n${photosOf(p,x.id).length}">${photosOf(p,x.id).map((id,i)=>`<figure>${img(id,'(min-width:900px) 40vw, 90vw',alt,i===0)}</figure>`).join('')}</div>`}
 function buy(p){const s=selOf(p),vs=variants(p),v=varOf(p,s.v),all=varOut(p,v.id),some=sizesOf(p).some(z=>isOut(p.id,v.id,z));
- let h=`<p class="pp-p">${fmt(priceOf(p,v.id))}</p>`;
+ let h=`<p class="pp-p">${fmt(priceOf(p,v.id))}</p>`+sideBox(p);
  if(p.models)h+=`<div class="fld"><p class="fld-l">${t('model')}: <b>${esc(nm(v.name))}</b></p><div class="mds" role="group" aria-label="${t('model')}">${vs.map(x=>`<button class="md${varOut(p,x.id)?' off':''}" data-a="pv" data-v="${x.id}" aria-pressed="${x.id===v.id}" aria-label="${esc(nm(x.name)+(varOut(p,x.id)?': '+t('out'):''))}">${img(x.photos[0],SZ.thumb,'')}</button>`).join('')}</div></div>`;
  else if(vs.length)h+=`<div class="fld"><p class="fld-l">${t('color')}: <b>${esc(colName(v.id))}</b></p><div class="sws big" role="group" aria-label="${t('color')}">${vs.map(x=>`<button class="sw${varOut(p,x.id)?' off':''}" data-a="pv" data-v="${x.id}" aria-pressed="${x.id===v.id}" aria-label="${esc(colName(x.id)+(varOut(p,x.id)?': '+t('out'):''))}"><i style="background:${x.hex}"></i></button>`).join('')}</div></div>`;
  if(!noSize(p))h+=`<div class="fld"><p class="fld-l">${t('size')}</p>${chips(p,v.id,s.size,'psz')}<p class="hint">${s.size===ASK?t('dkHint'):STORE.demoSizes?t('szDemo'):''}</p></div>`;
@@ -209,7 +223,7 @@ function drawBuy(p,keep){const b=$('#buy');if(!b)return;const a=keep&&document.a
 function vProduct(p,pref){const s=selOf(p);if(pref&&variants(p).some(x=>x.id===pref)&&S.pref!==location.hash){s.v=pref;selOf(p)}S.pref=location.hash;
  const c=STORE.cats.find(x=>x.id===p.cat),inL=STORE.looks.filter(L=>L.slots.some(x=>x.pid===p.id));
  return `<article class="pp"><div class="pp-g" id="pp-g">${gallery(p,s.v)}</div>
-  <div class="pp-i">${c?`<a class="backl" href="#/catalog/${c.id}">${ic('back')}${esc(nm(c))}</a>`:''}<h1 class="h1">${esc(nm(p))}</h1>
+  <div class="pp-i">${c?`<a class="backl" href="#/catalog/${c.id}">${ic('back')}${esc(nm(c))}</a>`:''}${brandLn(p)}<h1 class="h1">${esc(nm(p))}</h1>
    <div id="buy">${buy(p)}</div>${p.du?`<p class="pp-d">${esc(S.lang==='uz'?uzq(p.du):p.dr)}</p>`:''}</div></article>
   ${inL.length?`<section class="sec" aria-labelledby="h-in"><div class="wrap sec-h"><h2 class="h2" id="h-in">${t('inLooks')}</h2></div><div class="rail">${inL.map(lookCard).join('')}</div></section>`:''}`}
 
@@ -241,9 +255,9 @@ async function refreshOrders(){clearTimeout(trackT);if(!API||parse().page!=='ord
 /* ---------- header, tab bar, footer ---------- */
 function chrome(r){const pg=r.page==='visit'?'home':r.page,cur=(a,b)=>a.includes(pg)?' aria-current="page"':'';
  const lang=`<div class="lang" role="group" aria-label="${t('lang')}">${[['uz','UZ'],['ru','RU']].map(([l,n])=>`<button data-a="lang" data-l="${l}" lang="${l}" aria-pressed="${S.lang===l}">${n}</button>`).join('')}</div>`;
- $('#hd-nav').innerHTML=`<a href="#/catalog"${cur(['catalog','p'])}>${t('col')}</a>${LK?`<a href="#/looks"${cur(['looks','look'])}>${t('looks')}</a>`:''}<a href="#/visit">${t('visit')}</a>`;
+ $('#hd-nav').innerHTML=`<a href="#/catalog"${cur(['catalog','brand','p'])}>${t('col')}</a>${LK?`<a href="#/looks"${cur(['looks','look'])}>${t('looks')}</a>`:''}<a href="#/visit">${t('visit')}</a>`;
  $('#hd-act').innerHTML=`${lang}<a class="ib desk" href="#/saved" aria-label="${t('saved')}"${cur(['saved'])}>${ic('save')}</a><button class="ib desk" data-a="bag" aria-label="${t('bag')}">${ic('bag')}<b data-count hidden></b></button>`;
- $('#tab').innerHTML=`<a href="#/"${cur(['home'])}>${ic('home')}<span>${t('home')}</span></a><a href="#/catalog"${cur(['catalog','p'])}>${ic('grid')}<span>${t('col')}</span></a>${LK?`<a href="#/looks"${cur(['looks','look'])}>${ic('look')}<span>${t('looks')}</span></a>`:''}<a href="#/saved"${cur(['saved'])}>${ic('save')}<span>${t('saved')}</span></a><button data-a="bag">${ic('bag')}<b data-count hidden></b><span>${t('bag')}</span></button>`;
+ $('#tab').innerHTML=`<a href="#/"${cur(['home'])}>${ic('home')}<span>${t('home')}</span></a><a href="#/catalog"${cur(['catalog','brand','p'])}>${ic('grid')}<span>${t('col')}</span></a>${LK?`<a href="#/looks"${cur(['looks','look'])}>${ic('look')}<span>${t('looks')}</span></a>`:''}<a href="#/saved"${cur(['saved'])}>${ic('save')}<span>${t('saved')}</span></a><button data-a="bag">${ic('bag')}<b data-count hidden></b><span>${t('bag')}</span></button>`;
  $('#ft').innerHTML=`<div class="wrap ft-in"><nav class="ft-n" aria-label="${esc(STORE.name)}"><a href="#/catalog">${t('col')}</a>${LK?`<a href="#/looks">${t('looks')}</a>`:''}<a href="#/saved">${t('saved')}</a><a href="#/orders">${t('orders')}</a></nav>
   <div class="ft-c"><a href="tel:${F.tel}">${F.telShow}</a><a href="https://t.me/${F.tg}" target="_blank" rel="noopener">Telegram</a><a href="https://instagram.com/${F.ig}" target="_blank" rel="noopener">Instagram</a></div>
   <div class="ft-a"><p>${esc(nm(F.addr))}</p>${lang}</div></div>
@@ -255,6 +269,7 @@ let byClick=false,curHash=location.hash,lastHTML='';const pos={};
 function render(o){o=o||{};const r=parse(),y=scrollY;let h,title='';
  if(r.page==='home'||r.page==='visit')h=vHome();
  else if(r.page==='catalog'){h=vCatalog(r.id);title=t('col')}
+ else if(r.page==='brand'&&BRANDS[r.id]){h=vBrand(BRANDS[r.id]);title=BRANDS[r.id].name}
  else if(r.page==='p'&&P[r.id]){h=vProduct(P[r.id],r.sub);title=nm(P[r.id])}
  else if(r.page==='looks'&&LK){h=vLooks();title=t('looks')}
  else if(r.page==='look'&&LOOK[r.id]){h=vLook(LOOK[r.id]);title=nm(LOOK[r.id])}
@@ -376,6 +391,7 @@ const A={
  qty(el){const l=S.bag.find(x=>lkey(x)===el.dataset.k);if(!l)return;l.qty=Math.min(20,Math.max(1,l.qty+(+el.dataset.d)));saveBag();counts();redraw(el)},
  rm(el){S.bag=S.bag.filter(x=>lkey(x)!==el.dataset.k);saveBag();counts();drawSheet();sheet.focus({preventScroll:true})},
  pv(el){const p=P[parse().id];if(!p)return;const s=selOf(p);s.v=el.dataset.v;selOf(p);$('#pp-g').innerHTML=gallery(p,s.v);drawBuy(p,1)},
+ side(el){const p=P[parse().id];if(!p)return;const s=selOf(p);s.side=+el.dataset.s;const g=$('#pp-g');g.innerHTML=gallery(p,s.v);drawBuy(p,1);if(g.getBoundingClientRect().bottom<innerHeight*.45)g.scrollIntoView({block:'start',behavior:RM?'auto':'smooth'})}, /* on a phone: show the photo that changed */
  psz(el){const p=P[parse().id];if(!p)return;selOf(p).size=el.dataset.s;rememberSize(p,el.dataset.s);drawBuy(p,1)},
  add(el){const p=P[el.dataset.id],s=selOf(p);if(!s.size){showErr('pp-e',t('pickSize'));const c=$('#buy .chip:not([disabled])');c&&c.focus();return}
   addLines([{pid:p.id,v:s.v,size:s.size,qty:1}]);openSheet('bag')},

@@ -11,7 +11,7 @@ const NB='\u00a0',ONE='Standart',ASK='?'; /* ONE: the size of things without siz
 
 /* ---------- words ---------- */
 const T={uz:{
- home:'Bosh sahifa',col:'Kolleksiya',brands:'Brendlar',looks:'Obrazlar',visit:'Do‘konga kelish',saved:'Saqlanganlar',bag:'Savat',orders:'Buyurtmalarim',
+ home:'Bosh sahifa',col:'Kolleksiya',brands:'Brendlar',side:'Ikki tomonlama',side1:'1-tomoni',side2:'2-tomoni',looks:'Obrazlar',visit:'Do‘konga kelish',saved:'Saqlanganlar',bag:'Savat',orders:'Buyurtmalarim',
  seeCol:'Kolleksiyani ko‘rish',allLooks:'Barcha obrazlar',all:'Hammasi',allN:'Hammasini ko‘rish · {n}',
  add:'Qo‘shish',addBag:'Savatga qo‘shish',addLook:'Butun obrazni savatga qo‘shish',more:'Batafsil',
  size:'O‘lcham',color:'Rang',model:'Turi',dontKnow:'Bilmayman',helpSize:'do‘kon aniqlaydi',
@@ -32,7 +32,7 @@ const T={uz:{
  eContact:'Telefon (+998…) yoki Telegram (@username) yozing.',sizes:'O‘lchamni tanlang',notFound:'Sahifa topilmadi',demo:'demo',
  tel:'Telefon',colors:'Ranglar',photo:'Foto'
 },ru:{
- home:'Главная',col:'Коллекция',brands:'Бренды',looks:'Образы',visit:'Прийти в бутик',saved:'Избранное',bag:'Корзина',orders:'Мои заказы',
+ home:'Главная',col:'Коллекция',brands:'Бренды',side:'Двусторонняя',side1:'Сторона 1',side2:'Сторона 2',looks:'Образы',visit:'Прийти в бутик',saved:'Избранное',bag:'Корзина',orders:'Мои заказы',
  seeCol:'Смотреть коллекцию',allLooks:'Все образы',all:'Все',allN:'Смотреть все · {n}',
  add:'Добавить',addBag:'В корзину',addLook:'Весь образ в корзину',more:'Подробнее',
  size:'Размер',color:'Цвет',model:'Вариант',dontKnow:'Не знаю',helpSize:'уточнит магазин',
@@ -277,10 +277,13 @@ function setRow(L,rows,all){const off=rows.every(x=>varOut(x.p,x.v)),n=rows.leng
 
 function szChips(p,v,cur,act,extra){const all=varOut(p,v);
  return `<div class="szs" role="group" aria-label="${t('size')}">${p.sizes.map(s=>{const o=isOut(p.id,v,s);return `<button class="sz" data-a="${act}" ${extra||''} data-s="${esc(s)}" aria-pressed="${cur===s}"${o?` disabled aria-label="${esc(s+': '+t('out'))}"`:''}>${esc(s)}</button>`}).join('')}<button class="sz ask" data-a="${act}" ${extra||''} data-s="${ASK}" aria-pressed="${cur===ASK}"${all?' disabled':''}>${t('dontKnow')}</button></div>`}
-function gallery(p,v){const x=varOf(p,v),alt=nm(p)+(p.models?', '+nm(x.name):colName(x.id)?', '+colName(x.id):'');
- return `<div class="gal" id="gal">${x.photos.map((id,i)=>`<figure>${img(id,BIG,alt,i===0)}</figure>`).join('')}</div>${x.photos.length>1?`<div class="gdots" id="gdots" aria-hidden="true">${x.photos.map((y,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div>`:''}`}
+/* a two-sided coat (`rev` in store.js): the photos of side 2, by colour */
+const photosOf=(p,v)=>p.rev&&p.rev[v]&&(S.sel[p.id]||{}).side?p.rev[v]:varOf(p,v).photos;
+const sideBox=p=>p.rev?`<div class="fld stk"><p class="lab">${t('side')}</p><div class="two" role="group" aria-label="${t('side')}">${[0,1].map(i=>`<button data-a="side" data-s="${i}" aria-pressed="${!!S.sel[p.id].side===!!i}">${t('side'+(i+1))}</button>`).join('')}</div></div>`:'';
+function gallery(p,v){const x=varOf(p,v),ph=photosOf(p,x.id),alt=nm(p)+(p.models?', '+nm(x.name):colName(x.id)?', '+colName(x.id):'');
+ return `<div class="gal" id="gal">${ph.map((id,i)=>`<figure>${img(id,BIG,alt,i===0)}</figure>`).join('')}</div>${ph.length>1?`<div class="gdots" id="gdots" aria-hidden="true">${ph.map((y,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div>`:''}`}
 function buy(p){const s=selOf(p),vs=variants(p),v=varOf(p,s.v),some=sizesOf(p).some(z=>isOut(p.id,v.id,z));
- let h=`${brandLn(p)}<div class="sh-t"><h1 class="h1">${esc(nm(p))}</h1><p class="n">${fmt(priceOf(p,v.id))}</p></div>${p.du?`<p class="sub">${esc(S.lang==='uz'?uzq(p.du):p.dr)}</p>`:''}`;
+ let h=`${brandLn(p)}<div class="sh-t"><h1 class="h1">${esc(nm(p))}</h1><p class="n">${fmt(priceOf(p,v.id))}</p></div>${p.du?`<p class="sub">${esc(S.lang==='uz'?uzq(p.du):p.dr)}</p>`:''}`+sideBox(p);
  if(p.models)h+=`<div class="fld stk"><p class="lab">${t('model')}: <span>${esc(nm(v.name))}</span></p><div class="cols" role="group" aria-label="${t('model')}">${vs.map(x=>`<button class="md${varOut(p,x.id)?' off':''}" data-a="pv" data-v="${x.id}" aria-pressed="${x.id===v.id}" aria-label="${esc(nm(x.name)+(varOut(p,x.id)?': '+t('out'):''))}">${img(x.photos[0],SML,'')}</button>`).join('')}</div></div>`;
  else if(vs.length)h+=`<div class="fld"><p class="lab">${t('color')}: <span>${esc(colName(v.id))}</span></p><div class="cols" role="group" aria-label="${t('color')}">${vs.map(x=>`<button class="col${varOut(p,x.id)?' off':''}" data-a="pv" data-v="${x.id}" aria-pressed="${x.id===v.id}" aria-label="${esc(colName(x.id)+(varOut(p,x.id)?': '+t('out'):''))}"><i style="background:${x.hex}"></i></button>`).join('')}</div></div>`;
  if(!noSize(p))h+=`<p class="lab" style="margin-top:14px">${t('size')}</p>${szChips(p,v.id,s.size,'psz')}<p class="hint">${s.size===ASK?t('dkHint'):STORE.demoSizes?t('szDemo'):''}</p>`;
@@ -428,6 +431,7 @@ const A={
  qty(el){const l=S.bag.find(x=>lkey(x)===el.dataset.k);if(!l)return;l.qty=Math.min(20,Math.max(1,l.qty+(+el.dataset.d)));saveBag();render({keep:true})},
  rm(el){S.bag=S.bag.filter(x=>lkey(x)!==el.dataset.k);saveBag();render({keep:true})},
  pv(el){const p=P[parse().id];if(!p)return;const s=selOf(p);s.v=el.dataset.v;selOf(p);$('#pp-g').innerHTML=gallery(p,s.v);dots();drawBuy(p)},
+ side(el){const p=P[parse().id];if(!p)return;const s=selOf(p);s.side=+el.dataset.s;$('#pp-g').innerHTML=gallery(p,s.v);dots();drawBuy(p)},
  psz(el){const p=P[parse().id];if(!p)return;selOf(p).size=el.dataset.s;rememberSize(p,el.dataset.s);drawBuy(p)},
  add(el){const p=P[el.dataset.id],s=selOf(p);if(!s.size){showErr('pp-e',t('pickSize'));const e=$('#pp-e');e&&e.scrollIntoView({block:'center'});return}
   addLines([{pid:p.id,v:s.v,size:s.size,qty:1}]);toast(t('added'));go('#/bag')},

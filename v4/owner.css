@@ -378,7 +378,7 @@ p.vn{display:flex;align-items:center;gap:6px}
 body.t-stock main{max-width:2000px}
 .tip{margin:14px 0 4px}
 .stk{width:100%;margin-top:6px;border-collapse:separate;border-spacing:0;table-layout:fixed;border-radius:var(--r);background:#fff}
-.stk .k1{width:20%}.stk .k2{width:22%}
+.stk .k1{width:19%}.stk .k2{width:17%}
 .stk th,.stk td{padding:4px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;font-weight:400}
 .stk .gh th{position:sticky;top:0;z-index:2;padding:22px 12px 10px;background:#fff;border-bottom:1px solid var(--ink);font:700 .75rem/1.2 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
 body.lc .stk .gh th{top:var(--hdh)}
@@ -388,11 +388,11 @@ body.lc .stk .gh th{top:var(--hdh)}
 .vw{display:flex;align-items:center;gap:8px;min-width:0}
 .vw .it-ph{flex:none;width:33px;border-radius:6px}
 .vw>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.stk td.c{padding-top:6px;padding-bottom:5px;text-align:center;vertical-align:top}
-.cw{display:inline-grid;grid-template-columns:40px 3.5rem 40px;align-items:center;gap:2px}
-.cm,.cp{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);font-size:1.25rem;line-height:1;color:var(--mute)}
+.stk td.c{padding:6px 3px 5px;text-align:center;vertical-align:top}
+.cw{display:inline-grid;width:100%;max-width:140px;grid-template-columns:minmax(26px,40px) minmax(34px,1fr) minmax(26px,40px);align-items:center;gap:2px} /* narrower when there are 7 sizes */
+.cm,.cp{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:50%;border:1px solid var(--line);font-size:1.25rem;line-height:1;color:var(--mute)}
 .cm[disabled]{opacity:.3;cursor:default}
-.cq{width:3.5rem;height:40px;padding:0;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--ink);font:700 1.125rem var(--sans);text-align:center}
+.cq{width:100%;min-width:0;height:40px;padding:0;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--ink);font:700 1.125rem var(--sans);text-align:center}
 td.low .cq{background:#FDF0D5;color:#92400E}
 td.out .cq{background:#FDE7EC;color:#9F1239}
 .cq:focus,td.low .cq:focus,td.out .cq:focus{outline:0;background:#fff;border-color:var(--wine);color:var(--ink)}
@@ -461,3 +461,5 @@ td.c .w{display:block;margin-top:2px;font-size:.75rem;font-weight:600;line-heigh
   .its.two{display:block}
   .it{break-inside:avoid}
 }
+/* the brand over the name of a piece */
+.brn{display:block;font-size:.8em;font-weight:600;letter-spacing:.04em;line-height:1.3;color:#5A1A26}

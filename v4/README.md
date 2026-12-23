@@ -9,11 +9,18 @@ Plain HTML, CSS and JavaScript. No libraries, no build step. Open `index.html`.
 | `index.html` | The page shell and the PostHog snippet (`site:'v4'`) |
 | `v4.css` | The whole look. Tokens are at the top (Ashton Bespoke) |
 | `v4.js` | Pages, bag, order form, my orders, saved, languages |
-| `store.js` | The shop's data: the Day 1 products (Dec 2026), prices, facts, server. `m1-01` is model 1-01 of the Google Sheet |
+| `store.js` | The shop's data: the Day 1 and Day 2 products (Dec 2026), prices, facts, server. `m1-01` is model 1-01 of the Google Sheet |
 | `photos.js` | Photo map: `PHOTOS[id] = [big 720x960, small 400x533]` and the two logo SVGs |
-| `img/` | Only the photos named in `photos.js` (`<sheet code>-<1..4>.webp` and `-s.webp`: front, back, detail, worn), plus the two logos |
+| `img/` | Only the photos named in `photos.js` (`<sheet code>-<n>.webp` and the small `-s.webp`), plus the two logos. Day 1: front, back, detail, worn. Day 2 coats: front, worn, label, worn open, worn from behind, back, close-ups. Side 2 of a two-sided coat: `<code>-s2-<n>` |
 | `fonts/` | Cormorant Garamond 500/600 and Inter Tight 400/500 (Latin + Cyrillic) |
 | `owner.html`, `owner.css`, `owner.js` | The owner page, rebuilt for v4 with two looks |
+
+## A product in `store.js`
+
+- `brand`: the name on the label of the piece. It shows on the card, on the product page, in the "Brendlar" list on the home page, on its own page (`#/brand/<name>`) and in the owner page. Leave it out when the brand is not known or not confirmed.
+- `price` is for all colours. `pc:{colour:price}` gives one colour its own price. `ask:[colour]` shows "Narxi so'raladi".
+- `rev:{colour:[photos]}`: a coat that can be worn on both sides. The page gets a "1-tomoni / 2-tomoni" switch.
+- `sizeGroups`: number sizes (46 to 58) share one table on the owner page.
 
 ## Rules this version follows
 

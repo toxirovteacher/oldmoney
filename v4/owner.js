@@ -25,6 +25,8 @@ const ic=(n,z)=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"${z?` sty
 const P={},COL=STORE.colors||{},SZ=[];
 (STORE.products||[]).forEach(p=>{P[p.id]=p;(p.sizes||[]).forEach(z=>{z=String(z);if(!SZ.includes(z))SZ.push(z)})});
 const PO=(STORE.order||[]).concat((STORE.products||[]).map(p=>p.id).filter(id=>!(STORE.order||[]).includes(id)));
+const bn=pid=>P[pid]&&P[pid].brand?`<small class="brn">${esc(P[pid].brand.replace(/'/g,'’'))}</small>`:''; /* the brand, as on the label */
+const hasQ=(pid,q)=>[pName(pid),P[pid]&&P[pid].ru,P[pid]&&P[pid].brand].some(x=>String(x||'').toLowerCase().includes(q));
 const pName=pid=>P[pid]?uq(P[pid].uz):String(pid||'');
 function vName(v,pid){const p=P[pid];if(p&&p.models){const i=p.models.findIndex(m=>m.id===v);return i<0?String(v||''):'№ '+(i+1)+' — '+uq(p.models[i].uz)}return COL[v]?uq(COL[v].uz):String(v||'')}
 const vOrder=p=>p.models?p.models.map(m=>m.id):(p.colors||[]);
@@ -158,7 +160,7 @@ function item(it){const p=P[it.pid],v=it.cv||'',un=sizeUnknown(it),bits=[it.m,it
  if(p&&un)st=`<span class="it-st">Omborda: ${p.sizes.map(String).map(s=>{const q=qty(p.id,v,s);return q==null?'':`<span class="${q>0?'':'no'}">${esc(s)} · ${q}</span>`}).join('')}</span>`;
  else if(p){const q=qty(p.id,v,hasSizes(p)?String(it.s):ONE);if(q!=null)st=`<span class="it-st">${q>0?'Omborda qoldi: '+q+' dona':'<b>Omborda tugagan</b>'}</span>`}
  const link=p&&vOrder(p).includes(v)?`./#/p/${encodeURIComponent(p.id)}/${encodeURIComponent(v)}`:p?`./#/p/${encodeURIComponent(p.id)}`:'';
- return `<li class="it"><span class="it-ph">${thumb(it.pid,v)}</span><div class="it-t"><p class="it-1"><b>${esc(it.n||pName(it.pid))}</b><span>${it.q>1?esc(it.q)+' × ':''}${esc(it.p)}</span></p>
+ return `<li class="it"><span class="it-ph">${thumb(it.pid,v)}</span><div class="it-t"><p class="it-1"><b>${bn(it.pid)}${esc(it.n||pName(it.pid))}</b><span>${it.q>1?esc(it.q)+' × ':''}${esc(it.p)}</span></p>
   <p class="it-2">${swatch(it.pid,v)}${esc(bits)}${bits&&hasSizes(p)?' · ':''}${hasSizes(p)?(un?'<b class="flag">O‘lcham aniqlanmagan</b>':'O‘lcham: <b>'+esc(it.s)+'</b>'):''}</p>${st}
   ${link?`<a class="lnk" href="${link}" target="_blank" rel="noopener">Saytda ko‘rish</a>`:''}</div></li>`}
 function detail(o){const its=o.items||[],nx=nextOf(o),reg=regOf(o),tg=tgPhone(o.phone),n=its.reduce((a,it)=>a+(+it.q||1),0);
@@ -217,9 +219,9 @@ function stockBar(){const st=D.stock||[];return `<div class="tb">${title('Qoldiq
  ${filters([['all','Hammasi',st.length],['out','Tugagan',st.filter(r=>r.qty<=0).length],['low','Kam qolgan',st.filter(r=>r.qty>0&&r.qty<=2).length]],S.sf,'sf')}`}
 function stockBody(){if(!D.stock)return empty('Yuklanmoqda…');if(wide())return stockTable();const by={},q=S.sq.trim().toLowerCase(),hit=r=>S.sf==='all'||(S.sf==='out'?r.qty<=0:r.qty>0&&r.qty<=2);
  D.stock.forEach(r=>{((by[r.pid]=by[r.pid]||{})[r.color]=by[r.pid][r.color]||[]).push(r)});
- const h=PO.concat(Object.keys(by).filter(k=>!PO.includes(k))).filter(pid=>by[pid]&&(!q||pName(pid).toLowerCase().includes(q)||(P[pid]&&String(P[pid].ru||'').toLowerCase().includes(q)))).map(pid=>{
+ const h=PO.concat(Object.keys(by).filter(k=>!PO.includes(k))).filter(pid=>by[pid]&&(!q||hasQ(pid,q))).map(pid=>{
   const p=P[pid],vs=(p?vOrder(p).filter(v=>by[pid][v]):[]).concat(Object.keys(by[pid]).filter(v=>!p||!vOrder(p).includes(v))).filter(v=>by[pid][v].some(hit));if(!vs.length)return '';
-  return `<section class="prod"><h2>${esc(pName(pid))}</h2>${vs.map(v=>`<div class="vrow"><span class="it-ph">${thumb(pid,v)}</span><div><p class="vn">${swatch(pid,v)}${esc(vName(v,pid))}</p><div class="sizes">${by[pid][v].slice().sort((a,b)=>SZ.indexOf(a.size)-SZ.indexOf(b.size)).map(r=>{const n=waitingFor(pid,v,r.size),lab=esc(pName(pid)+', '+vName(v,pid)+', '+r.size),d=`data-a="qty" data-pid="${esc(pid)}" data-v="${esc(v)}" data-z="${esc(r.size)}"`;
+  return `<section class="prod"><h2>${bn(pid)}${esc(pName(pid))}</h2>${vs.map(v=>`<div class="vrow"><span class="it-ph">${thumb(pid,v)}</span><div><p class="vn">${swatch(pid,v)}${esc(vName(v,pid))}</p><div class="sizes">${by[pid][v].slice().sort((a,b)=>SZ.indexOf(a.size)-SZ.indexOf(b.size)).map(r=>{const n=waitingFor(pid,v,r.size),lab=esc(pName(pid)+', '+vName(v,pid)+', '+r.size),d=`data-a="qty" data-pid="${esc(pid)}" data-v="${esc(v)}" data-z="${esc(r.size)}"`;
    return `<div class="sz${r.qty<=0?' out':r.qty<=2?' low':''}"><span class="l">${esc(r.size)}</span><button ${d} data-d="-1" aria-label="${lab}: bittaga kamaytirish"${r.qty>0?'':' disabled'}>−</button><span class="q">${r.qty>=0?r.qty:"–"}</span><button ${d} data-d="1" aria-label="${lab}: bittaga ko‘paytirish">+</button>${n?`<span class="w">${n} kishi kutmoqda</span>`:''}</div>`}).join('')}</div></div></div>`).join('')}</section>`}).join('');
  return h||'<p class="none">Hech narsa topilmadi</p>'}
 
@@ -234,16 +236,16 @@ function stockTable(){const by={},q=S.sq.trim().toLowerCase(),hit=r=>S.sf==='all
  const G=[],grp=(id,title,cols)=>{let g=G.find(x=>x.id===id);if(!g){g={id,title,cols:cols.slice(),prods:[]};G.push(g)}return g};
  SG.forEach(g=>grp(g.id,g.uz,g.list));
  PO.concat(Object.keys(by).filter(k=>!PO.includes(k))).forEach(pid=>{if(!by[pid])return;const p=P[pid];
-  if(q&&!(pName(pid).toLowerCase().includes(q)||(p&&String(p.ru||'').toLowerCase().includes(q))))return;
+  if(q&&!hasQ(pid,q))return;
   const vs=(p?vOrder(p).filter(v=>by[pid][v]):[]).concat(Object.keys(by[pid]).filter(v=>!p||!vOrder(p).includes(v))).filter(v=>Object.values(by[pid][v]).some(hit));if(!vs.length)return;
   let g;if(!p){g=grp('?','Katalogda yo‘q',[]);vs.forEach(v=>Object.keys(by[pid][v]).forEach(z=>{if(!g.cols.includes(z))g.cols.push(z)}))}
   else if(!hasSizes(p))g=grp('one',ONE_T,[ONE]);
-  else{const k=p.sizes.map(String),sg=SG.find(x=>x.list.join('|')===k.join('|'));g=sg?grp(sg.id,sg.uz,sg.list):grp('x'+k.join('|'),'Boshqa o‘lchamlar',k)}
+  else{const k=p.sizes.map(String),sg=SG.find(x=>k.every(z=>x.list.includes(z)));g=sg?grp(sg.id,sg.uz,sg.list):grp('x'+k.join('|'),'Boshqa o‘lchamlar',k)}
   g.prods.push({pid,vs})});
  const live=G.filter(g=>g.prods.length);if(!live.length)return '<p class="none">Hech narsa topilmadi</p>';
  const n=Math.max.apply(null,live.map(g=>g.cols.length));
  return `<p class="tip">Katakka son yozing yoki <kbd>+</kbd> <kbd>−</kbd> ni bosing. <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> kataklar orasida yuradi, <kbd>Enter</kbd> saqlab pastga tushadi.</p>
- <table class="stk"><colgroup><col class="k1"><col class="k2">${'<col>'.repeat(n)}</colgroup>${live.map(g=>`<tbody><tr class="gh"><th colspan="2" scope="colgroup">${esc(g.title)}</th>${g.cols.map(c=>`<th class="sc" scope="col">${g.id==='one'?'Soni':esc(c)}</th>`).join('')}${'<th></th>'.repeat(n-g.cols.length)}</tr>${g.prods.map(pr=>pr.vs.map((v,i)=>`<tr class="v${i===pr.vs.length-1?' last':''}">${i?'':`<th class="pn" scope="rowgroup" rowspan="${pr.vs.length}">${esc(pName(pr.pid))}</th>`}<th class="vn" scope="row"><span class="vw"><span class="it-ph">${thumb(pr.pid,v)}</span>${swatch(pr.pid,v)}<span>${esc(vName(v,pr.pid))}</span></span></th>${g.cols.map((z,ci)=>cell(pr.pid,v,z,by[pr.pid][v][z],ci)).join('')}${'<td></td>'.repeat(n-g.cols.length)}</tr>`).join('')).join('')}</tbody>`).join('')}</table>`}
+ <table class="stk"><colgroup><col class="k1"><col class="k2">${'<col>'.repeat(n)}</colgroup>${live.map(g=>`<tbody><tr class="gh"><th colspan="2" scope="colgroup">${esc(g.title)}</th>${g.cols.map(c=>`<th class="sc" scope="col">${g.id==='one'?'Soni':esc(c)}</th>`).join('')}${'<th></th>'.repeat(n-g.cols.length)}</tr>${g.prods.map(pr=>pr.vs.map((v,i)=>`<tr class="v${i===pr.vs.length-1?' last':''}">${i?'':`<th class="pn" scope="rowgroup" rowspan="${pr.vs.length}">${bn(pr.pid)}${esc(pName(pr.pid))}</th>`}<th class="vn" scope="row"><span class="vw"><span class="it-ph">${thumb(pr.pid,v)}</span>${swatch(pr.pid,v)}<span>${esc(vName(v,pr.pid))}</span></span></th>${g.cols.map((z,ci)=>cell(pr.pid,v,z,by[pr.pid][v][z],ci)).join('')}${'<td></td>'.repeat(n-g.cols.length)}</tr>`).join('')).join('')}</tbody>`).join('')}</table>`}
 function patchStock(){const ae=document.activeElement,st=D.stock||[];
  $$('input.cq',app).forEach(i=>{const r=srow(i.dataset);if(!r)return;const td=i.closest('td');td.className=cls(r);if(!(i===ae&&i.dataset.dirty))i.value=qn(r);$('.cm',td).disabled=!(r.qty>0);
   const n=waitingFor(r.pid,r.color,r.size);let w=$('.w',td);if(n){if(!w){w=document.createElement('small');w.className='w';td.appendChild(w)}w.textContent=n+' kishi kutmoqda'}else if(w)w.remove()});
