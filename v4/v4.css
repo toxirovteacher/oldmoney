@@ -237,6 +237,8 @@ body.on-hero [data-count]{background:var(--paper);color:var(--ink)}
   .gal{display:grid;grid-template-columns:1fr 1fr;overflow:visible}
   .gal.n1{grid-template-columns:1fr;max-width:640px;margin-inline:auto}
   .gal figure{flex:none}
+  /* an odd last picture: the same size as the others, in the middle of a full row, so that no empty hole stays */
+  .gal .wd{grid-column:1/-1;aspect-ratio:3/2;background:#fff}.gal .wd img{object-fit:contain}.gal .wd.gr{background:#D6D6D6}
   .pp-i{position:sticky;top:calc(var(--hd) + 28px);padding:28px 0 0;max-width:480px}
 }
 

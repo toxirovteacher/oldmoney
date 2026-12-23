@@ -11,13 +11,15 @@ Plain HTML, CSS and JavaScript. No libraries, no build step. Open `index.html`.
 | `v4.js` | Pages, bag, order form, my orders, saved, languages |
 | `store.js` | The shop's data: the Day 1 and Day 2 products (Dec 2026), prices, facts, server. `m1-01` is model 1-01 of the Google Sheet |
 | `photos.js` | Photo map: `PHOTOS[id] = [webp 720x960, webp 400x533, width of the sharp page copy, width of the zoom copy, 1 = a real photo that fills the frame]` and the two logo SVGs |
-| `img/` | Only the photos named in `photos.js`. Every photo has `<sheet code>-<n>.webp` and `-s.webp` for old phones, and sharp AVIF copies for all others: `-s` 400, `-m` 800, `-l` 1440 (product page), `-x` 1752 (zoom). `<code>-in` is the open coat with its lining. `<code>-b` is the real brand label of a Day 1 piece. The files, plus the two logos. Day 1: front, back, detail, worn. Day 2 coats: front, worn, label, worn open, worn from behind, back, close-ups. Side 2 of a two-sided coat: `<code>-s2-<n>` |
+| `img/` | The photos named in `photos.js` and the hidden close-ups named in `hidden-closeups.json`. Every photo has `<sheet code>-<n>.webp` and `-s.webp` for old phones, and sharp AVIF copies for all others: `-s` 400, `-m` 800, `-l` 1440 (product page), `-x` 1752 (zoom). `<code>-in` is the open coat with its lining. `<code>-b` is the real brand label of a Day 1 piece. The files, plus the two logos. Day 1: front, back, detail, worn. Day 2 coats: front, worn, label, worn open, worn from behind, back, close-ups. Side 2 of a two-sided coat: `<code>-s2-<n>` |
 | `fonts/` | Cormorant Garamond 500/600 and Inter Tight 400/500 (Latin + Cyrillic) |
 | `zoom.js`, `zoom.css` | The full-screen photo viewer of the shop and the app: swipe, two fingers, double tap, wheel, arrow keys |
 | `owner.html`, `owner.css`, `owner.js` | The owner page, rebuilt for v4 with two looks |
 
 ## A product in `store.js`
 
+- Real close-ups are hidden since 23 Dec 2026 (they did not fit next to the studio pictures). Their files are still in `img/`; `hidden-closeups.json` keeps the product, colour, place and picture data of each one. New close-ups are added one by one, from files chosen by hand.
+- Laptop shop: an odd last picture takes the whole row (`wd` in `v4.js` and `v4.css`), so no empty hole stays.
 - Small pictures: in the app every product has a row of them under the big photo (`thumbs` in `app/app.js`), so the brand label and the inside are seen without swiping. On a low screen (a phone browser with its bars) the photo and the row give up some height (`--lo` in `app/app.css`), so that the name and the price stay on the first screen.
 - Shoes: category `shoes`, own size table in `sizeGroups`. Nine pictures in the same order for every colour (side, pair, top, front, back, sole, close-up, inside, insole); in the app the view stays when the colour changes (`pv` in `app/app.js`); clothes start at the front again.
 - `brand`: the name on the label of the piece. It shows on the card, on the product page, in the "Brendlar" list on the home page, on its own page (`#/brand/<name>`) and in the owner page. Leave it out when the brand is not known or not confirmed.
