@@ -1,0 +1,12 @@
+# Read by Cloudflare only (oldmoneyclub.uz). GitHub does not use this file.
+# Pictures: one hour from the phone itself, then the kept copy shows at once and the new one is fetched behind it.
+# So a photo saved again under the same name reaches every phone, and a second visit opens without waiting.
+/v4/img/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=604800
+/v4/app/photos/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=604800
+/web/img/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=604800
+# Fonts never change
+/v4/fonts/*
+  Cache-Control: public, max-age=31536000, immutable

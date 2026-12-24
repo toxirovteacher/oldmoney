@@ -303,7 +303,7 @@ function todayBody(){const all=D.orders||[],live=all.filter(o=>o.status!=='cance
  const tod=all.filter(o=>isToday(o.created_at)),byS=['new','called','packed','shipped','delivered','cancelled'].map(s=>[ST[s],tod.filter(o=>(o.status==='accepted'?'called':o.status)===s).length]);
  const WD=['Yak','Dush','Sesh','Chor','Pay','Jum','Shan'],days=[];for(let i=6;i>=0;i--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);const a=live.filter(o=>new Date(o.created_at).toDateString()===d.toDateString());days.push({d,n:a.length,s:a.reduce((x,o)=>x+sumOf(o),0)})}
  const mx=Math.max(1,...days.map(x=>x.s)),cnt={};os.forEach(o=>(o.items||[]).forEach(it=>{const k=it.pid+'|'+(it.cv||'');cnt[k]=cnt[k]||{pid:it.pid,v:it.cv||'',n:it.n,q:0};cnt[k].q+=(+it.q||1)}));
- const top=Object.values(cnt).sort((a,b)=>b.q-a.q).slice(0,5),shop=location.href.replace(/owner\.html.*$/,'');
+ const top=Object.values(cnt).sort((a,b)=>b.q-a.q).slice(0,5),shop=new URL('../',location.href).href;
  return `<div class="kpis">${kp.map(x=>`<div class="kpi"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>
  <div class="blks"><section class="blk"><h2>Bugun holat bo‘yicha</h2><ul class="sts">${byS.map(x=>`<li><span>${x[0]}</span><b>${x[1]}</b></li>`).join('')}</ul></section>
  <section class="blk"><h2>Oxirgi 7 kun</h2><ul class="days">${days.map(x=>`<li><span>${WD[x.d.getDay()]}, ${ddmm(x.d)}</span><i><u style="width:${Math.round(x.s/mx*100)}%"></u></i><span>${x.n} ta</span><b>${num(x.s)} so‘m</b></li>`).join('')}</ul>${all.length>=60?'<p class="hint">Faqat oxirgi 60 ta buyurtma hisobga olingan.</p>':''}</section>

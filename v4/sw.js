@@ -3,11 +3,13 @@
    It never handles the owner page, orders or any database call. */
 const V='omc-v4-11',SCOPE=new URL(self.registration.scope).pathname;
 const CORE=/\.(?:html|js|css|webmanifest)$/,KEEP=/\.(?:webp|avif|svg|png|woff2)$/,BIG=/-[xz]\.avif$/; /* BIG: the full pictures are never kept, they would fill the phone */
-const own=s=>/\/owner\.[a-z]+(?:[?#]|$)/.test(s||'');
+const own=s=>/\/owner(?:\.[a-z]+)?(?:[?#]|$)/.test(s||''); /* the owner page, with or without .html in the address */
+/* oldmoneyclub.uz answers index.html with a redirect to the folder. A browser refuses to show a page kept that way, so a clean copy is kept */
+const clean=async r=>r.redirected?new Response(await r.blob(),{status:r.status,headers:r.headers}):r;
 const put=(e,q,r)=>{if(r&&r.status===200&&r.type==='basic'){const c=r.clone(),w=caches.open(V).then(k=>k.put(q,c)).catch(()=>{});try{e.waitUntil(w)}catch(x){}}return r};
 
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil((async()=>{
-  const k=await caches.open(V),r=await fetch('index.html',{cache:'no-cache'});if(!r.ok)return;
+  const k=await caches.open(V),r=await clean(await fetch('index.html',{cache:'no-cache'}));if(!r.ok)return;
   const html=await r.clone().text();await k.put('index.html',r);
   const list=[...new Set([...html.matchAll(/(?:href|src)="([^"#:]+\.(?:css|js|svg|woff2|webmanifest|png)(?:\?[^"]*)?)"/g)].map(m=>m[1]))].filter(u=>!own('/'+u));
   await Promise.all(list.map(async u=>{try{const x=await fetch(u);if(!x.ok)return;
