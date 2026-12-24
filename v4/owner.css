@@ -447,6 +447,12 @@ td.c .w{display:block;margin-top:2px;font-size:.75rem;font-weight:600;line-heigh
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 /* paper: only the order, for the bag or the courier */
+/* the BILLZ code of a piece: the article and the number on the screen, the barcode only on paper */
+.bz{margin-top:6px;font-size:.875rem;color:var(--mute)}.bz b{font-weight:600;color:var(--ink,#1c1a1a)}
+.bz.no{display:flex;align-items:center;gap:6px;color:#9F1239}
+.bz em{display:block;font-style:normal;color:#9F1239}
+.bz-n{font-variant-numeric:tabular-nums;user-select:all}
+.bcd{display:none}
 @media print{
   html{font-size:100%}
   body,body.la,body.lc,body.t-orders{display:block!important;height:auto;overflow:visible;background:#fff;padding:0}
@@ -459,6 +465,13 @@ td.c .w{display:block;margin-top:2px;font-size:.75rem;font-weight:600;line-heigh
   .od-h,.od-s{padding:8pt 0!important;border-radius:0;border-bottom:1px solid #bbb}
   .call{padding:8pt!important;border:1px solid #999;background:#fff}
   .its.two{display:block}
+  .od-st .wait{display:none!important}
+  .bz{display:flex;width:100%;align-items:flex-start;justify-content:space-between;gap:8mm;margin-top:3pt}.bz.no{justify-content:flex-start;gap:4pt}
+  .bz-n{display:none}
+  .bcd{display:block;flex:none;width:46mm;margin:0;text-align:center}
+  .bcd svg{display:block;width:100%;height:12mm;fill:#000}
+  .bcd span{display:block;margin-top:1.2mm;font:600 9pt/1 var(--sans);color:#000;letter-spacing:.12em;padding-left:.12em}
+  .sw{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .it{break-inside:avoid}
 }
 /* the brand over the name of a piece */

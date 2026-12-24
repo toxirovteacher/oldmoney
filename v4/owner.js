@@ -135,6 +135,17 @@ function chrome(){const nn=(D.orders||[]).filter(o=>o.status==='new').length,nw=
  sb.hidden=!AC;sb.setAttribute('aria-pressed',snd?'true':'false');sb.setAttribute('aria-label',t);if(sh!==sndH){sndH=sh;sb.innerHTML=sh}}
 const title=t=>`<h1 class="pt">${t}</h1>`;
 const filters=(a,cur,act)=>`<div class="flt" role="group">${a.map(x=>`<button data-a="${act}" data-f="${x[0]}" aria-pressed="${cur===x[0]}">${x[1]} <i>${x[2]}</i></button>`).join('')}</div>`;
+/* the barcode of a piece as it stands on the shop's own price tag (BILLZ), printed with the order: the seller scans it
+   into BILLZ. Code 128, drawn as lines, so every printer prints it sharp. The numbers come from the server (om_billz). */
+const C128='212222222122222221121223121322131222122213122312132212221213221312231212112232122132122231113222123122123221223211221132221231213212223112312131311222321122321221312212322112322211212123212321232121111323131123131321112313132113132311211313231113231311112133112331132131113123113321133121313121211331231131213113213311213131311123311321331121312113312311332111314111221411431111111224111422121124121421141122141221112214112412122114122411142112142211241211221114413111241112134111111242121142121241114212124112124211411212421112421211212141214121412121111143111341131141114113114311411113411311113141114131311141411131211412211214211232'.match(/\d{6}/g);
+function bars(t){t=String(t||'');if(!/^[ -~]{3,24}$/.test(t))return '';const L=t.length,v=/^\d{4,}$/.test(t)?[105].concat(t.match(/\d\d/g).map(Number),L%2?[100,t.charCodeAt(L-1)-32]:[]):[104].concat(Array.from(t).map(c=>c.charCodeAt(0)-32));v.push(v.reduce((a,x,i)=>a+x*(i||1),0)%103);
+ let x=0,d='';Array.from(v.map(i=>C128[i]).join('')+'2331112').forEach((w,i)=>{if(i%2<1)d+=`M${x} 0h${w}v10h-${w}z`;x+=+w});
+ return `<p class="bcd" aria-hidden="true"><svg viewBox="0 0 ${x} 10" preserveAspectRatio="none"><path d="${d}"/></svg><span>${esc(t)}</span></p>`}
+/* the exact size first, then the one code of a model that has no sizes in BILLZ. null = the list is not loaded yet */
+function billz(it){if(!D.codes)return null;const a=D.codes.filter(r=>r.pid===it.pid&&r.color===(it.cv||'')),z=r=>r.size===String(it.s);return {r:a.find(z)||a.find(r=>!r.size)||null,any:a.length>0}}
+function billzHtml(it){const b=billz(it);if(!b||!P[it.pid])return '';const r=b.r;
+ if(!r)return `<p class="bz no">${ic('alert',16)}<span>${b.any?sizeUnknown(it)?'BILLZ kodi: avval o‘lchamni aniqlang':'BILLZ’da '+esc(it.s)+' o‘lchami yo‘q':'BILLZ’da topilmadi'}</span></p>`;
+ return `<div class="bz"><p>BILLZ: <b>${esc(r.article)}</b><span class="bz-n"> · ${esc(r.barcode)}</span>${r.sure?'':'<em>Yorliq bilan solishtiring</em>'}</p>${bars(r.barcode)}</div>`}
 const search=(id,val,ph)=>`<input class="srch" id="${id}" type="search" value="${esc(val)}" placeholder="${ph}" aria-label="Qidirish" autocomplete="off">`;
 const empty=(h,t)=>`<div class="empty"><b>${h}</b>${t||''}</div>`;
 
@@ -161,7 +172,7 @@ function item(it){const p=P[it.pid],v=it.cv||'',un=sizeUnknown(it),bits=[it.m,it
  else if(p){const q=qty(p.id,v,hasSizes(p)?String(it.s):ONE);if(q!=null)st=`<span class="it-st">${q>0?'Omborda qoldi: '+q+' dona':'<b>Omborda tugagan</b>'}</span>`}
  const link=p&&vOrder(p).includes(v)?`./#/p/${encodeURIComponent(p.id)}/${encodeURIComponent(v)}`:p?`./#/p/${encodeURIComponent(p.id)}`:'';
  return `<li class="it"><span class="it-ph">${thumb(it.pid,v)}</span><div class="it-t"><p class="it-1"><b>${bn(it.pid)}${esc(it.n||pName(it.pid))}</b><span>${it.q>1?esc(it.q)+' × ':''}${esc(it.p)}</span></p>
-  <p class="it-2">${swatch(it.pid,v)}${esc(bits)}${bits&&hasSizes(p)?' · ':''}${hasSizes(p)?(un?'<b class="flag">O‘lcham aniqlanmagan</b>':'O‘lcham: <b>'+esc(it.s)+'</b>'):''}</p>${st}
+  <p class="it-2">${swatch(it.pid,v)}${esc(bits)}${bits&&hasSizes(p)?' · ':''}${hasSizes(p)?(un?'<b class="flag">O‘lcham aniqlanmagan</b>':'O‘lcham: <b>'+esc(it.s)+'</b>'):''}</p>${st}${billzHtml(it)}
   ${link?`<a class="lnk" href="${link}" target="_blank" rel="noopener">Saytda ko‘rish</a>`:''}</div></li>`}
 function detail(o){const its=o.items||[],nx=nextOf(o),reg=regOf(o),tg=tgPhone(o.phone),n=its.reduce((a,it)=>a+(+it.q||1),0);
  const others=(D.orders||[]).filter(x=>x.id!==o.id&&sameWho(x,o)).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,5);
@@ -333,9 +344,11 @@ function poll(force){if(busy&&!force)return;busy=true;clearTimeout(timer);const 
   /* a change that arrives while the page is held still (the "are you sure" seconds) is drawn as soon as the hold ends */
   if(ch)dirty=true;
   if(!(dirty||Date.now()-drawn>30000)||Date.now()<=hold)chrome();else if(inStock){dirty=false;if($('table.stk',app))patchStock();chrome()}else draw(typing)})
- .catch(e=>{if(e.message==='forbidden'){try{sessionStorage.removeItem(OKEY)}catch(x){}code='';gate('Kod noto‘g‘ri.');return}ok=false;if(!D.orders){D={orders:[],stock:null,notify:[]};draw()}else chrome()})
+ .catch(e=>{if(e.message==='forbidden'){try{sessionStorage.removeItem(OKEY)}catch(x){}code='';gate('Kod noto‘g‘ri.');return}ok=false;if(!D.orders){D={orders:[],stock:null,notify:[],codes:D.codes};draw()}else chrome()})
  .then(()=>{busy=false;if(code)timer=setTimeout(poll,soon?(wr>0?1000:250):document.hidden?8000:3000)})}
-function start(){known=null;last={};unseen={};undo=null;D={orders:null,stock:null,notify:null,sale:null};app.innerHTML='';poll(true)}
+/* the barcodes change rarely: read once, again after a minute when there was no answer */
+function codes(){const k=code;rpc('owner_codes',{p_key:k}).then(r=>{if(code===k&&Array.isArray(r)){D.codes=r;if(D.orders&&tab==='orders')draw(true)}}).catch(()=>{setTimeout(()=>{if(code===k&&code&&!D.codes)codes()},60000)})}
+function start(){known=null;last={};unseen={};undo=null;D={orders:null,stock:null,notify:null,sale:null,codes:null};app.innerHTML='';codes();poll(true)}
 
 /* ---------- the door: the owner's code ---------- */
 function readCode(){const m=/[#&]k=([A-Za-z0-9]{6,40})/.exec(location.hash);if(m){try{sessionStorage.setItem(OKEY,m[1])}catch(e){}history.replaceState(null,'',location.pathname);return m[1]}try{return sessionStorage.getItem(OKEY)||''}catch(e){return ''}}
@@ -386,15 +399,29 @@ document.addEventListener('input',e=>{const f=e.target;if(f.id==='q'){S.q=f.valu
  else if(f.classList.contains('cq')){const v=f.value.replace(/\D/g,'').slice(0,3);if(v!==f.value)f.value=v;f.dataset.dirty='1'}});
 document.addEventListener('focusin',e=>{if(e.target.classList&&e.target.classList.contains('cq'))e.target.select()});
 document.addEventListener('focusout',e=>{if(e.target.classList&&e.target.classList.contains('cq')&&e.target.isConnected)commitCell(e.target)});
+/* the shop's barcode scanner works like a very fast keyboard that presses Enter at the end. When this page is in front
+   instead of BILLZ, its keys must not act as shortcuts (a digit changes the tab, Enter does the next step of an order),
+   so a run of keys less than 70 ms apart is kept back, and the page says which piece was scanned. */
+let sb='',sAt=0,dgT=0;
+function scan(e){if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||/^(Shift|CapsLock)/.test(e.key))return false;
+ const m=/^(?:Key([A-Z])|(?:Digit|Numpad)(\d))$/.exec(e.code),ch=m?m[1]||m[2]:/^(Minus|NumpadSubtract)$/.test(e.code)?'-':'';
+ if(e.timeStamp-sAt>70)sb='';sAt=e.timeStamp;
+ if(e.key==='Enter'||e.key==='Tab'){const s=sb;sb='';if(s.length<5)return false;e.preventDefault();scanned(s);return true}
+ if(!ch)return false;sb+=ch;if(sb.length>1)clearTimeout(dgT);
+ const t=e.target,inp=t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA');
+ if(sb.length<(inp?6:3))return false;e.preventDefault();return true}
+function scanned(s){const a=document.activeElement;if(a&&a.classList.contains('cq')){const r=srow(a.dataset);delete a.dataset.dirty;if(r)a.value=qn(r)}
+ else if(a&&a.id==='q'&&s.startsWith(a.value.toUpperCase())){S.q=a.value='';draw(true)}
+ const c=(D.codes||[]).find(r=>r.barcode===s);toast((c?pName(c.pid)+', '+vName(c.color,c.pid)+(c.size?', '+c.size:''):s)+': buni BILLZ oynasida skanerlang')}
 /* keys. Letters are read by their place on the keyboard (e.code), so they work in the Russian layout too */
-document.addEventListener('keydown',e=>{unlock();if(!code||!D.orders)return;const t=e.target,c=e.code;
+document.addEventListener('keydown',e=>{unlock();if(!code||!D.orders||scan(e))return;const t=e.target,c=e.code;
  if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable)){
   if(t.classList.contains('cq'))cellKey(e,t);
   else if(e.key==='Escape'||(t.id==='q'&&wide()&&(e.key==='ArrowDown'||e.key==='Enter'))){e.preventDefault();t.blur()}
   return}
  if(e.ctrlKey||e.metaKey||e.altKey)return;
  if(e.key==='/'||c==='Slash'||c==='NumpadDivide'){const f=$(tab==='stock'?'#sq':'#q',app);if(f){e.preventDefault();f.focus();f.select()}return}
- const dg=/^(Digit|Numpad)([1-5])$/.exec(c);if(dg){e.preventDefault();go(['orders','stock','wait','prices','today'][dg[2]-1]);return}
+ const dg=/^(Digit|Numpad)([1-5])$/.exec(c);if(dg){e.preventDefault();clearTimeout(dgT);dgT=setTimeout(()=>go(['orders','stock','wait','prices','today'][dg[2]-1]),80);return}
  if(c==='KeyN'){if(unseenList().length){e.preventDefault();A.seenew()}return}
  if(c==='KeyZ'){if(undo){e.preventDefault();A.undo()}return}
  if(tab!=='orders'||!wide())return;
