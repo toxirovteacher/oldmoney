@@ -392,7 +392,7 @@ const copyText=s=>navigator.clipboard&&isSecureContext?navigator.clipboard.write
 let toastT=0;const toast=m=>{const e=$('#toast');if(!e)return;e.textContent=m;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{e.hidden=true},2000)};
 const A={
  zoom(el){const p=P[parse().id],g=$('.gal');if(!p||!g||!window.omcZoom)return;const a=photosOf(p,selOf(p).v).filter(id=>PHOTOS[id]),m=$$('figure img',g),sharp=m.some(x=>/\.avif$/.test(x.currentSrc));cap('zoom',{id:p.id,photo:a[+el.dataset.i]});
-  omcZoom({n:a.length,at:+el.dataset.i,alt:nm(p),t:{close:t('close'),prev:t('zPrev'),next:t('zNext'),zin:t('zoom'),zout:t('zOut'),hint:LS.get('zoomed',0)<2?t('zHint'):''},
+  omcZoom({n:a.length,at:+el.dataset.i,alt:nm(p),box:k=>(PHOTOS[a[k]]||[])[4]?[0,0,1,1]:((window.FIT||{})[a[k]]||[0,0,1000,1000]).map(n=>n/1000),t:{close:t('close'),prev:t('zPrev'),next:t('zNext'),zin:t('zoom'),zout:t('zOut'),hint:LS.get('zoomed',0)<2?t('zHint'):''},
    src:k=>{const q=PHOTOS[a[k]];return sharp&&q[2]?{mid:m[k]&&m[k].complete&&m[k].currentSrc||av(q,'l'),big:av(q,q[3]?'x':'l')}:{mid:q[0]}},
    done:i=>{if(g.scrollWidth>g.clientWidth+4&&g.children[i])g.scrollLeft=g.children[i].offsetLeft-g.offsetLeft}});LS.set('zoomed',Math.min(9,LS.get('zoomed',0)+1))},
  share(el){const k=el.dataset.k,id=el.dataset.id,o=k==='l'?LOOK[id]:P[id];if(!o)return;

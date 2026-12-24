@@ -1,7 +1,8 @@
 /* Full-screen photo viewer of the shop and the app. No libraries.
    Phone: swipe = next photo, two fingers or double tap = zoom, one finger = move, pull down = close.
    Computer: click = zoom, wheel = zoom, drag = move, arrow keys, Esc.
-   omcZoom({n, at, alt, src(i) => {mid, big}, t:{close,prev,next,zin,zout,hint}, done(i)}) */
+   omcZoom({n, at, alt, src(i) => {mid, big}, box(i) => [x,y,w,h], t:{close,prev,next,zin,zout,hint}, done(i)})
+   box = where the piece stands in its picture (0 to 1): the viewer opens with the whole piece as big as the screen allows */
 window.omcZoom=(()=>{
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches,lim=(v,a,b)=>Math.min(b,Math.max(a,v));
 const IC={x:'M6 6l12 12M18 6 6 18',l:'M14.5 5.5 8 12l6.5 6.5',r:'M9.5 5.5 16 12l-6.5 6.5',i:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M20.5 20.5 16 16M11 8v6M8 11h6',o:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M20.5 20.5 16 16M8 11h6'};
@@ -16,21 +17,24 @@ return function open(o){
  <div class="zm-f">${one?'<span></span>':`<div class="zm-nav"><button class="zm-b" data-z="l" aria-label="${esc(T.prev)}">${ic('l')}</button><span class="zm-n" aria-live="polite"></span><button class="zm-b" data-z="r" aria-label="${esc(T.next)}">${ic('r')}</button></div>`}<button class="zm-b zm-z" data-z="z"></button></div>`;
  document.body.append(el);document.documentElement.classList.add('zm-on');
  const q=s=>el.querySelector(s),stage=q('.zm-s'),track=q('.zm-t'),pages=[...el.querySelectorAll('.zm-p')];
- let i=lim(o.at|0,0,o.n-1),s=1,x=0,y=0,base=1,W=0,H=0,bakeT=0,dead=false;
+ let i=lim(o.at|0,0,o.n-1),s=1,x=0,y=0,base=1,W=0,H=0,cx=0,cy=0,bw=1,bh=1,bakeT=0,dead=false;
  /* s = zoom, x/y = shift from the middle, base = the zoom that is already in the picture's own size: after a movement the size is
     written into width and height, so that the phone draws the picture again at full sharpness instead of stretching it */
- const im=()=>pages[i].firstElementChild,size=()=>{const r=stage.getBoundingClientRect();W=Math.min(r.width,r.height*.75);H=W/.75;return r};
+ const im=()=>pages[i].firstElementChild,
+  geo=k=>{const r=stage.getBoundingClientRect(),b=o.box&&o.box(k)||[0,0,1,1],w=Math.min(r.width*(b[2]>.97?1:.94)/b[2],Math.max(r.height-136,r.height*.6)*.75/b[3]);return {r,w,h:w/.75,cx:(b[0]+b[2]/2-.5)*w,cy:(b[1]+b[3]/2-.5)*w/.75,bw:b[2],bh:b[3]}},
+  size=()=>{const g=geo(i);W=g.w;H=g.h;cx=g.cx;cy=g.cy;bw=g.bw;bh=g.bh;return g.r},
+  lay=k=>{const m=pages[k].firstElementChild;if(!m)return;const g=geo(k);m.style.transition='none';m.style.width=g.w+'px';m.style.height=g.h+'px';m.style.transform=`translate(-50%,-50%) translate(${-g.cx}px,${-g.cy}px)`};
  const top=()=>{const d=devicePixelRatio||1,m=im(),full=m&&m.naturalWidth||1440;return lim(full/(W*d)*2.2,2.5,5)},mid=()=>lim(top()*.62,2,3);
- function edge(k){const r=stage.getBoundingClientRect(),mx=Math.max(0,(W*s-r.width)/2),my=Math.max(0,(H*s-r.height)/2);if(k){x=lim(x,-mx,mx);y=lim(y,-my,my)}return {mx,my}}
- function draw(ani){const m=im();if(!m)return;m.style.transition=ani&&!RM?'transform .26s cubic-bezier(.2,.7,.1,1)':'none';m.style.transform=`translate(-50%,-50%) translate(${x}px,${y}px) scale(${s/base})`;
+ function edge(k){const r=stage.getBoundingClientRect(),mx=Math.max(0,(bw*W*s+32-r.width)/2),my=Math.max(0,(bh*H*s+120-r.height)/2);if(k){x=lim(x,-mx,mx);y=lim(y,-my,my)}return {mx,my}}
+ function draw(ani){const m=im();if(!m)return;m.style.transition=ani&&!RM?'transform .26s cubic-bezier(.2,.7,.1,1)':'none';m.style.transform=`translate(-50%,-50%) translate(${x-cx*s}px,${y-cy*s}px) scale(${s/base})`;
   clearTimeout(bakeT);bakeT=setTimeout(bake,ani&&!RM?280:140);ui()}
- function bake(){const m=im();if(!m||dead||pts.size)return;base=s;m.style.transition='none';m.style.width=W*s+'px';m.style.height=H*s+'px';m.style.transform=`translate(-50%,-50%) translate(${x}px,${y}px)`}
+ function bake(){const m=im();if(!m||dead||pts.size)return;base=s;m.style.transition='none';m.style.width=W*s+'px';m.style.height=H*s+'px';m.style.transform=`translate(-50%,-50%) translate(${x-cx*s}px,${y-cy*s}px)`}
  function ui(){const z=s>1.02,b=q('.zm-z');el.classList.toggle('in',z);if(b.dataset.on!==String(z)){b.dataset.on=z;b.innerHTML=ic(z?'o':'i');b.setAttribute('aria-label',z?T.zout:T.zin)}}
  function put(k,big){const p=pages[k];if(!p)return;let m=p.firstElementChild;
-  if(!m){m=new Image();m.alt=k===i?o.alt||'':'';m.draggable=false;m.decoding='async';m.style.width=W+'px';m.style.height=H+'px';m.style.transform='translate(-50%,-50%)';m.src=o.src(k).mid;p.append(m)}
+  if(!m){m=new Image();m.alt=k===i?o.alt||'':'';m.draggable=false;m.decoding='async';m.src=o.src(k).mid;p.append(m);lay(k)}
   if(big&&!m.dataset.big){const u=o.src(k).big;m.dataset.big=1;if(u&&u!==m.getAttribute('src')){const n=new Image();n.src=u;(n.decode?n.decode():new Promise((a,b)=>{n.onload=a;n.onerror=b})).then(()=>{if(!dead)m.src=u}).catch(()=>{})}}}
  function slide(dx,ani){track.style.transition=ani&&!RM?'transform .3s cubic-bezier(.2,.7,.1,1)':'none';track.style.transform=`translateX(calc(${-100*i}% + ${dx||0}px))`}
- function to(k,ani){k=lim(k,0,o.n-1);if(k!==i){const m=im();s=1;x=y=0;if(m){m.style.transition='none';m.style.width=W+'px';m.style.height=H+'px';m.style.transform='translate(-50%,-50%)';m.alt=''}i=k;base=1}
+ function to(k,ani){k=lim(k,0,o.n-1);if(k!==i){const m=im();s=1;x=y=0;if(m){lay(i);m.alt=''}i=k;base=1;size()}
   put(i);slide(0,ani);im().alt=o.alt||'';ui();const n=q('.zm-n');if(n){n.textContent=(i+1)+' / '+o.n;q('[data-z=l]').disabled=i===0;q('[data-z=r]').disabled=i===o.n-1}
   setTimeout(()=>{if(!dead){put(i,1);put(i+1);put(i-1)}},ani?320:60)}
  /* zoom so that the point (cx,cy) of the screen stays where it is */
@@ -68,7 +72,7 @@ return function open(o){
  function key(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}
   else if(e.key==='ArrowLeft')to(i-1,1);else if(e.key==='ArrowRight')to(i+1,1);else if(e.key==='+'||e.key==='='){if(s<=1.02)flip()}else if(e.key==='-'){if(s>1.02)flip()}
   else if(e.key==='Tab'){const f=[...el.querySelectorAll('button:not([disabled])')],a=f[0],z=f[f.length-1],c=document.activeElement;if(!f.includes(c)||e.shiftKey&&c===a||!e.shiftKey&&c===z){e.preventDefault();(e.shiftKey?z:a).focus()}}}
- function fit(){size();const m=im();s=1;x=y=0;base=1;pages.forEach(p=>{const k=p.firstElementChild;if(k){k.style.transition='none';k.style.width=W+'px';k.style.height=H+'px';k.style.transform='translate(-50%,-50%)'}});slide(0);if(m)ui()}
+ function fit(){size();const m=im();s=1;x=y=0;base=1;pages.forEach((p,k)=>lay(k));slide(0);if(m)ui()}
 
  /* the phone's Back button closes the viewer, not the page */
  let pushed=false;try{history.pushState({zm:1},'');pushed=true}catch(z){}

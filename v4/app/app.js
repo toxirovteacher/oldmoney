@@ -90,6 +90,9 @@ function detail(l){const p=P[l.pid],a=[p.models?modelName(p,l.v):colName(l.v)];i
 /* ---------- brands: the name as it stands on the piece's label (`brand` in store.js) ---------- */
 const bid=b=>b.toLowerCase().replace(/[^a-z0-9]+/g,'-'),bnm=b=>esc(b.replace(/'/g,'’')),BRANDS={};
 STORE.products.forEach(p=>{if(p.brand)(BRANDS[bid(p.brand)]=BRANDS[bid(p.brand)]||{name:p.brand,list:[]}).list.push(p)});
+/* the logo of a brand is a piece of the owner's own photo of the real label: img/brand-<id>.avif and .webp (400x258). A brand without a label photo shows its name. */
+const LBL=new Set(['club','d-ferro-uomo','varesi','mandelli','utes','mono-premium','enzo-marini']);
+const label=(k,eager)=>LBL.has(k)?`<picture><source type="image/avif" srcset="${R}img/brand-${k}.avif"><img src="${R}img/brand-${k}.webp" width="400" height="258" alt="${bnm(BRANDS[k].name)}" ${eager?'':'loading="lazy" '}decoding="async"></picture>`:bnm(BRANDS[k].name);
 const brandLn=p=>p.brand?`<p class="br"><a href="#/brand/${bid(p.brand)}">${bnm(p.brand)}</a></p>`:'';
 
 /* ---------- prices (the only place they are worked out) ---------- */
@@ -219,7 +222,7 @@ const av=(a,k)=>R+a[0].slice(0,-5)+'-'+k+'.avif';
 function img(id,sizes,alt,eager){const a=PHOTOS[id];if(!a)return `<span class="noph" role="img" aria-label="${esc(alt||'')}"></span>`;
  const im=`<img src="${R+(a[1]||a[0])}"${a[1]?` srcset="${R+a[1]} 400w, ${R+a[0]} 720w" sizes="${sizes}"`:''} width="720" height="960" alt="${esc(alt||'')}" ${eager?'fetchpriority="high"':'loading="lazy"'} decoding="async">`;
  return a[2]?`<picture><source type="image/avif" srcset="${av(a,'s')} 400w, ${av(a,'m')} 800w, ${av(a,'l')} ${a[2]}w" sizes="${sizes}">${im}</picture>`:im}
-const BIG='(min-width:520px) 520px, 100vw',MID='240px',SML='120px';
+const BIG='(min-width:520px) 520px, 100vw',FULL='(min-width:520px) 660px, 135vw',MID='240px',SML='120px';
 const IC={zoom:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.4-4.4M11 8.2v5.6M8.2 11h5.6"/>',home:'<path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/>',col:'<path d="M8.5 4 12 5.8 15.5 4l5 3-1.8 3.6-2.2-1V20h-9V9.6l-2.2 1L3.5 7z"/>',
  look:'<path d="M12 8.2V7a2 2 0 1 0-2-2"/><path d="M12 8.2 3.6 14.6A1.3 1.3 0 0 0 4.4 17h15.2a1.3 1.3 0 0 0 .8-2.4z"/>',
  save:'<path d="M6.5 4h11v16.5L12 16.6l-5.5 3.9z"/>',bag:'<path d="M5 8.5h14l-.9 11.5H5.9z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/>',
@@ -254,7 +257,7 @@ function vHome(){const L=LOOK[STORE.home&&STORE.home.look]||STORE.looks[0],H=STO
  ${LK?`${lcard(L,{cls:'hero',tag:1,go:1,noLine:1,sizes:BIG,eager:1})}
  <div class="sec-h"><h2>${t('looks')}</h2><a class="lnk" href="#/looks">${t('allLooks')}</a></div>
  <div class="rail">${rest.map(x=>lcard(x)).join('')}</div>`:''}
- ${Object.keys(BRANDS).length?`<div class="sec-h"><h2>${t('brands')}</h2></div><nav class="brs" aria-label="${t('brands')}">${Object.keys(BRANDS).sort((a,b)=>BRANDS[b].list.length-BRANDS[a].list.length).map(k=>`<a href="#/brand/${k}">${bnm(BRANDS[k].name)}</a>`).join('')}</nav>`:''}
+ ${Object.keys(BRANDS).length?`<div class="sec-h"><h2>${t('brands')}</h2></div><nav class="rail brs" aria-label="${t('brands')}">${Object.keys(BRANDS).sort((a,b)=>LBL.has(b)-LBL.has(a)||BRANDS[b].list.length-BRANDS[a].list.length).map(k=>`<a href="#/brand/${k}"${LBL.has(k)?'':' class="tx"'}>${label(k)}</a>`).join('')}</nav>`:''}
  <div class="sec-h"><h2>${t('col')}</h2><a class="lnk" href="#/catalog">${t('allN',{n:STORE.products.length})}</a></div>
  <div class="rail">${some.map(p=>pcard(p,{sizes:MID})).join('')}</div>
  ${LK?'':STORE.cats.map(c=>`<div class="sec-h"><h2>${esc(nm(c))}</h2><a class="lnk" href="#/catalog/${c.id}">${t('allN',{n:STORE.products.filter(p=>p.cat===c.id).length})}</a></div>
@@ -278,7 +281,7 @@ function hero(){const g=$('#hr-s');if(!g||g.dataset.on)return;g.dataset.on=1;cle
 /* the sale: two shelves, one for each price. They go away by themselves when the sale ends */
 const shelf=s=>STORE.products.filter(p=>priceOf(p,varOf(p).id).min===s&&saleOf(p));
 function vSale(){if(!SALE||!S.sale)return '';const a=[...new Set(STORE.products.map(saleOf))].filter(Boolean).sort((x,y)=>y-x);
- return `<div class="sec-h"><h2>${t('saleW')}</h2></div><div class="sls">${a.map((s,i)=>`<a class="sl" href="#/sale/${s}"><span class="sl-t"><b class="n">${num(s)}</b><small>${t('cur')}</small><em>${t(i?'lower':'upper')}</em></span>${cut(i?'3-06c':'1-24b','')}</a>`).join('')}</div>`}
+ return `<div class="sec-h"><h2>${t('saleW')}</h2></div><div class="sls">${a.map((s,i)=>`<a class="sl" href="#/sale/${s}"><span class="sl-t"><b class="n">${num(s)}</b><small>${t('cur')}</small><em>${t(i?'lower':'upper')}</em></span><span class="sl-p">${img(i?'3-06c-1':'1-24b-1',MID,'')}</span></a>`).join('')}</div>`}
 
 /* ---------- suggestions: worked out from the pieces themselves (what goes on top of what, which colours go together, the same kind, brand
    and price) and from what this phone has looked at, saved and put in the bag. Nothing is sent anywhere ---------- */
@@ -325,7 +328,7 @@ function vCatalog(cat){const c=STORE.cats.find(x=>x.id===cat),list=STORE.product
  <nav class="chips" aria-label="${t('col')}">${chip('',t('all'))}${STORE.cats.map(x=>chip(x.id,nm(x))).join('')}</nav><div class="pcs">${list.map(p=>pcard(p)).join('')}</div>`}
 
 const vShelf=s=>{const a=shelf(s);return hd('#/')+`<div class="ttl"><h1 class="h1 n">${num(s)} ${t('cur')}</h1><small class="n">${a.length}</small></div><div class="pcs">${a.map(p=>pcard(p)).join('')}</div>`};
-const vBrand=b=>hd('#/catalog')+`<div class="ttl"><h1 class="h1">${bnm(b.name)}</h1><small class="n">${b.list.length}</small></div><div class="pcs">${b.list.map(p=>pcard(p)).join('')}</div>`;
+const vBrand=b=>hd('#/catalog')+`${LBL.has(bid(b.name))?`<div class="blb">${label(bid(b.name),1)}</div>`:''}<div class="ttl"><h1 class="h1">${bnm(b.name)}</h1><small class="n">${b.list.length}</small></div><div class="pcs">${b.list.map(p=>pcard(p)).join('')}</div>`;
 
 const plain=s=>String(s||'').toLowerCase().replace(/['‘’`ʻʼ]/g,'').replace(/ё/g,'е');
 const LIKE={shim:'',kofta:'sviter',plash:'palto',krossovka:'poyabzal',tufli:'poyabzal',oyoq:'poyabzal',maika:'futbolka',mayka:'futbolka',zhilet:'jilet',кофта:'свитер',кроссовки:'обувь',туфли:'обувь',майка:'футболка',плащ:'пальто',пиджак:'пиджак'};
@@ -361,9 +364,11 @@ const photosOf=(p,v)=>p.rev&&p.rev[v]&&(S.sel[p.id]||{}).side?p.rev[v]:varOf(p,v
 const sideBox=p=>p.rev?`<div class="fld stk"><p class="lab">${t('side')}</p><div class="two" role="group" aria-label="${t('side')}">${[0,1].map(i=>`<button data-a="side" data-s="${i}" aria-pressed="${!!S.sel[p.id].side===!!i}">${t('side'+(i+1))}</button>`).join('')}</div></div>`:'';
 /* the two white pieces stand on light grey #D6D6D6: on a low screen the empty sides get the same grey */
 const GREY=/^(3-04b|4-03)-[124]$/;
-const under=id=>{const a=PHOTOS[id];if(!a||a[4])return '';const w=R+(a[1]||a[0]);return ` style="background:url(${w}) 50%/contain no-repeat${a[2]?`;background-image:image-set(url(${av(a,'s')}) type('image/avif'),url(${w}) type('image/webp'))`:''}"`};
+const under=id=>{const a=PHOTOS[id];if(!a||a[4])return '';const w=R+(a[1]||a[0]);return `;background-image:url(${w})${a[2]?`;background-image:image-set(url(${av(a,'s')}) type('image/avif'),url(${w}) type('image/webp'))`:''}`};
+/* where the piece stands in the picture, for the whole-piece view (FIT in photos.js); a picture that touches the upper and the lower edge is one on the man */
+const box=id=>((window.FIT||{})[id]||[120,120,760,760]).map(n=>n/1000),kindOf=id=>{const b=box(id),lo=b[1]+b[3]>.99;return (PHOTOS[id]||[])[4]?'fb':lo&&b[1]<.01?'man':lo?'foot':''},spot=id=>{const b=box(id);return `--x:${b[0]};--y:${b[1]};--bw:${b[2]};--bh:${b[3]}`};
 function gallery(p,v){const x=varOf(p,v),ph=photosOf(p,x.id),alt=nm(p)+(p.models?', '+nm(x.name):colName(x.id)?', '+colName(x.id):'');
- return `<div class="gal" id="gal">${ph.map((id,i)=>`<figure data-a="zoom" data-i="${i}"${under(id)}${GREY.test(id)?' class="gr"':(PHOTOS[id]||[])[4]?' class="fb"':''}>${img(id,BIG,i?alt+' ('+(i+1)+')':alt,i===0)}</figure>`).join('')}</div><button class="rb zb" data-a="zoom" aria-label="${t('zoom')}">${ic('zoom')}</button>${ph.length>1?`<div class="gdots" id="gdots" aria-hidden="true">${ph.map((y,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div>`:''}`}
+ return `<div class="gal" id="gal">${ph.map((id,i)=>`<figure data-a="zoom" data-i="${i}" style="${spot(id)}${under(id)}" class="${GREY.test(id)?'gr ':''}${kindOf(id)}">${img(id,FULL,i?alt+' ('+(i+1)+')':alt,i===0)}</figure>`).join('')}</div><button class="rb zb" data-a="zoom" aria-label="${t('zoom')}">${ic('zoom')}</button>`}
 /* the row of small pictures under the big one, on every product */
 function thumbs(p,v,at){const a=photosOf(p,varOf(p,v).id);return a.length>1?`<div class="ths" id="ths">${a.map((id,i)=>`<button data-a="view" data-i="${i}" aria-pressed="${i===at}" aria-label="${t('photo')} ${i+1}">${img(id,SML,'')}</button>`).join('')}</div>`:''}
 function buy(p){const s=selOf(p),vs=variants(p),v=varOf(p,s.v),some=sizesOf(p).some(z=>isOut(p.id,v.id,z));
@@ -448,6 +453,13 @@ function vNotify(p,v){const d=S.nt=S.nt&&S.nt.pid===p.id&&S.nt.v===v?S.nt:{pid:p
   <div class="bar"><button class="btn" type="submit">${t('ntSend')}</button></div></form>`}
 
 /* ---------- tab bar, drawing a screen ---------- */
+/* a mouse can pull the sideways rows too (laptop); a pull is not a click */
+addEventListener('pointerdown',e=>{const g=e.pointerType==='mouse'&&!e.button&&e.target.closest('.rail,.hr-s,.chips');if(!g)return;const x=e.clientX,l=g.scrollLeft;let on=0;
+ const mv=v=>{const d=v.clientX-x;if(!on&&Math.abs(d)<6)return;on=1;g.style.scrollSnapType='none';g.scrollLeft=l-d},
+ up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);if(!on)return;const w=g.clientWidth,h=g.classList.contains('hr-s');if(h)g.scrollTo({left:Math.round((g.scrollLeft+(g.scrollLeft>l?.35:-.35)*w)/w)*w,behavior:'smooth'});setTimeout(()=>{g.style.scrollSnapType=''},h?450:0);
+  const no=c=>{c.preventDefault();c.stopPropagation()};addEventListener('click',no,{capture:true,once:true});setTimeout(()=>removeEventListener('click',no,true),60)};
+ addEventListener('pointermove',mv);addEventListener('pointerup',up)});
+addEventListener('dragstart',e=>{if(e.target.closest&&e.target.closest('.rail,.hr-s,.chips'))e.preventDefault()});
 const TABS=['home','catalog','brand','sale','search','looks','saved','bag','orders'];
 function tabbar(pg){const cur=a=>a.includes(pg)?' aria-current="page"':'',it=(h,a,i,n,x)=>`<a href="${h}"${cur(a)}><span>${ic(i)}${x||''}</span><em>${n}</em></a>`;
  return `<nav class="tb" aria-label="${esc(STORE.name)}">${it('#/',['home','orders'],'home',t('home'))}${it('#/catalog',['catalog','brand','search','p','sale'],'look',t('col'))}${LK?it('#/looks',['looks','look'],'look',t('looks')):''}${it('#/saved',['saved'],'save',t('saved'))}${it('#/bag',['bag'],'bag',t('bag'),'<b data-count hidden></b>')}</nav>`}
@@ -517,7 +529,7 @@ async function send(){if(S.busy||!S.bag.length)return;const d=S.draft,ph=normPho
 /* ---------- what a tap does ---------- */
 const A={
  zoom(el){const p=P[parse().id],g=$('#gal');if(!p||!g||!window.omcZoom)return;const a=photosOf(p,selOf(p).v).filter(id=>PHOTOS[id]),m=$$('img',g),sharp=m.some(x=>/\.avif$/.test(x.currentSrc)),at=el.dataset.i==null?Math.round(g.scrollLeft/g.clientWidth):+el.dataset.i;cap('zoom',{id:p.id,photo:a[at]});
-  omcZoom({n:a.length,at,alt:nm(p),t:{close:t('close'),prev:t('zPrev'),next:t('zNext'),zin:t('zoom'),zout:t('zOut'),hint:LS.get('zoomed',0)<2?t('zHint'):''},
+  omcZoom({n:a.length,at,alt:nm(p),box:i=>(PHOTOS[a[i]]||[])[4]?[0,0,1,1]:box(a[i]),t:{close:t('close'),prev:t('zPrev'),next:t('zNext'),zin:t('zoom'),zout:t('zOut'),hint:LS.get('zoomed',0)<2?t('zHint'):''},
    src:k=>{const q=PHOTOS[a[k]];return sharp&&q[2]?{mid:m[k]&&m[k].complete&&m[k].currentSrc||av(q,'l'),big:av(q,q[3]?'x':'l')}:{mid:R+q[0]}},
    done:i=>{g.scrollLeft=i*g.clientWidth}});LS.set('zoomed',Math.min(9,LS.get('zoomed',0)+1))},
  back(el){if(moved&&history.length>1)history.back();else go(el.dataset.to||'#/')},
