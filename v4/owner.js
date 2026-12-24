@@ -3,7 +3,7 @@
    server and are read with the owner's code, which is kept only in this tab (sessionStorage), never in a file.
    Every piece of customer text (name, address, comment, item lines) is escaped before it is shown.
    Big screen (the shop's 27-inch): the queue on the left, the open order in the middle, the customer on the right.
-   Keys: Up/Down choose an order, Enter does the next step, / search, P print, N open the new order, Z undo, 1-4 tabs.
+   Keys: Up/Down choose an order, Enter does the next step, / search, P print, N open the new order, Z undo, 1-5 tabs.
    Two looks share everything but the order screen: "a" is the panel (queue, order, customer), "c" is the board
    (one column per status, the open order in a side panel). The switch is in the header; ?look=panel|board sets it. */
 (function(){
@@ -43,7 +43,7 @@ const ONE_T=oneCat?uq(oneCat.uz):'O‘lchamsiz';
 const sizeUnknown=it=>{const p=P[it.pid];return hasSizes(p)&&!p.sizes.map(String).includes(String(it.s))};
 
 /* ---------- state ---------- */
-let code='',tab='orders',D={orders:null,stock:null,notify:null},ok=true,timer=0,busy=false,known=null,last={},fresh={},hold=0,drawn=0,pushed=false,listY=0;
+let code='',tab='orders',D={orders:null,stock:null,notify:null,sale:null},ok=true,timer=0,busy=false,known=null,last={},fresh={},hold=0,drawn=0,pushed=false,listY=0;
 /* unseen: orders that arrived while the page was open and nobody has opened yet. shown: the order drawn now.
    wr, wAt: a change is being saved / when the last one finished, so an older answer from the server is not drawn over it. */
 let unseen={},undo=null,stAt=0,shown=null,dirty=false,wr=0,wAt=0,base='',ringT=0,rings=0,flashT=0,blocked=false,alertH='',snd=true;
@@ -128,7 +128,7 @@ function chrome(){const nn=(D.orders||[]).filter(o=>o.status==='new').length,nw=
  base=(nn?'('+nn+') ':'')+NAME+' · Admin';if(!flashT)document.title=base;
  $('#tools').hidden=false;const l=$('#live');$('.dot',l).className='dot '+(ok?'on':'off');$('span',l).textContent=ok?'Jonli · har 3 soniyada':'Aloqa yo‘q, qayta urinilmoqda';
  /* written only when something changed, so a focused tab keeps its focus */
- const nav=$('#tabs'),h=[['orders','Buyurtmalar',nn,'bag'],['stock','Qoldiq',0,'box'],['wait','Kutayotganlar',nw,'bell'],['today','Bugun',0,'chart']].map(x=>`<button role="tab" data-a="tab" data-t="${x[0]}" aria-selected="${tab===x[0]}">${ic(x[3],22)}<span>${x[1]}</span>${x[2]?`<i>${x[2]}</i>`:''}</button>`).join('');
+ const nav=$('#tabs'),h=[['orders','Buyurtmalar',nn,'bag'],['stock','Qoldiq',0,'box'],['wait','Kutayotganlar',nw,'bell'],['prices','Narxlar',0,'cash'],['today','Bugun',0,'chart']].map(x=>`<button role="tab" data-a="tab" data-t="${x[0]}" aria-selected="${tab===x[0]}">${ic(x[3],22)}<span>${x[1]}</span>${x[2]?`<i>${x[2]}</i>`:''}</button>`).join('');
  nav.hidden=false;if(h!==navH){navH=h;nav.innerHTML=h}
  const lh='<span>Ko‘rinish</span>'+[['a','Panel'],['c','Doska']].map(x=>`<button data-a="look" data-l="${x[0]}" aria-pressed="${look===x[0]}">${x[1]}</button>`).join('');if(lh!==lookH){lookH=lh;$('#look').innerHTML=lh}
  const sb=$('#snd'),t=snd?(blocked?'Ovozni yoqish uchun bosing':'Ovoz yoqilgan'):'Ovoz o‘chirilgan',sh=`${ic('volume')}<span class="lg">${t}</span><span class="sh">Ovoz</span><i class="dot ${snd&&!blocked?'on':'off'}"></i>`;
@@ -166,7 +166,7 @@ function item(it){const p=P[it.pid],v=it.cv||'',un=sizeUnknown(it),bits=[it.m,it
 function detail(o){const its=o.items||[],nx=nextOf(o),reg=regOf(o),tg=tgPhone(o.phone),n=its.reduce((a,it)=>a+(+it.q||1),0);
  const others=(D.orders||[]).filter(x=>x.id!==o.id&&sameWho(x,o)).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,5);
  const names=a=>[...new Set(a.map(it=>String(it.n||pName(it.pid))))].join(', ');
- const unk=its.filter(sizeUnknown),ask=its.filter(it=>{const p=P[it.pid];return p&&(!p.price||p.priceTo||(p.ask&&p.ask.includes(it.cv)))});
+ const unk=its.filter(sizeUnknown),ask=its.filter(it=>{const p=P[it.pid];return p&&!/\d/.test(String(it.p||''))});
  const sure=S.sure===o.id;
  const nxb=nx?`data-a="st" data-id="${esc(o.id)}" data-s="${nx[1]}">${nx[0]}</button>`:'';
  const ini=String(o.name||'').trim().split(/\s+/).slice(0,2).map(w=>Array.from(w)[0]||'').join('').toUpperCase();
@@ -274,6 +274,18 @@ function waitBody(){const list=D.notify||[];
    <p class="ok">${n.status==='told'?'Xabar berilgan':ready?'<b>Hozir bor: '+q+' dona. Mijozga xabar bering</b>':'Hali tugagan'}</p>
    ${n.status==='waiting'?`<button class="btn sm${ready?'':' ghost'}" data-a="told" data-id="${esc(n.id)}">Xabar berildi</button>`:''}</div></div>`}).join('')}</div>`}
 
+/* ---------- Prices: the sale and its switch. The original prices live in store.js; the switch only says which ones the shop shows ---------- */
+const SALE=STORE.sale||null,saleP=p=>SALE?(SALE.pid&&SALE.pid[p.id])||(SALE.by&&SALE.by[p.cat])||0:0;
+const fullP=(p,v)=>p.ask&&p.ask.includes(v)?0:(p.pc&&p.pc[v])||p.price||0;
+const som=n=>n?num(n)+' so‘m':'<i class="nop">aniq emas</i>';
+function pricesBody(){if(!SALE)return empty('Chegirma sozlanmagan');const on=D.sale,cats=STORE.cats||[],q=[];
+ const by={};cats.forEach(c=>{const s=SALE.by&&SALE.by[c.id];if(s)(by[s]=by[s]||[]).push(uq(c.uz).toLowerCase())});
+ const card=on==null?`<section class="sale"><div><h2>Chegirma</h2><p>Yuklanmoqda…</p></div></section>`:`<section class="sale${on?' on':''}"><div><h2>${on?'Chegirma yoqilgan':'Chegirma o‘chirilgan'}</h2><p>${on?Object.keys(by).sort((a,b)=>b-a).map(s=>`<b>${num(+s)} so‘m</b>: ${esc(by[s].join(', '))}`).join('<br>')+'<br>Eski narx yonida chizib ko‘rsatiladi.':'Do‘konda asl narxlar ko‘rinyapti.'}</p></div>
+  <button class="btn${on?' ghost':''}" data-a="sale">${S.sureS?'Aniqmi? Yana bosing':on?'Chegirmani tugatish':'Chegirmani yoqish'}</button></section>`;
+ return card+`<table class="prc"><thead><tr><th>Mahsulot</th><th>Asl narxi</th><th>Chegirma narxi</th><th>Hozir do‘konda</th></tr></thead>${cats.map(c=>{const a=(STORE.products||[]).filter(p=>p.cat===c.id);return a.length?`<tbody><tr class="gh"><th colspan="4">${esc(uq(c.uz))}</th></tr>${a.map(p=>{const vs=vOrder(p),g=[];
+  vs.forEach(v=>{const f=fullP(p,v),x=g.find(y=>y.f===f);if(x)x.v.push(v);else g.push({f,v:[v]})});
+  return g.map(x=>{const s=saleP(p),low=s&&(!x.f||s<x.f)?s:0,now=on&&low?low:x.f;return `<tr><td><span class="vw"><span class="it-ph">${thumb(p.id,x.v[0])}</span><span>${bn(p.id)}<b>${esc(pName(p.id))}</b>${g.length>1?`<small>${esc(x.v.map(v=>vName(v,p.id)).join(', '))}</small>`:''}</span></span></td><td>${som(x.f)}</td><td>${low?som(low):'chegirmasiz'}</td><td><b>${now?som(now):'Narxi so‘raladi'}</b></td></tr>`}).join('')}).join('')}</tbody>`:''}).join('')}</table>`}
+
 /* ---------- Today ---------- */
 function todayBody(){const all=D.orders||[],live=all.filter(o=>o.status!=='cancelled'),os=live.filter(o=>isToday(o.created_at)),sum=os.reduce((a,o)=>a+sumOf(o),0),outN=(D.stock||[]).filter(r=>r.qty<=0).length;
  const kp=[[os.length,'bugungi buyurtma'],[num(sum),'so‘m, bugungi savdo'],[os.length?num(sum/os.length):'0','so‘m, o‘rtacha buyurtma'],[outN,'o‘lcham tugagan'],[waiting().length,'mijoz kutmoqda']];
@@ -289,8 +301,8 @@ function todayBody(){const all=D.orders||[],live=all.filter(o=>o.status!=='cance
  <p class="note">Mijoz sayti: <a class="lnk" href="${esc(shop)}" target="_blank" rel="noopener">${esc(shop.replace(/^https?:\/\//,''))}</a></p>`}
 
 /* ---------- draw and poll ---------- */
-const bar=()=>tab==='orders'?ordersBar():tab==='stock'?stockBar():`<div class="tb">${title(tab==='wait'?'Kutayotganlar':'Bugun')}</div>`;
-const body=()=>tab==='orders'?ordersBody():tab==='stock'?stockBody():tab==='wait'?waitBody():todayBody();
+const bar=()=>tab==='orders'?ordersBar():tab==='stock'?stockBar():`<div class="tb">${title(tab==='wait'?'Kutayotganlar':tab==='prices'?'Narxlar':'Bugun')}</div>`;
+const body=()=>tab==='orders'?ordersBody():tab==='stock'?stockBody():tab==='wait'?waitBody():tab==='prices'?pricesBody():todayBody();
 const foot=()=>`<footer class="qf"><p class="note">Namoyish sahifasi. ${esc(NAME)} do‘konining rasmiy tizimi emas.</p></footer>`;
 function keyOf(e){if(!e||!app.contains(e))return null;if(e.id)return '#'+CSS.escape(e.id);const d=e.dataset;if(!d.a)return null;
  return `[data-a="${d.a}"]`+['id','t','f','s','k','pid','v','z','d'].filter(k=>d[k]!=null).map(k=>`[data-${k}="${CSS.escape(d[k])}"]`).join('')}
@@ -305,15 +317,15 @@ function draw(part){const a=document.activeElement,k=keyOf(a),sc={},was=shown,cl
  const c2=$$('.cl',app);if(c2.length===cl.length)c2.forEach((e,i)=>{e.scrollTop=cl[i]});if(cx&&$('#cols',app))$('#cols',app).scrollLeft=cx;
  if(k&&!part){const e=$(k,app);if(e&&!e.disabled)e.focus({preventScroll:true})}}
 function poll(force){if(busy&&!force)return;busy=true;clearTimeout(timer);const t0=Date.now();let soon=false;
- Promise.all([rpc('owner_orders',{p_key:code}),rpc('owner_stock',{p_key:code}),rpc('owner_notify',{p_key:code})]).then(r=>{
+ Promise.all([rpc('owner_orders',{p_key:code}),rpc('owner_stock',{p_key:code}),rpc('owner_notify',{p_key:code}),rpc('site',{}).catch(()=>null)]).then(r=>{
   /* this answer was asked for before the last change was saved: it is out of date, ask again */
   if(wr>0||t0<wAt){soon=true;return}
-  ok=true;const jo=JSON.stringify(r[0]),js=JSON.stringify(r[1]),jn=JSON.stringify(r[2]),ch=jo!==last.orders||js!==last.stock||jn!==last.notify;
+  ok=true;const jo=JSON.stringify(r[0]),js=JSON.stringify(r[1]),jn=JSON.stringify(r[2]),sl=r[3]&&typeof r[3].sale==='boolean'?r[3].sale:D.sale,ch=jo!==last.orders||js!==last.stock||jn!==last.notify||sl!==D.sale;
   fresh={};let came=0;if(known)(r[0]||[]).forEach(o=>{if(!known[o.id]){fresh[o.id]=1;if(o.status==='new'){unseen[o.id]=1;came++}}});
   Object.keys(unseen).forEach(id=>{const o=(r[0]||[]).find(x=>x.id===id);if(!o||o.status!=='new')delete unseen[id]});
   const nW=(r[2]||[]).filter(n=>n.status==='waiting').length,oW=waiting().length,first=!known;
   known={};(r[0]||[]).forEach(o=>{known[o.id]=1});
-  D.orders=r[0]||[];D.stock=fillStock(r[1]||[]);D.notify=r[2]||[];last.orders=jo;last.stock=js;last.notify=jn;
+  D.orders=r[0]||[];D.stock=fillStock(r[1]||[]);D.notify=r[2]||[];D.sale=sl;last.orders=jo;last.stock=js;last.notify=jn;
   if(came){if(navigator.vibrate)try{navigator.vibrate([120,60,120])}catch(e){}ringStart()}
   else if(!first&&nW>oW){if(navigator.vibrate)try{navigator.vibrate(80)}catch(e){}chime(true);toast('Yangi «Kelganda xabar bering» so‘rovi')}
   alertDraw(came);
@@ -323,7 +335,7 @@ function poll(force){if(busy&&!force)return;busy=true;clearTimeout(timer);const 
   if(!(dirty||Date.now()-drawn>30000)||Date.now()<=hold)chrome();else if(inStock){dirty=false;if($('table.stk',app))patchStock();chrome()}else draw(typing)})
  .catch(e=>{if(e.message==='forbidden'){try{sessionStorage.removeItem(OKEY)}catch(x){}code='';gate('Kod noto‘g‘ri.');return}ok=false;if(!D.orders){D={orders:[],stock:null,notify:[]};draw()}else chrome()})
  .then(()=>{busy=false;if(code)timer=setTimeout(poll,soon?(wr>0?1000:250):document.hidden?8000:3000)})}
-function start(){known=null;last={};unseen={};undo=null;D={orders:null,stock:null,notify:null};app.innerHTML='';poll(true)}
+function start(){known=null;last={};unseen={};undo=null;D={orders:null,stock:null,notify:null,sale:null};app.innerHTML='';poll(true)}
 
 /* ---------- the door: the owner's code ---------- */
 function readCode(){const m=/[#&]k=([A-Za-z0-9]{6,40})/.exec(location.hash);if(m){try{sessionStorage.setItem(OKEY,m[1])}catch(e){}history.replaceState(null,'',location.pathname);return m[1]}try{return sessionStorage.getItem(OKEY)||''}catch(e){return ''}}
@@ -358,6 +370,9 @@ const A={
   if(s!=='cancelled'&&Date.now()-stAt<500)return;
   setStatus(o,s)},
  undo(){const u=undo;undo=null;$('#toast').hidden=true;const o=u&&byId(u.id);if(o)setStatus(o,u.prev,true)},
+ /* the sale: asks for a second tap, then every open app changes its prices within half a minute */
+ sale(){if(D.sale==null)return;if(!S.sureS){S.sureS=true;hold=Date.now()+4000;draw();setTimeout(()=>{if(S.sureS){S.sureS=false;if(tab==='prices')draw()}},4000);return}
+  S.sureS=false;hold=0;const to=!D.sale;D.sale=to;draw();wrpc('owner_set_sale',{p_key:code,p_on:to}).then(()=>toast(to?'Chegirma yoqildi':'Chegirma tugadi, asl narxlar qaytdi')).catch(()=>{D.sale=!to;draw();toast('Saqlanmadi, qayta urining')})},
  sound(){snd=!snd;try{localStorage.setItem(SKEY,snd?'1':'0')}catch(e){}blocked=false;chrome();if(snd)chime()},
  copy(el){const o=byId(el.dataset.id);if(!o)return;copy(el.dataset.k==='phone'?String(o.phone):el.dataset.k==='addr'?String(o.address||''):botText(o))},
  print(){window.print()},
@@ -379,7 +394,7 @@ document.addEventListener('keydown',e=>{unlock();if(!code||!D.orders)return;cons
   return}
  if(e.ctrlKey||e.metaKey||e.altKey)return;
  if(e.key==='/'||c==='Slash'||c==='NumpadDivide'){const f=$(tab==='stock'?'#sq':'#q',app);if(f){e.preventDefault();f.focus();f.select()}return}
- const dg=/^(Digit|Numpad)([1-4])$/.exec(c);if(dg){e.preventDefault();go(['orders','stock','wait','today'][dg[2]-1]);return}
+ const dg=/^(Digit|Numpad)([1-5])$/.exec(c);if(dg){e.preventDefault();go(['orders','stock','wait','prices','today'][dg[2]-1]);return}
  if(c==='KeyN'){if(unseenList().length){e.preventDefault();A.seenew()}return}
  if(c==='KeyZ'){if(undo){e.preventDefault();A.undo()}return}
  if(tab!=='orders'||!wide())return;

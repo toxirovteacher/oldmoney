@@ -4,7 +4,7 @@
 (function(){
 'use strict';
 const STORE=window.STORE,PHOTOS=window.PHOTOS||{},API=STORE.server||null,F=STORE.facts;
-const LOGO=window.LOGO||{},LFULL=(LOGO.full&&LOGO.full[0])||'img/eff7b035de.svg',LWORD=(LOGO.word&&LOGO.word[0])||'img/df51b73b11.svg';
+const LFULL='img/logo-gold.svg',LWORD='img/logo-gold.svg'; /* the owner's own logo; on parchment it is drawn in ink with a CSS filter */
 const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const app=$('#app'),ov=$('#ov'),sheet=$('#sheet');
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -17,7 +17,7 @@ const T={uz:{
  seeCol:'Kolleksiyani ko‘rish',allLooks:'Barcha obrazlar',all:'Hammasi',allN:'Hammasini ko‘rish · {n}',
  add:'Qo‘shish',addBag:'Savatga qo‘shish',addLook:'Butun obrazni savatga qo‘shish',more:'Batafsil',
  size:'O‘lcham',color:'Rang',model:'Turi',dontKnow:'Bilmayman',helpSize:'do‘kon aniqlaydi',
- dkHint:'Do‘kon qo‘ng‘iroq qilib, o‘lchamni tanlashga yordam beradi.',szDemo:'O‘lchamlar namuna uchun. Aniq o‘lchamni do‘kon aytadi.',
+ dkHint:'Do‘kon qo‘ng‘iroq qilib, o‘lchamni tanlashga yordam beradi.',wasP:'Oldingi narxi',szDemo:'O‘lchamingiz borligini do‘kon qo‘ng‘iroqda tasdiqlaydi.',
  pickSize:'O‘lchamni tanlang yoki «Bilmayman»ni bosing.',out:'Tugagan',notify:'Kelganda xabar berish',askTg:'Telegramda so‘rash',
  save:'Saqlash',savedOne:'Saqlangan',share:'Ulashish',copied:'Havola nusxalandi',inLooks:'Shu obrazlarda',order:'Buyurtma berish',sendOrder:'Buyurtmani yuborish',sending:'Yuborilmoqda…',
  name:'Ismingiz',phone:'Telefon',delivery:'Yetkazib berish',pickup:'Olib ketish',address:'Manzil',comment:'Izoh',optional:'ixtiyoriy',
@@ -38,7 +38,7 @@ const T={uz:{
  seeCol:'Смотреть коллекцию',allLooks:'Все образы',all:'Все',allN:'Смотреть все · {n}',
  add:'Добавить',addBag:'В корзину',addLook:'Весь образ в корзину',more:'Подробнее',
  size:'Размер',color:'Цвет',model:'Вариант',dontKnow:'Не знаю',helpSize:'уточнит магазин',
- dkHint:'Бутик позвонит и поможет подобрать размер.',szDemo:'Размеры показаны для примера. Точный размер скажет бутик.',
+ dkHint:'Бутик позвонит и поможет подобрать размер.',wasP:'Прежняя цена',szDemo:'Наличие вашего размера бутик подтвердит по телефону.',
  pickSize:'Выберите размер или нажмите «Не знаю».',out:'Нет в наличии',notify:'Сообщить о поступлении',askTg:'Спросить в Telegram',
  save:'В избранное',savedOne:'В избранном',share:'Поделиться',copied:'Ссылка скопирована',inLooks:'В этих образах',order:'Оформить заказ',sendOrder:'Отправить заказ',sending:'Отправляем…',
  name:'Ваше имя',phone:'Телефон',delivery:'Доставка',pickup:'Самовывоз',address:'Адрес',comment:'Комментарий',optional:'необязательно',
@@ -63,7 +63,7 @@ const LS={get(k,d){try{const v=localStorage.getItem(KEY+k);return v==null?d:JSON
 const P={};STORE.products.forEach(p=>P[p.id]=p);
 const LOOK={};STORE.looks.forEach(l=>LOOK[l.id]=l);
 const COL=STORE.colors;
-const S={lang:LS.get('lang',null),bag:[],saved:[],sizes:LS.get('sizes',{})||{},orders:[],draft:null,pend:null,stock:{},sel:{},seen:{},sheet:null,opener:null,tk:0,busy:false};
+const S={lang:LS.get('lang',null),bag:[],saved:[],sizes:LS.get('sizes',{})||{},orders:[],draft:null,pend:null,stock:{},sale:LS.get('sale',!!(STORE.sale&&STORE.sale.on)),sel:{},seen:{},sheet:null,opener:null,tk:0,busy:false};
 if(S.lang!=='uz'&&S.lang!=='ru')S.lang=/^ru/i.test(navigator.language||'')?'ru':'uz';
 
 /* ---------- small helpers ---------- */
@@ -97,7 +97,12 @@ const brandLn=p=>p.brand?`<p class="br"><a href="#/brand/${bid(p.brand)}">${bnm(
 
 /* ---------- prices (the only place they are worked out) ---------- */
 const num=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,NB);
-function priceOf(p,v){if(v&&p.ask&&p.ask.includes(v))return {min:0,max:0,ask:1};const m=p.models&&p.models.find(x=>x.id===v);if(m&&m.price)return {min:m.price,max:m.price};
+/* fullPrice: the original price. priceOf: what the piece costs now; in a sale `was` is the original price, crossed out next to it. The same rules as in app/app.js */
+const SALE=STORE.sale||null;
+const saleOf=p=>SALE&&S.sale?(SALE.pid&&SALE.pid[p.id])||(SALE.by&&SALE.by[p.cat])||0:0;
+function priceOf(p,v){const f=fullPrice(p,v),s=saleOf(p);if(!s||(!f.ask&&f.max<=s))return f;return f.ask?{min:s,max:s}:{min:s,max:s,was:f}}
+const was=(r,q)=>r.was?` <s class="was"><span class="vh">${t('wasP')}: </span>${r.was.min===r.was.max?num(r.was.min*(q||1)):num(r.was.min*(q||1))+' – '+num(r.was.max*(q||1))}</s>`:'';
+function fullPrice(p,v){if(v&&p.ask&&p.ask.includes(v))return {min:0,max:0,ask:1};const m=p.models&&p.models.find(x=>x.id===v);if(m&&m.price)return {min:m.price,max:m.price};
  if(p.pc){const a=p.colors.map(c=>p.pc[c]||p.price);return v?{min:p.pc[v]||p.price,max:p.pc[v]||p.price}:{min:Math.min(...a),max:Math.max(...a)}} /* pc: a colour with its own price */
  return p.price?{min:p.price,max:p.priceTo||p.price}:{min:0,max:0,ask:1}} /* no price given: the shop is asked, never 0 so'm */
 function fmt(r){if(r.ask)return r.max?fmt({min:r.min,max:r.max})+' + '+t('askP').toLowerCase():t('askP');
@@ -132,6 +137,10 @@ async function loadStock(){if(!API)return;
  try{const r=await fetch(rpc('stock_all'),{method:'POST',headers:hdr(),body:'{}'});if(!r.ok)return;const rows=await r.json();if(!Array.isArray(rows))return;
   const m={};rows.forEach(x=>{if(x&&P[x.pid])m[skey(x.pid,x.color,x.size)]=Math.max(0,Number(x.qty)|0)});
   const ch=JSON.stringify(m)!==JSON.stringify(S.stock);S.stock=m;if(ch)stockChanged()}catch(e){}}
+/* is the sale on? The switch of the owner page decides */
+async function loadSite(){if(!API||!STORE.sale)return;
+ try{const r=await fetch(rpc('site'),{method:'POST',headers:hdr(),body:'{}'});if(!r.ok)return;const x=await r.json();if(!x||typeof x.sale!=='boolean')return;
+  LS.set('sale',x.sale);if(x.sale!==S.sale){S.sale=x.sale;stockChanged()}}catch(e){}}
 function stockChanged(){const r=parse();if(r.page==='p'&&P[r.id]){drawBuy(P[r.id])}else if(r.page!=='orders')render({keep:true});if(S.sheet&&S.sheet.view==='bag')drawSheet()}
 
 /* ---------- bag, saved, sizes ---------- */
@@ -160,7 +169,7 @@ const saveBtn=(p,txt)=>{const on=S.saved.includes(p.id);return `<button class="s
 function tile(p){const out=prodOut(p);
  return `<article class="tile"><div class="tile-ph">${img(firstPhoto(p),SZ.grid,'')}</div>
  <div class="tile-i"><div class="tile-h">${brandLn(p)}<h3 class="tile-n"><a href="#/p/${p.id}">${esc(nm(p))}</a></h3></div>${saveBtn(p)}
- <p class="tile-p">${out?t('out'):fmt(priceOf(p))}</p>${p.colors&&p.colors.length>1?`<p class="sws" role="img" aria-label="${esc(t('colors')+': '+p.colors.map(colName).join(', '))}">${p.colors.map(c=>`<i style="background:${COL[c].hex}"></i>`).join('')}</p>`:''}</div></article>`}
+ <p class="tile-p">${out?t('out'):fmt(priceOf(p))+was(priceOf(p))}</p>${p.colors&&p.colors.length>1?`<p class="sws" role="img" aria-label="${esc(t('colors')+': '+p.colors.map(colName).join(', '))}">${p.colors.map(c=>`<i style="background:${COL[c].hex}"></i>`).join('')}</p>`:''}</div></article>`}
 const grid=a=>`<div class="grid">${a.map(tile).join('')}</div>`;
 const shareBtn=(k,id)=>`<button class="tlink shr" data-a="share" data-k="${k}" data-id="${id}">${ic('share')}<span>${t('share')}</span></button>`;
 const lookCard=L=>`<a class="lk" href="#/look/${L.id}"><span class="arch">${img(L.img,SZ.rail,nm(L))}</span><span class="lk-n">${esc(nm(L))}</span><span class="lk-p">${fmt(lookTotal(L))}</span></a>`;
@@ -180,7 +189,7 @@ function vHome(){const L=LOOK[STORE.home&&STORE.home.look]||STORE.looks[0],H=STO
  const byImg=id=>{const l=STORE.looks.find(x=>x.img===id);return l?nm(l):''};
  return `<section class="hero"><h1 class="vh">${esc(STORE.name)}</h1>
   <div class="hero-ph">${HERO.map((id,i)=>img(id,'(min-width:900px) max(34vw,80vh), max(100vw,80vh)',byImg(id),i===0)).join('')}</div>
-  <div class="hero-in"><img class="logo-full" src="${LFULL}" alt="${esc(STORE.name)}" width="601" height="128"><p class="hero-place">${esc(nm(F.place))}</p>
+  <div class="hero-in"><img class="logo-full" src="${LFULL}" alt="${esc(STORE.name)}" width="486" height="118"><p class="hero-place">${esc(nm(F.place))}</p>
    <div class="hero-act"><a class="btn light" href="#/catalog">${t('seeCol')}</a><a class="tlink" href="#/visit">${t('visit')}</a></div></div></section>
  ${LK?`<section class="sec" aria-labelledby="h-looks"><div class="wrap sec-h"><h2 class="h2" id="h-looks">${t('looks')}</h2><a class="tlink" href="#/looks">${t('allLooks')}</a></div>
   <div class="rail">${STORE.looks.map(lookCard).join('')}</div></section>
@@ -191,7 +200,7 @@ function vHome(){const L=LOOK[STORE.home&&STORE.home.look]||STORE.looks[0],H=STO
   ${grid(four)}<p class="wrap center"><a class="btn" href="#/catalog">${t('allN',{n:STORE.products.length})}</a></p></section>
  <section class="visit" id="visit" aria-labelledby="h-visit"><div class="wrap visit-in${shop?'':' solo'}">
   ${shop?`<div class="arch visit-ph">${img(shop,'(min-width:900px) 420px, 80vw',STORE.name+', '+nm(F.place))}</div>`:''}
-  <div class="visit-t"><img class="logo-full sm" src="${LFULL}" alt="" width="601" height="128" loading="lazy"><h2 class="h2" id="h-visit">${t('visit')}</h2>
+  <div class="visit-t"><img class="logo-full sm" src="${LFULL}" alt="" width="486" height="118" loading="lazy"><h2 class="h2" id="h-visit">${t('visit')}</h2>
    <p class="visit-a">${esc(nm(F.addr))}</p><a class="visit-tel" href="tel:${F.tel}">${F.telShow}</a>
    <div class="visit-act"><a class="btn light" href="https://t.me/${F.tg}" target="_blank" rel="noopener">${t('askTg')}</a><a class="tlink" href="https://instagram.com/${F.ig}" target="_blank" rel="noopener">Instagram: @${F.ig}</a></div></div></div></section>`}
 
@@ -217,7 +226,7 @@ function gallery(p,v){const x=varOf(p,v),alt=nm(p)+(p.models?', '+nm(x.name):col
  const l=photosOf(p,x.id),wide=l.length>1&&l.length%2?l.length-1:-1; /* laptop, two columns: an odd last picture takes the whole row */
  return `<div class="gal n${l.length}">${l.map((id,i)=>`<figure data-a="zoom" data-i="${i}"${i===wide?` class="wd${/^(3-04b|4-03)-/.test(id)?' gr':''}"`:''}>${img(id,'(min-width:900px) 34vw, 100vw',i?alt+' ('+(i+1)+')':alt,i===0)}<button class="zb" data-a="zoom" data-i="${i}" aria-label="${t('zoom')}">${ic('zoom')}</button></figure>`).join('')}</div>`}
 function buy(p){const s=selOf(p),vs=variants(p),v=varOf(p,s.v),all=varOut(p,v.id),some=sizesOf(p).some(z=>isOut(p.id,v.id,z));
- let h=`<p class="pp-p">${fmt(priceOf(p,v.id))}</p>`+sideBox(p);
+ let h=`<p class="pp-p">${fmt(priceOf(p,v.id))}${was(priceOf(p,v.id))}</p>`+sideBox(p);
  if(p.models)h+=`<div class="fld"><p class="fld-l">${t('model')}: <b>${esc(nm(v.name))}</b></p><div class="mds" role="group" aria-label="${t('model')}">${vs.map(x=>`<button class="md${varOut(p,x.id)?' off':''}" data-a="pv" data-v="${x.id}" aria-pressed="${x.id===v.id}" aria-label="${esc(nm(x.name)+(varOut(p,x.id)?': '+t('out'):''))}">${img(x.photos[0],SZ.thumb,'')}</button>`).join('')}</div></div>`;
  else if(vs.length)h+=`<div class="fld"><p class="fld-l">${t('color')}: <b>${esc(colName(v.id))}</b></p><div class="sws big" role="group" aria-label="${t('color')}">${vs.map(x=>`<button class="sw${varOut(p,x.id)?' off':''}" data-a="pv" data-v="${x.id}" aria-pressed="${x.id===v.id}" aria-label="${esc(colName(x.id)+(varOut(p,x.id)?': '+t('out'):''))}"><i style="background:${x.hex}"></i></button>`).join('')}</div></div>`;
  if(!noSize(p))h+=`<div class="fld"><p class="fld-l">${t('size')}</p>${chips(p,v.id,s.size,'psz')}<p class="hint">${s.size===ASK?t('dkHint'):STORE.demoSizes?t('szDemo'):''}</p></div>`;
@@ -266,7 +275,7 @@ function chrome(r){const pg=r.page==='visit'?'home':r.page,cur=(a,b)=>a.includes
  $('#ft').innerHTML=`<div class="wrap ft-in"><nav class="ft-n" aria-label="${esc(STORE.name)}"><a href="#/catalog">${t('col')}</a>${LK?`<a href="#/looks">${t('looks')}</a>`:''}<a href="#/saved">${t('saved')}</a><a href="#/orders">${t('orders')}</a></nav>
   <div class="ft-c"><a href="tel:${F.tel}">${F.telShow}</a><a href="https://t.me/${F.tg}" target="_blank" rel="noopener">Telegram</a><a href="https://instagram.com/${F.ig}" target="_blank" rel="noopener">Instagram</a></div>
   <div class="ft-a"><p>${esc(nm(F.addr))}</p>${lang}</div></div>
-  <a class="ft-logo" href="#/" aria-label="${esc(STORE.name)}"><img class="logo-word" src="${LWORD}" alt="" width="904" height="79" loading="lazy"></a>`;
+  <a class="ft-logo" href="#/" aria-label="${esc(STORE.name)}"><img class="logo-word" src="${LWORD}" alt="" width="486" height="118" loading="lazy"></a>`;
  $('#skip').textContent=t('skip');$('#demotag').textContent=t('demo');document.documentElement.lang=S.lang;document.body.dataset.page=pg;counts();onScroll()}
 function onScroll(){document.body.classList.toggle('on-hero',document.body.dataset.page==='home'&&scrollY<innerHeight-120)}
 
@@ -298,7 +307,7 @@ function shBag(){if(!S.bag.length)return head(t('bag'))+`<div class="sh-b">${emp
  const bad=S.bag.some(short);
  return head(t('bag'))+`<div class="sh-b">${bad||S.sheet.d.sold?`<p class="err" role="alert">${t('eSold')}</p>`:''}<ul class="bl">${S.bag.map(l=>{const p=P[l.pid],k=esc(lkey(l));
   return `<li><a class="bl-ph" href="#/p/${p.id}/${l.v}">${img(firstPhoto(p,l.v),SZ.thumb,'')}</a>
-   <div class="bl-t"><p class="bl-1"><a href="#/p/${p.id}/${l.v}">${esc(nm(p))}</a><b>${fmt(lineSum(l))}</b></p><small>${esc(detail(l))}</small>${short(l)?`<small class="err">${t('out')}</small>`:''}
+   <div class="bl-t"><p class="bl-1"><a href="#/p/${p.id}/${l.v}">${esc(nm(p))}</a><b>${fmt(lineSum(l))}${was(priceOf(p,l.v),l.qty)}</b></p><small>${esc(detail(l))}</small>${short(l)?`<small class="err">${t('out')}</small>`:''}
     <p class="bl-3"><span class="qty" role="group" aria-label="${t('qty')}"><button data-a="qty" data-k="${k}" data-d="-1" aria-label="${t('less')}"${l.qty<2?' disabled':''}>${ic('minus')}</button><span>${l.qty}</span><button data-a="qty" data-k="${k}" data-d="1" aria-label="${t('plus')}"${l.qty>19?' disabled':''}>${ic('plus')}</button></span><button class="tlink" data-a="rm" data-k="${k}">${t('remove')}</button></p></div></li>`}).join('')}</ul></div>
   <footer class="sh-f">${totalRow(S.bag)}<button class="btn full" data-a="toorder"${bad?' disabled':''}>${t('order')}</button></footer>`}
 function shOrder(){const d=S.draft,del=d.method!=='pickup';
@@ -440,10 +449,10 @@ document.addEventListener('keydown',e=>{if(!S.sheet)return;if(e.key==='Escape'){
 addEventListener('hashchange',()=>{pos[curHash]=scrollY;curHash=location.hash;closeSheet(1);render();app.focus({preventScroll:true})});
 let tick=false;addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(()=>{tick=false;onScroll()})}},{passive:true});
 addEventListener('resize',onScroll);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){loadStock();if(parse().page==='orders')refreshOrders()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){loadStock();loadSite();if(parse().page==='orders')refreshOrders()}});
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 
-render();loadStock();setInterval(()=>{if(!document.hidden)loadStock()},30000);
+render();loadStock();loadSite();setInterval(()=>{if(!document.hidden){loadStock();loadSite()}},30000);
 /* weak internet: sw.js keeps the shop's own files; after a few seconds it also gets the small catalogue photos (not when the phone asks to save data) */
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{const c=navigator.connection;
  if(r.active&&!(c&&c.saveData))setTimeout(()=>{const sharp=[...document.images].some(m=>/\.avif$/.test(m.currentSrc));r.active.postMessage({warm:[...new Set(Object.keys(PHOTOS).filter(k=>/-1$/.test(k)).map(k=>sharp&&PHOTOS[k][2]?av(PHOTOS[k],'s'):PHOTOS[k][1]))]})},4000)}).catch(()=>{})});

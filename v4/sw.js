@@ -1,7 +1,7 @@
 /* Old Money Club: keeps the shop open on weak internet.
    It only keeps the shop's own files (page, script, styles, data, photos, fonts).
    It never handles the owner page, orders or any database call. */
-const V='omc-v4-6',SCOPE=new URL(self.registration.scope).pathname;
+const V='omc-v4-7',SCOPE=new URL(self.registration.scope).pathname;
 const CORE=/\.(?:html|js|css|webmanifest)$/,KEEP=/\.(?:webp|avif|svg|png|woff2)$/,BIG=/-x\.avif$/; /* BIG: the zoom copies are never kept, they would fill the phone */
 const own=s=>/\/owner\.[a-z]+(?:[?#]|$)/.test(s||'');
 const put=(e,q,r)=>{if(r&&r.status===200&&r.type==='basic'){const c=r.clone(),w=caches.open(V).then(k=>k.put(q,c)).catch(()=>{});try{e.waitUntil(w)}catch(x){}}return r};

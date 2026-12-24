@@ -1,11 +1,16 @@
 window.STORE={id:'oldmoney',name:'Old Money Club',word:'OLD MONEY',ref:'OM',server:{u:"https://tykflgxejfptzwlyumgk.supabase.co",k:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR5a2ZsZ3hlamZwdHp3bHl1bWdrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NzYwNTMsImV4cCI6MjExMTQ1MjA1M30.HN2Camrcl1kIKAot174CHO6dwMDqLAe6YaTB8EDcKDs",p:'om'},dbPrefix:'om',demoSizes:true,
+/* the sale (24 Dec 2026): coats, jackets, pidjaks, dvoyka and shoes 800 000, everything else 400 000. A price in `products` is always the
+   original one; it stands crossed out next to the sale price and comes back by itself when the sale ends. The switch is on the owner page
+   (tab "Narxlar", saved on the server); `on` is only what a phone shows before the server has answered.
+   by: sale price of a category. pid: a piece with its own sale price. */
+sale:{on:true,by:{outer:800000,shoes:800000,kardigan:400000,knit:400000,tee:400000},pid:{'m2-07':800000}},
 facts:{tg:'oldmoneyclbandijon',ig:'oldmoneyclb.andijon',tel:'+998993333326',telShow:'+998 99 333 33 26',
  addr:{uz:"Andijon, Bananza kafesi yonida, shahar hokimiyati to'g'risida",ru:'Андижан, рядом с кафе Bananza, напротив хокимията города'},
  place:{uz:'Andijondagi butik',ru:'Бутик в Андижане'}},
 tagline:{uz:'Oddiy emas — darajali uslub',ru:'Не обычный, а статусный стиль'},
 
 /* The Day 1 collection (December 2026). Product id "m1-01" is model 1-01 of the shop's Google Sheet, photos are named after the sheet code.
-   Not here, waiting for the price: 1-03 and 1-10a. `ask`: colours whose price is not known yet, the shop is asked.
+   `ask`: colours whose original price is not known yet (in a sale they show the sale price only).
    sizes are an example until the shop gives real counts (demoSizes). looks is empty: the "Obrazlar" screens hide themselves until a look is added. */
 cats:[{id:'outer',uz:'Ustki kiyim',ru:'Верхняя одежда'},{id:'kardigan',uz:'Kardiganlar',ru:'Кардиганы'},{id:'knit',uz:'Trikotaj',ru:'Трикотаж'},{id:'tee',uz:'Futbolkalar',ru:'Футболки'},{id:'shoes',uz:'Poyabzal',ru:'Обувь'}],
 sizeGroups:[{id:'top',uz:'Ustki kiyim',ru:'Верх',list:["S","M","L","XL","2XL","3XL"]},{id:'eu',uz:'Raqamli o\'lcham',ru:'Размер цифрой',list:["46","48","50","52","54","56","58"]},{id:'shoes',uz:'Poyabzal o\'lchami',ru:'Размер обуви',list:["40","41","42","43","44"]}],
@@ -46,10 +51,11 @@ products:[
 {"id":"m1-06","cat":"outer","uz":"Ikki bortli pidjak, yo'l-yo'l","ru":"Двубортный пиджак в полоску","price":1350000,"sizes":["S","M","L","XL","2XL","3XL"],"colors":["brown"],"ph":{"brown":["1-06-1","1-06-4","1-06-b","1-06-2"]},"brand":"CLUB"},
 {"id":"m1-04","cat":"outer","uz":"Pidjak","ru":"Пиджак","sizes":["S","M","L","XL","2XL","3XL"],"colors":["brown"],"ph":{"brown":["1-04-1","1-04-4","1-04-b","1-04-2"]},"brand":"MONO PREMIUM"},
 {"id":"m1-02","cat":"outer","uz":"Jilet","ru":"Жилет","price":850000,"sizes":["S","M","L","XL","2XL","3XL"],"colors":["steel","brown","navy"],"ph":{"steel":["1-02a-1","1-02a-2","1-02a-4"],"brown":["1-02b-1","1-02b-2","1-02b-4"],"navy":["1-02c-1","1-02c-2","1-02c-4"]}},
+{"id":"m1-03","cat":"outer","uz":"Dvoyka, jilet","ru":"Двойка, жилет","price":1300000,"sizes":["S","M","L","XL","2XL","3XL"],"colors":["lightgrey"],"ph":{"lightgrey":["1-03-1","1-03-4","1-03-2"]}},
 {"id":"m1-07","cat":"outer","uz":"Bomber","ru":"Бомбер","price":1500000,"sizes":["S","M","L","XL","2XL","3XL"],"colors":["navy"],"ph":{"navy":["1-07-1","1-07-2","1-07-4"]}},
 {"id":"m1-08","cat":"outer","uz":"Vetrovka","ru":"Ветровка","price":1200000,"sizes":["S","M","L","XL","2XL","3XL"],"colors":["navy","brown"],"ph":{"navy":["1-08a-1","1-08a-2","1-08a-4"],"brown":["1-08b-1","1-08b-2","1-08b-4"]}},
 {"id":"m1-09","cat":"outer","uz":"Cho'ntakli vetrovka","ru":"Ветровка с карманами","price":1200000,"sizes":["S","M","L","XL","2XL","3XL"],"colors":["khaki","navy"],"ph":{"khaki":["1-09a-1","1-09a-2","1-09a-4"],"navy":["1-09b-1","1-09b-2","1-09b-4"]}},
-{"id":"m1-10","cat":"outer","uz":"To'rt cho'ntakli jaket","ru":"Жакет с четырьмя карманами","price":1250000,"sizes":["S","M","L","XL","2XL","3XL"],"colors":["darkbrown"],"ph":{"darkbrown":["1-10b-1","1-10b-4","1-10b-b","1-10b-2"]},"brand":"VARESI"},
+{"id":"m1-10","cat":"outer","uz":"To'rt cho'ntakli jaket","ru":"Жакет с четырьмя карманами","price":1250000,"ask":["navy"],"sizes":["S","M","L","XL","2XL","3XL"],"colors":["darkbrown","navy"],"ph":{"darkbrown":["1-10b-1","1-10b-4","1-10b-b","1-10b-2"],"navy":["1-10a-1","1-10a-4","1-10a-2"]},"brand":"VARESI"},
 {"id":"m1-13","cat":"outer","uz":"Zamsha kurtka","ru":"Замшевая куртка","price":1495000,"sizes":["S","M","L","XL","2XL","3XL"],"colors":["brown"],"ph":{"brown":["1-13-1","1-13-2","1-13-4"]}},
 {"id":"m1-11","cat":"outer","uz":"Stegan kurtka","ru":"Стёганая куртка","price":1600000,"sizes":["52"],"colors":["navy"],"ph":{"navy":["1-11-1","1-11-4","1-11-b","1-11-2"]},"brand":"D'ferro Uomo"},
 {"id":"m1-12","cat":"outer","uz":"Kurtka","ru":"Куртка","price":1600000,"sizes":["52"],"colors":["beige"],"ph":{"beige":["1-12-1","1-12-2","1-12-4"]}},
@@ -77,4 +83,6 @@ products:[
 {"id":"m4-04","cat":"tee","uz":"Futbolka","ru":"Футболка","price":400000,"sizes":["S","M","L","XL","2XL","3XL"],"colors":["beige"],"ph":{"beige":["4-04-1","4-04-2","4-04-4"]}},
 {"id":"m5-01","cat":"shoes","uz":"Slip-on poyabzal","ru":"Слипоны","price":1600000,"brand":"Enzo Marini","sizes":["40","41","42","43","44"],"colors":["navy","black"],"ph":{"navy":["5-01a-1","5-01a-2","5-01a-3","5-01a-4","5-01a-5","5-01a-6","5-01a-7","5-01a-8","5-01a-9"],"black":["5-01b-1","5-01b-2","5-01b-3","5-01b-4","5-01b-5","5-01b-6","5-01b-7","5-01b-8","5-01b-9"]}}],
 looks:[],
-home:{hero:['hero-1','hero-2','hero-3'],app:{img:'hero-app',pid:'m1-01',v:'tan'},moving:['m1-26','m1-25','m1-19','m3-07','m1-21','m2-06','m1-24','m1-01']}};
+home:{hero:['hero-1','hero-2','hero-3'],app:{img:'hero-app',pid:'m1-01',v:'tan'},
+ /* the app's first screen: piece, colour, name of the transparent picture (img/cut-<name>) */
+ slides:[['m1-26','brown','1-26a'],['m1-01','tan','1-01b'],['m3-01','beige','3-01a'],['m1-25','brown','1-25b'],['m1-24','brown','1-24b']],moving:['m1-26','m1-25','m1-19','m3-07','m1-21','m2-06','m1-24','m1-01']}};

@@ -40,7 +40,7 @@ b,strong{font-weight:600}
 /* header: a wine bar with the gold logo. A side menu in look A on a big screen */
 .hd{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;padding:0 var(--pad);background:var(--deep);color:#DDD2CE}
 .hd-logo{display:flex;align-items:center;flex:none;min-height:56px}
-.logo-line{height:15px;width:auto}
+.logo-line{height:30px;width:auto}
 .logo-two{display:none}
 .hd-sub{font:600 .6875rem/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#CDBF9A;white-space:nowrap}
 .hd-sub span{display:none}
@@ -463,3 +463,12 @@ td.c .w{display:block;margin-top:2px;font-size:.75rem;font-weight:600;line-heigh
 }
 /* the brand over the name of a piece */
 .brn{display:block;font-size:.8em;font-weight:600;letter-spacing:.04em;line-height:1.3;color:#5A1A26}
+
+/* ---------- Narxlar: the sale switch and the price list ---------- */
+.sale{display:flex;align-items:center;justify-content:space-between;gap:24px;margin:0 0 18px;padding:20px 24px;border-radius:14px;background:#fff;border:1px solid #E3DDD6}
+.sale.on{background:#38141b;border-color:#38141b;color:#fff}.sale h2{margin:0 0 6px;font-size:1.25em}.sale p{margin:0;line-height:1.55}
+.sale .btn{flex:none;width:auto;min-width:230px}.sale.on .btn{background:#E6D9B4;border-color:#E6D9B4;color:#38141b}
+.prc{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden}.prc th,.prc td{padding:9px 16px;text-align:left;border-bottom:1px solid #EFEAE4;vertical-align:middle}
+.prc thead th{font-size:.85em;color:#6B5F58;font-weight:600}.prc .gh th{background:#F6F2EA;font-weight:700}.prc td{font-variant-numeric:tabular-nums;white-space:nowrap}.prc td:first-child{white-space:normal}
+.prc .vw{display:flex;align-items:center;gap:12px}.prc .it-ph{flex:none;width:44px;height:58px;border-radius:8px;overflow:hidden;background:#F6F2EA}.prc .it-ph img{width:100%;height:100%;object-fit:cover}.prc small{display:block;color:#6B5F58}.prc .nop{font-style:normal;color:#A3241B}
+@media (max-width:999px){.sale{flex-direction:column;align-items:stretch;gap:14px;margin:0 12px 14px;padding:16px}.sale .btn{min-width:0;width:100%}.prc{font-size:14px}.prc th,.prc td{padding:8px 8px}.prc thead th:nth-child(3),.prc td:nth-child(3){display:none}.prc .it-ph{width:36px;height:48px}}
