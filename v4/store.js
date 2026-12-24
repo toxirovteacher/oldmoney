@@ -81,7 +81,7 @@ products:[
 {"id":"m4-02","cat":"tee","uz":"Baza futbolka","ru":"Базовая футболка","price":420000,"brand":"CLUB","sizes":["S","M","L","XL","2XL","3XL"],"colors":["navy","grey","darkbrown"],"ph":{"navy":["4-02a-1","4-02a-2","4-02a-5"],"grey":["4-02b-1","4-02b-2","4-02b-5"],"darkbrown":["4-02c-1","4-02c-2","4-02c-5"]}},
 {"id":"m4-03","cat":"tee","uz":"Paxta va modal futbolka","ru":"Футболка из хлопка и модала","price":500000,"brand":"Bebe Reverdy","sizes":["S","M","L","XL","2XL","3XL"],"colors":["white"],"ph":{"white":["4-03-1","4-03-2","4-03-4"]}},
 {"id":"m4-04","cat":"tee","uz":"Futbolka","ru":"Футболка","price":400000,"sizes":["S","M","L","XL","2XL","3XL"],"colors":["beige"],"ph":{"beige":["4-04-1","4-04-2","4-04-4"]}},
-{"id":"m5-01","cat":"shoes","uz":"Slip-on poyabzal","ru":"Слипоны","price":1600000,"brand":"Enzo Marini","sizes":["40","41","42","43","44"],"colors":["navy","black"],"ph":{"navy":["5-01a-1","5-01a-2","5-01a-3","5-01a-4","5-01a-5","5-01a-6","5-01a-7","5-01a-8","5-01a-9"],"black":["5-01b-1","5-01b-2","5-01b-3","5-01b-4","5-01b-5","5-01b-6","5-01b-7","5-01b-8","5-01b-9"]}}],
+{"id":"m5-01","cat":"shoes","uz":"Slip-on poyabzal","ru":"Слипоны","price":1600000,"brand":"Enzo Marini","sizes":["40","41","42","43","44"],"colors":["navy","black"],"ph":{"navy":["5-01a-1","5-01a-2","5-01a-3","5-01a-9"],"black":["5-01b-1","5-01b-2","5-01b-3","5-01b-9"]}}],
 looks:[],
 home:{hero:['hero-1','hero-2','hero-3'],app:{img:'hero-app',pid:'m1-01',v:'tan'},
  /* the app's first screen: piece, colour, name of the transparent picture (img/cut-<name>) */
