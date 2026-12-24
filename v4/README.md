@@ -18,10 +18,10 @@ Plain HTML, CSS and JavaScript. No libraries, no build step. Open `index.html`.
 | `v4.css` | The whole look. Tokens are at the top (Ashton Bespoke) |
 | `v4.js` | Pages, bag, order form, my orders, saved, languages |
 | `store.js` | The shop's data: the Day 1 and Day 2 products (Dec 2026), prices, facts, server. `m1-01` is model 1-01 of the Google Sheet |
-| `photos.js` | Photo map: `PHOTOS[id] = [webp 720x960, webp 400x533, width of the sharp page copy, width of the zoom copy, 1 = a picture that fills the frame]`, and `FIT[id] = [x, y, width, height]`: where the piece stands in its picture, in thousandths |
-| `img/` | The photos named in `photos.js` and the hidden photos named in `hidden-closeups.json`. Every photo has `<sheet code>-<n>.webp` and `-s.webp` for old phones, and sharp AVIF copies for all others: `-s` 400, `-m` 800, `-l` 1440 (product page), `-x` 1752 (zoom). `<code>-in` is the open coat with its lining. `<code>-b` is the real brand label of a Day 1 piece (hidden since 24 Dec). `cut-<code>` are the pieces without a background for the first screen, `share.jpg` the picture of the link, `qr.svg` the code on a laptop, `logo-gold.svg` and `logo-ink.svg` the shop's real logo. The files, plus the two logos. Day 1: front, back, detail, worn. Day 2 coats: front, worn, label, worn open, worn from behind, back, close-ups. Side 2 of a two-sided coat: `<code>-s2-<n>` |
+| `photos.js` | Photo map: `PHOTOS[id] = [webp 720x960, webp 400x533, width of the sharp page copy, width of the zoom copy, 1 = a picture that fills the frame]`, and `FIT[id] = [x, y, width, height, 1]`: where the piece stands in its picture, in thousandths; the last 1 = there is a full picture `-z` |
+| `img/` | The photos named in `photos.js` and the hidden photos named in `hidden-closeups.json`. Every photo has `<sheet code>-<n>.webp` and `-s.webp` for old phones, and sharp AVIF copies for all others: `-s` 400, `-m` 800, `-l` 1440 (product page), `-x` 1752 (product page on very fine screens), `-z` the full picture for the zoom: twice as big (3504 for the whole frame), cut to the piece (`FIT` and 12 thousandths around it, `omcCut` in `zoom.js`). `<code>-in` is the open coat with its lining. `<code>-b` is the real brand label of a Day 1 piece (hidden since 24 Dec). `cut-<code>` are the pieces without a background for the first screen (`-l` for big phones, `-s` a 5 KB copy that shows at once), `share.jpg` the picture of the link, `qr.svg` the code on a laptop, `logo-gold.svg` and `logo-ink.svg` the shop's real logo. The files, plus the two logos. Day 1: front, back, detail, worn. Day 2 coats: front, worn, label, worn open, worn from behind, back, close-ups. Side 2 of a two-sided coat: `<code>-s2-<n>` |
 | `fonts/` | Cormorant Garamond 500/600 and Inter Tight 400/500 (Latin + Cyrillic) |
-| `zoom.js`, `zoom.css` | The full-screen photo viewer of the shop and the app: swipe, two fingers, double tap, wheel, arrow keys |
+| `zoom.js`, `zoom.css` | The full-screen photo viewer of the shop and the app: swipe, two fingers, double tap, wheel, arrow keys. The light picture is there at once, the full one comes by itself and is asked for again (1, 2, 4, 8 seconds, and when the phone is online again). The zoom ends at the real size of the full picture, so nothing is ever stretched. `zoom.js` also asks again for every other picture of the page that did not arrive |
 | `owner.html`, `owner.css`, `owner.js` | The owner page, rebuilt for v4 with two looks |
 
 ## A product in `store.js`
@@ -67,7 +67,7 @@ The shop can be put on a phone's home screen and then opens like an app, with no
 - Opening screen: `#launch` in `index.html`. It shows the two-line logo only when the shop is opened from the home screen icon, for 0.7 to 3 seconds.
 - `sw.js`: keeps the shop open on weak internet.
   - Page, script, styles and data: the newest copy from the network; the kept copy if the network is down or slower than 3 seconds.
-  - Photos and logo: the kept copy at once, refreshed behind it. With no network the small copy of a photo is shown. The zoom copies (`-x`) are never kept. A photo saved again under the same file name reaches a phone from its second view.
+  - Photos and logo: the kept copy at once, refreshed behind it. With no network the small copy of a photo is shown. The full pictures (`-x`, `-z`) are never kept. A photo saved again under the same file name reaches a phone from its second view.
   - Fonts: kept copy only.
   - A few seconds after opening, the small catalogue photos (the front picture of every colour) are kept in the background. Not on a phone set to save data.
   - It never handles `owner.*`, anything the owner page asks for, orders, or any database call. An order always needs the network.
@@ -110,7 +110,7 @@ Keys (read by key position, so they work in the Russian layout too):
 | Enter | the next step of the open order |
 | Z | put the last step back (also the "Qaytarish" button in the toast, 7 seconds) |
 | / | search |
-| P | print the open order |
+| P | print the open order. Next to every piece stands its BILLZ barcode (Code 128) |
 | N | open the new order |
 | 1 to 5 | the five tabs |
 | In the stock table | arrows move between cells, Enter saves and goes down, + and - change by one, Esc cancels |
@@ -122,4 +122,6 @@ Other rules:
 - It refreshes every 3 seconds. A save waits at most 15 seconds for an answer.
 - All customer text is escaped before it is shown.
 - Checked with 186 automated checks (both looks at 1920 and 2560, laptop, phone, keys, the new-order band, the stock table, print) against a local copy of the database rules, not the real database.
+- **BILLZ barcodes:** the table `om_billz` (piece, colour, size, barcode, article, sure), read with the owner's code through `om_owner_codes`. Nobody else can read it, and the numbers are not in this repository. An empty size = the model has one code for all sizes. `sure = false` prints "Yorliq bilan solishtiring". A new piece needs its rows in this table.
+- **Barcode scanner:** it types like a keyboard. When the owner page is in front instead of BILLZ, `scan()` keeps the keys back, so no tab changes and no order moves on by mistake, and the page says which piece was scanned.
 - When the owner picks one look, the other can be removed: the panel is `ordersBody()` and `body.la` in the CSS, the board is `boardBody()`, `moveBoard()` and `body.lc`.
