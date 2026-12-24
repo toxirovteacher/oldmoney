@@ -90,9 +90,6 @@ function detail(l){const p=P[l.pid],a=[p.models?modelName(p,l.v):colName(l.v)];i
 /* ---------- brands: the name as it stands on the piece's label (`brand` in store.js) ---------- */
 const bid=b=>b.toLowerCase().replace(/[^a-z0-9]+/g,'-'),bnm=b=>esc(b.replace(/'/g,'’')),BRANDS={};
 STORE.products.forEach(p=>{if(p.brand)(BRANDS[bid(p.brand)]=BRANDS[bid(p.brand)]||{name:p.brand,list:[]}).list.push(p)});
-/* the logo of a brand is a piece of the owner's own photo of the real label: img/brand-<id>.avif and .webp (400x258). A brand without a label photo shows its name. */
-const LBL=new Set(['club','d-ferro-uomo','varesi','mandelli','utes','mono-premium','enzo-marini']);
-const label=(k,eager)=>LBL.has(k)?`<picture><source type="image/avif" srcset="${R}img/brand-${k}.avif"><img src="${R}img/brand-${k}.webp" width="400" height="258" alt="${bnm(BRANDS[k].name)}" ${eager?'':'loading="lazy" '}decoding="async"></picture>`:bnm(BRANDS[k].name);
 const brandLn=p=>p.brand?`<p class="br"><a href="#/brand/${bid(p.brand)}">${bnm(p.brand)}</a></p>`:'';
 
 /* ---------- prices (the only place they are worked out) ---------- */
@@ -257,7 +254,7 @@ function vHome(){const L=LOOK[STORE.home&&STORE.home.look]||STORE.looks[0],H=STO
  ${LK?`${lcard(L,{cls:'hero',tag:1,go:1,noLine:1,sizes:BIG,eager:1})}
  <div class="sec-h"><h2>${t('looks')}</h2><a class="lnk" href="#/looks">${t('allLooks')}</a></div>
  <div class="rail">${rest.map(x=>lcard(x)).join('')}</div>`:''}
- ${Object.keys(BRANDS).length?`<div class="sec-h"><h2>${t('brands')}</h2></div><nav class="rail brs" aria-label="${t('brands')}">${Object.keys(BRANDS).sort((a,b)=>LBL.has(b)-LBL.has(a)||BRANDS[b].list.length-BRANDS[a].list.length).map(k=>`<a href="#/brand/${k}"${LBL.has(k)?'':' class="tx"'}>${label(k)}</a>`).join('')}</nav>`:''}
+ ${Object.keys(BRANDS).length?`<div class="sec-h"><h2>${t('brands')}</h2></div><nav class="rail brs" aria-label="${t('brands')}">${Object.keys(BRANDS).sort((a,b)=>BRANDS[b].list.length-BRANDS[a].list.length).map(k=>`<a href="#/brand/${k}">${bnm(BRANDS[k].name)}</a>`).join('')}</nav>`:''}
  <div class="sec-h"><h2>${t('col')}</h2><a class="lnk" href="#/catalog">${t('allN',{n:STORE.products.length})}</a></div>
  <div class="rail">${some.map(p=>pcard(p,{sizes:MID})).join('')}</div>
  ${LK?'':STORE.cats.map(c=>`<div class="sec-h"><h2>${esc(nm(c))}</h2><a class="lnk" href="#/catalog/${c.id}">${t('allN',{n:STORE.products.filter(p=>p.cat===c.id).length})}</a></div>
@@ -328,7 +325,7 @@ function vCatalog(cat){const c=STORE.cats.find(x=>x.id===cat),list=STORE.product
  <nav class="chips" aria-label="${t('col')}">${chip('',t('all'))}${STORE.cats.map(x=>chip(x.id,nm(x))).join('')}</nav><div class="pcs">${list.map(p=>pcard(p)).join('')}</div>`}
 
 const vShelf=s=>{const a=shelf(s);return hd('#/')+`<div class="ttl"><h1 class="h1 n">${num(s)} ${t('cur')}</h1><small class="n">${a.length}</small></div><div class="pcs">${a.map(p=>pcard(p)).join('')}</div>`};
-const vBrand=b=>hd('#/catalog')+`${LBL.has(bid(b.name))?`<div class="blb">${label(bid(b.name),1)}</div>`:''}<div class="ttl"><h1 class="h1">${bnm(b.name)}</h1><small class="n">${b.list.length}</small></div><div class="pcs">${b.list.map(p=>pcard(p)).join('')}</div>`;
+const vBrand=b=>hd('#/catalog')+`<div class="ttl"><h1 class="h1">${bnm(b.name)}</h1><small class="n">${b.list.length}</small></div><div class="pcs">${b.list.map(p=>pcard(p)).join('')}</div>`;
 
 const plain=s=>String(s||'').toLowerCase().replace(/['‘’`ʻʼ]/g,'').replace(/ё/g,'е');
 const LIKE={shim:'',kofta:'sviter',plash:'palto',krossovka:'poyabzal',tufli:'poyabzal',oyoq:'poyabzal',maika:'futbolka',mayka:'futbolka',zhilet:'jilet',кофта:'свитер',кроссовки:'обувь',туфли:'обувь',майка:'футболка',плащ:'пальто',пиджак:'пиджак'};
