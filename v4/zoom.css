@@ -7,7 +7,13 @@
 .zm.in .zm-s{cursor:grab}.zm.in .zm-s:active{cursor:grabbing}
 .zm-t{position:absolute;inset:0}
 .zm-p{position:absolute;top:0;width:100%;height:100%;overflow:hidden}
-.zm-p img{position:absolute;left:50%;top:50%;max-width:none;height:auto;object-fit:contain;pointer-events:none}
+.zm-i{position:absolute;left:50%;top:50%;background:center/100% 100% no-repeat;pointer-events:none}
+.zm-i img{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none}
+.zm-i .hi{opacity:0;transition:opacity .25s}.zm-i .hi.on{opacity:1}
+/* the full picture is on its way */
+.zm-l{position:absolute;left:0;bottom:0;width:48px;height:48px;opacity:0;transition:opacity .2s;pointer-events:none!important}.zm.ld .zm-l{opacity:1;transition-delay:.4s}
+.zm-l::before{content:"";position:absolute;inset:13px;border-radius:50%;border:2px solid #dcd7cf;border-top-color:#38141b;animation:zml .9s linear infinite}
+@keyframes zml{to{transform:rotate(1turn)}}
 .zm-b{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.86);color:inherit;border:0;padding:0;cursor:pointer}
 .zm-b:disabled{opacity:.28;cursor:default}
 .zm-b:focus-visible{outline:2px solid #38141b;outline-offset:2px}
@@ -22,4 +28,4 @@
 .zm.used .zm-h{display:none}
 @keyframes zmh{0%,100%{opacity:0}12%,80%{opacity:1}}
 @media (hover:hover) and (pointer:fine){.zm-h{display:none}.zm-b:hover:not(:disabled){background:#f1efec}}
-@media (prefers-reduced-motion:reduce){.zm,.zm-h{transition:none}}
+@media (prefers-reduced-motion:reduce){.zm,.zm-h,.zm-i .hi{transition:none}.zm-l::before{animation-duration:2.4s}}

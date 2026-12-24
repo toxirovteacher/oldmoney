@@ -218,7 +218,7 @@ function lookLine(L){const a=OCC.filter(k=>(L.occ||[]).includes(k));if(!a.length
 const av=(a,k)=>R+a[0].slice(0,-5)+'-'+k+'.avif';
 function img(id,sizes,alt,eager){const a=PHOTOS[id];if(!a)return `<span class="noph" role="img" aria-label="${esc(alt||'')}"></span>`;
  const im=`<img src="${R+(a[1]||a[0])}"${a[1]?` srcset="${R+a[1]} 400w, ${R+a[0]} 720w" sizes="${sizes}"`:''} width="720" height="960" alt="${esc(alt||'')}" ${eager?'fetchpriority="high"':'loading="lazy"'} decoding="async">`;
- return a[2]?`<picture><source type="image/avif" srcset="${av(a,'s')} 400w, ${av(a,'m')} 800w, ${av(a,'l')} ${a[2]}w" sizes="${sizes}">${im}</picture>`:im}
+ return a[2]?`<picture><source type="image/avif" srcset="${av(a,'s')} 400w, ${av(a,'m')} 800w, ${av(a,'l')} ${a[2]}w${a[3]&&sizes===FULL?`, ${av(a,'x')} ${a[3]}w`:''}" sizes="${sizes}">${im}</picture>`:im}
 const BIG='(min-width:520px) 520px, 100vw',FULL='(min-width:520px) 660px, 135vw',MID='240px',SML='120px';
 const IC={zoom:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.4-4.4M11 8.2v5.6M8.2 11h5.6"/>',home:'<path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/>',col:'<path d="M8.5 4 12 5.8 15.5 4l5 3-1.8 3.6-2.2-1V20h-9V9.6l-2.2 1L3.5 7z"/>',
  look:'<path d="M12 8.2V7a2 2 0 1 0-2-2"/><path d="M12 8.2 3.6 14.6A1.3 1.3 0 0 0 4.4 17h15.2a1.3 1.3 0 0 0 .8-2.4z"/>',
@@ -263,7 +263,9 @@ function vHome(){const L=LOOK[STORE.home&&STORE.home.look]||STORE.looks[0],H=STO
   <div class="foot-r"><a href="tel:${F.tel}" class="n">${F.telShow}</a><a href="https://t.me/${F.tg}" target="_blank" rel="noopener">Telegram</a><a href="https://instagram.com/${F.ig}" target="_blank" rel="noopener">Instagram</a></div>${langSw()}</section>`}
 
 /* the first screen: one piece at a time on the navy of the shop's logo. The next one comes by a swipe or by itself (hero()) */
-const cut=(c,alt,eager)=>`<picture><source type="image/avif" srcset="${R}img/cut-${c}.avif"><img src="${R}img/cut-${c}.webp" alt="${esc(alt)}" ${eager?'fetchpriority="high"':'loading="lazy"'} decoding="async"></picture>`;
+/* first screen: the light copy (5 KB) is there at once, then the one for this screen. Widths of cut-<id>.avif and cut-<id>-l.avif, both of the same shape */
+const CUTW={'1-26a':[891,1248],'1-01b':[1075,1506],'1-25b':[916,1283],'3-01a':[1073,1503],'1-24b':[866,1214]};
+const cut=(c,alt,eager)=>{const w=CUTW[c];return `<picture><source type="image/avif" srcset="${R}img/cut-${c}.avif${w?` ${w[0]}w, ${R}img/cut-${c}-l.avif ${w[1]}w" sizes="min(calc(100vw - 20px), calc((100vh - 290px)*${(w[0]/1370).toFixed(3)}))`:''}"><img class="ct"${w?` style="background-image:url(${R}img/cut-${c}-s.avif)"`:''} src="${R}img/cut-${c}.webp" alt="${esc(alt)}" ${eager?'fetchpriority="high"':'loading="lazy"'} decoding="async"></picture>`};
 function vHero(){const H=(STORE.home&&STORE.home.slides||[]).filter(x=>P[x[0]]);
  return `<section class="hr" id="hero"><header class="hr-h"><a class="ib" href="#/orders" aria-label="${t('orders')}">${ic('rcpt')}</a><h1><img src="${LOGO}" alt="${esc(STORE.name)}" width="486" height="118"></h1><span class="hr-r"><a class="ib" href="#/search" aria-label="${t('search')}">${ic('find')}</a>${bagBtn()}</span></header>
  <div class="hr-s" id="hr-s">${H.map(([pid,v,c],i)=>{const p=P[pid],r=priceOf(p,v);return `<a class="hr-i" href="#/p/${pid}/${v}"><span class="hr-ph">${cut(c,nm(p),!i)}</span><span class="hr-t"><em>${p.brand?bnm(p.brand):NB}</em><b>${esc(nm(p))}</b><span class="hr-p"><span class="n">${fmt(r)}${was(r)}</span><i>${t('see')}</i></span></span></a>`}).join('')}</div>
@@ -278,7 +280,7 @@ function hero(){const g=$('#hr-s');if(!g||g.dataset.on)return;g.dataset.on=1;cle
 /* the sale: two shelves, one for each price. They go away by themselves when the sale ends */
 const shelf=s=>STORE.products.filter(p=>priceOf(p,varOf(p).id).min===s&&saleOf(p));
 function vSale(){if(!SALE||!S.sale)return '';const a=[...new Set(STORE.products.map(saleOf))].filter(Boolean).sort((x,y)=>y-x);
- return `<div class="sec-h"><h2>${t('saleW')}</h2></div><div class="sls">${a.map((s,i)=>`<a class="sl" href="#/sale/${s}"><span class="sl-t"><b class="n">${num(s)}</b><small>${t('cur')}</small><em>${t(i?'lower':'upper')}</em></span><span class="sl-p">${img(i?'3-06c-1':'1-24b-1',MID,'')}</span></a>`).join('')}</div>`}
+ return `<div class="sec-h"><h2>${t('saleW')}</h2></div><div class="sls">${a.map((s,i)=>`<a class="sl" href="#/sale/${s}"><span class="sl-t"><b class="n">${num(s)}</b><small>${t('cur')}</small><em>${t(i?'lower':'upper')}</em></span><span class="sl-p">${img(i?'3-06c-1':'1-24b-1','(min-width:420px) 300px, 240px','')}</span></a>`).join('')}</div>`}
 
 /* ---------- suggestions: worked out from the pieces themselves (what goes on top of what, which colours go together, the same kind, brand
    and price) and from what this phone has looked at, saved and put in the bag. Nothing is sent anywhere ---------- */
@@ -527,7 +529,7 @@ async function send(){if(S.busy||!S.bag.length)return;const d=S.draft,ph=normPho
 const A={
  zoom(el){const p=P[parse().id],g=$('#gal');if(!p||!g||!window.omcZoom)return;const a=photosOf(p,selOf(p).v).filter(id=>PHOTOS[id]),m=$$('img',g),sharp=m.some(x=>/\.avif$/.test(x.currentSrc)),at=el.dataset.i==null?Math.round(g.scrollLeft/g.clientWidth):+el.dataset.i;cap('zoom',{id:p.id,photo:a[at]});
   omcZoom({n:a.length,at,alt:nm(p),box:i=>(PHOTOS[a[i]]||[])[4]?[0,0,1,1]:box(a[i]),t:{close:t('close'),prev:t('zPrev'),next:t('zNext'),zin:t('zoom'),zout:t('zOut'),hint:LS.get('zoomed',0)<2?t('zHint'):''},
-   src:k=>{const q=PHOTOS[a[k]];return sharp&&q[2]?{mid:m[k]&&m[k].complete&&m[k].currentSrc||av(q,'l'),big:av(q,q[3]?'x':'l')}:{mid:R+q[0]}},
+   src:k=>{const q=PHOTOS[a[k]],w=q[3]||q[2],z=((window.FIT||{})[a[k]]||[])[4];return sharp&&q[2]?{low:av(q,'s'),mid:m[k]&&m[k].complete&&m[k].currentSrc||av(q,'l'),big:av(q,z?'z':q[3]?'x':'l'),cut:z?omcCut(a[k]):null,full:z?w*2:w}:{mid:R+q[0],full:720}},
    done:i=>{g.scrollLeft=i*g.clientWidth}});LS.set('zoomed',Math.min(9,LS.get('zoomed',0)+1))},
  back(el){if(moved&&history.length>1)history.back();else go(el.dataset.to||'#/')},
  share(el){const k=el.dataset.k,id=el.dataset.id,o=k==='l'?LOOK[id]:P[id];if(!o)return;

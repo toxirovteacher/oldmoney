@@ -47,7 +47,7 @@ body[data-bar="1"] #app{padding-bottom:calc(110px + var(--sb))}
 .hr-s{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}.hr-s::-webkit-scrollbar{display:none}
 .hr-i{flex:0 0 100%;min-width:0;display:flex;flex-direction:column;padding:0 24px;scroll-snap-align:start;scroll-snap-stop:always}
 .hr-ph{flex:1;min-height:0;position:relative;margin:10px -14px 0}
-.hr-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.hr-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:center/contain no-repeat}
 .hr-t{flex:none;display:block;font-family:"Tenor Sans","Inter Tight",serif}
 .hr-t em{display:block;font-style:normal;font-size:12.5px;letter-spacing:.2em;text-transform:uppercase;color:#DDBB7C}
 .hr-t b{display:block;margin:8px 0 10px;font-size:clamp(23px,7.4vw,30px);line-height:1.14;font-weight:400;text-wrap:balance}
