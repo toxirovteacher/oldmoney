@@ -657,5 +657,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){loadStock
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 if(typeof S.draft.loc!=='string')S.draft.loc='';
 
-render();loadStock();loadSite();loadReviews();pushOn(false).catch(()=>{});setInterval(()=>{if(!document.hidden){loadStock();loadSite()}},30000);
+render();loadStock();loadSite();loadReviews();pushOn(false).catch(()=>{});
+/* a phone that already gets the shop's messages takes a new version of their small worker at once */
+if(PUSH_OK&&Notification.permission==='granted')navigator.serviceWorker.getRegistration(R+'push/').then(r=>r&&r.update()).catch(()=>{});setInterval(()=>{if(!document.hidden){loadStock();loadSite()}},30000);
 })();
