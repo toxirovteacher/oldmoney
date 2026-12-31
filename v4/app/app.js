@@ -497,7 +497,7 @@ function render(o){o=o||{};const r=parse(),y=scrollY;let h,title='',pg=r.page;
  if(pg==='looks'){const g=$('#pgr');if(g){const c=g.children[S.li||0];if(c&&S.li)g.scrollLeft=c.offsetLeft-16;g.addEventListener('scroll',pager,{passive:true})}}
  if(pg==='home')hero();
  if(pg==='p')dots();
- const tc=$('meta[name=theme-color]');if(tc)tc.content=pg==='home'?'#0E1A34':'#38141b';
+ const tc=$('meta[name=theme-color]');if(tc)tc.content=pg==='home'?'#38141B':'#38141b';
  if(pg==='search'&&!o.keep){const q=$('#q');q&&q.focus()}
  if((pg==='orders'||pg==='done')&&!o.quiet)refreshOrders()}
 function dots(at){const g=$('#gal'),w=$('#ths');if(!g)return;let on=0;
