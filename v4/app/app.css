@@ -353,7 +353,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
 .rv-ask{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 16px 0;padding:16px 18px;border-radius:20px;background:var(--wine);color:#fff;box-shadow:0 10px 22px rgba(56,20,27,.22)}
 .rv-ask b{display:block;font-size:17px}.rv-ask small{display:block;margin-top:3px;font-size:13.5px;color:#E9DDD9}
 .rv-ask .rv-st i{color:var(--gold)}.rv-ask .rv-st .i{width:20px;height:20px}
-.od-go{display:flex;align-items:center;justify-content:center;gap:8px;height:48px;margin:8px 16px 0;font-size:15px}
+.od-go{display:flex;align-items:center;justify-content:center;gap:8px;width:auto;height:48px;margin:8px 16px 0;font-size:15px}
 .od-go .i{width:18px;height:18px;color:#B8893A;fill:#B8893A}
 .od-rv{display:flex;align-items:center;justify-content:space-between;margin:8px 16px 0;padding:0 14px}
 .od-rv small{font-size:13px;color:var(--mute)}
