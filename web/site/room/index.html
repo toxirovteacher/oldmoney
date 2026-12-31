@@ -149,6 +149,13 @@ html{scrollbar-gutter:stable}html.noscroll{overflow:hidden}
 .ldn{top:calc(50% + min(clamp(120px,19vh,210px),21vw)/2 + 6vh + 34px);font:500 clamp(52px,5.4vw,104px)/1 CG,serif;letter-spacing:.06em;color:#dcb873;animation:lin 1.2s .3s both}
 .i2 .world{filter:blur(16px);transition:filter 3.4s cubic-bezier(.3,0,.2,1) .5s}.i2.go .world{filter:blur(0px)}
 @media(prefers-reduced-motion:reduce){.pc,.card{transition-duration:.01s!important}}
+/* 31 Dec: look titles on one line, a heading over the pieces, no half-empty last row, looks one under the other on a phone */
+.lt h3{font-size:clamp(26px,2.3vw,46px);min-height:.95em}
+.fnd{padding-bottom:7vh}.grid{padding-top:5vh}
+.gh{width:100%;grid-column:1/-1}.gh h2{margin:0 0 2.4vh;font:600 9.2vw/1 CG,serif;text-transform:uppercase;color:#f4ecdc}.gh h2 i{font-style:normal;color:#dcb873}
+@media(min-width:761px){.grid{display:flex;flex-wrap:wrap;justify-content:center;gap:7vh 3vw}.grid button{flex:0 0 calc((100% - 9vw)/4)}}
+@media(max-width:760px){.fnd{padding-bottom:6vh}.gh h2{font-size:15vw}
+.row{display:grid;grid-template-columns:1fr;gap:18px;overflow:visible}.lc{flex:none;grid-template-rows:34vh auto}.lt h3{font-size:34px;min-height:0}}
 </style></head><body>
 <section class="stage" id="stage">
 <script>if(!/intro=0/.test(location.search)&&!matchMedia('(prefers-reduced-motion:reduce)').matches){document.getElementById('stage').className+=' pre i2';document.documentElement.classList.add('noscroll');history.scrollRestoration='manual';scrollTo(0,0)}</script>
@@ -312,7 +319,7 @@ lv.addEventListener('input',e=>{if(e.target.id!=='lbi')return;L.bud=+e.target.va
 lv.addEventListener('mouseover',e=>{const b=e.target.closest('.nmb');lv.querySelectorAll('.lq').forEach(i=>i.classList.toggle('on',!!b&&i.dataset.id===b.dataset.id))});
 addEventListener('keydown',e=>{if(e.key==='Escape')lclose()});
 document.addEventListener('click',e=>{const k=e.target.closest('.tay [data-look]');if(k)lopen(+k.dataset.look)});
-const seen={};$('grid').innerHTML='<div class="kk rv">Kiyim · poyabzal · aksessuar</div>'+P.filter(q=>q.full&&!seen[q.full]&&(seen[q.full]=1)).map(q=>`<button class="rv${q.sm?' sm':''}" data-id="${q.id}"><img src="${src(q)}" alt="" loading="lazy" draggable="false"><b>${q.nm}</b></button>`).join('');
+const seen={};$('grid').innerHTML='<div class="gh rv"><h2>Kollek<i>siya</i></h2><div class="kk">Kiyim · poyabzal · aksessuar</div></div>'+P.filter(q=>q.full&&!seen[q.full]&&(seen[q.full]=1)).map(q=>`<button class="rv${q.sm?' sm':''}" data-id="${q.id}"><img src="${src(q)}" alt="" loading="lazy" draggable="false"><b>${q.nm}</b></button>`).join('');
 let goPiece=function(id){scrollTo({top:0,behavior:'smooth'});const t0=performance.now();(function w(){if(scrollY<3||performance.now()-t0>2600){scrollTo(0,0);setTimeout(()=>open(ix[id]),120)}else requestAnimationFrame(w)})()};
 document.addEventListener('click',e=>{const b=e.target.closest('.tay [data-id],.grid button');if(b)goPiece(b.dataset.id)});
 /* the scroll glides (wheel is eased), the room moves slower than the page, and every part follows the scroll */
