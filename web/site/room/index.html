@@ -140,7 +140,7 @@ button{font:inherit;color:inherit}
 .logo{transition:top 1.7s cubic-bezier(.65,0,.2,1),height 1.7s cubic-bezier(.65,0,.2,1),transform 1.7s cubic-bezier(.65,0,.2,1)}
 .stage.pre .logo{top:50%;height:min(clamp(120px,19vh,210px),21vw);transform:translate(-50%,-50%);animation:lin 1.2s both}@keyframes lin{from{opacity:0}}
 .intro{display:none;position:absolute;inset:0;z-index:6;background:#0a0604;transition:opacity 3.2s cubic-bezier(.5,0,.3,1) .7s}.i2 .intro{display:block}.i2.go .intro{opacity:0}
-html.lk{overflow:hidden}
+html{scrollbar-gutter:stable}html.noscroll{overflow:hidden}
 .ld,.ldn{position:absolute;left:50%;transform:translateX(-50%);transition:opacity .8s}.go .ld,.go .ldn{opacity:0}
 .ld{top:calc(50% + min(clamp(120px,19vh,210px),21vw)/2 + 6vh);width:min(820px,76vw);height:3px;border-radius:3px;background:#dcb8733d;animation:lin 1.2s .3s both}
 .ldn small{font-size:.42em;margin-left:.15em;vertical-align:.7em;opacity:.8}
@@ -150,9 +150,9 @@ html.lk{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.pc,.card{transition-duration:.01s!important}}
 </style></head><body>
 <section class="stage" id="stage">
-<script>if(!/intro=0/.test(location.search)&&!matchMedia('(prefers-reduced-motion:reduce)').matches){document.getElementById('stage').className+=' pre i2';document.documentElement.classList.add('lk');history.scrollRestoration='manual';scrollTo(0,0)}</script>
+<script>if(!/intro=0/.test(location.search)&&!matchMedia('(prefers-reduced-motion:reduce)').matches){document.getElementById('stage').className+=' pre i2';document.documentElement.classList.add('noscroll');history.scrollRestoration='manual';scrollTo(0,0)}</script>
 <div class="intro" id="intro"><div class="ld"><i id="ldb"></i></div><div class="ldn" id="ldn">0</div></div>
-<div class="world" id="world"><picture><source media="(max-width:760px)" srcset="room-m.jpg?v=75"><img id="img" src="room.jpg?v=75" alt="Old Money Club garderobi" draggable="false"></picture><div class="dim"></div></div>
+<div class="world" id="world"><picture><source media="(max-width:760px)" srcset="room-m.jpg?v=77"><img id="img" src="room.jpg?v=77" alt="Old Money Club garderobi" draggable="false"></picture><div class="dim"></div></div>
 <div class="glow" id="glow"></div><div class="shade"></div><div class="foot"></div><div class="veil" id="veil"></div>
 <img class="logo" src="../../../v4/img/logo-gold.svg" alt="Old Money Club">
 <button class="x" id="x" aria-label="Yopish">×</button>
@@ -163,7 +163,7 @@ html.lk{overflow:hidden}
 <section class="sec grid" id="grid"></section>
 <section class="sec end" id="dokon"><div class="pn"><img class="lg rv" src="../../../v4/img/logo-gold.svg" alt="Old Money Club"><h2 class="rv">Butun kolleksiya</h2><h2 class="rv">ilovada</h2><a class="pill rv" href="../../../v4/app/">Ilovani ochish →</a>
 <div class="cols rv"><div><i>Do'kon</i><b>Andijon, Bananza kafesi yonida,<br>shahar hokimiyati to'g'risida</b></div><div><i>Aloqa</i><a href="tel:+998993333326">+998 99 333 33 26</a><a href="https://t.me/oldmoneyclub_andijon" target="_blank" rel="noopener">Telegram: @oldmoneyclub_andijon</a></div><div><i>Instagram</i><a href="https://instagram.com/oldmoneyclb.andijon" target="_blank" rel="noopener">@oldmoneyclb.andijon</a></div></div></div></section>
-<script src="p/data.js?v=75"></script>
+<script src="p/data.js?v=77"></script>
 <script>
 (()=>{const P=window.PIECES,ix={};P.forEach((p,i)=>ix[p.id]=i);
 const $=i=>document.getElementById(i),stage=$('stage'),world=$('world'),card=$('card');
@@ -177,9 +177,9 @@ const E=P.map((p,i)=>{const e=new Image();e.className='pc';e.alt='';e.draggable=
  e.style.cssText=`left:${p.b[0]}%;top:${p.b[1]}%;width:${p.b[2]-p.b[0]}%;height:${p.b[3]-p.b[1]}%`;
  e.onload=()=>{const c=document.createElement('canvas'),w=c.width=40,h=c.height=Math.max(8,Math.round(40*e.naturalHeight/e.naturalWidth));
   const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(e,0,0,w,h);p.a={w,h,d:g.getImageData(0,0,w,h).data}};
- if(!p.off){e.src=`p/${p.id}.webp?v=75`;world.appendChild(e)}return e});
+ if(!p.off){e.src=`p/${p.id}.webp?v=77`;world.appendChild(e)}return e});
 P.forEach((p,i)=>{p.fb=p.b;p.fn=p.w;if(!p.full)return;const hh=p.b[3]-p.b[1],w=hh*p.fw/p.fh/AR,cx=(p.b[0]+p.b[2])/2;p.fb=[cx-w/2,p.b[1],cx+w/2,p.b[3]];p.fn=p.fw;
- const e=new Image();e.className='pc';e.alt='';e.draggable=false;e.style.cssText=`left:${p.fb[0]}%;top:${p.fb[1]}%;width:${w}%;height:${hh}%`;e.src=`p/${p.full}.webp?v=75`;world.appendChild(e);p.fe=e});
+ const e=new Image();e.className='pc';e.alt='';e.draggable=false;e.style.cssText=`left:${p.fb[0]}%;top:${p.fb[1]}%;width:${w}%;height:${hh}%`;e.src=`p/${p.full}.webp?v=77`;world.appendChild(e);p.fe=e});
 const FL=i=>P[i].fe||E[i];
 let po=0;function hit(px,py){py-=stage.getBoundingClientRect().top+po;const wx=(px-cam.x)/cam.s/ww*100,wy=(py-cam.y)/cam.s/wh*100,pad=mob()?2.2:1.3;let best=-1,ba=1e9,near=-1,nd=1e9;
  P.forEach((p,i)=>{if(!p.full||p.off)return;const[x0,y0,x1,y1]=p.b;if(wx<x0-pad||wx>x1+pad||wy<y0-pad||wy>y1+pad)return;
@@ -210,7 +210,7 @@ function out(i){const e=FL(i),{T,L,K}=place(i);e.style.setProperty('--g',(1/(K*(
 function back(i){const e=FL(i),from=getComputedStyle(e).transform;e.getAnimations().forEach(a=>a.cancel());
  const a=e.animate([{transform:from},{transform:A0}],{duration:1600,easing:'cubic-bezier(.4,0,.15,1)',fill:'forwards'});
  e.classList.add('gone');a.onfinish=()=>{a.cancel();e.classList.remove('sel','gone')}}
-function fill(i){$('nm').textContent=P[i].nm||P[i].n;$('pr').textContent=P[i].price?String(P[i].price).replace(/\B(?=(\d{3})+$)/g,' ')+' so‘m':'Narxi va o‘lchamlari ilovada.';if(P[i].soon)$('pr').textContent=(P[i].price?String(P[i].price).replace(/\B(?=(\d{3})+$)/g,' ')+' so‘m · ':'')+'Tez orada do‘konda';$('pr').classList.toggle('big',!!P[i].price&&!P[i].soon);$('pr').classList.toggle('soon',!!P[i].soon);$('go').style.display=P[i].soon?'none':'';$('go').textContent='Sotib olish →';$('go').href='../../../v4/app/'+(P[i].href||'');$('sg').innerHTML=(P[i].l||[]).map(id=>P[ix[id]]).filter(q=>q&&q.full).concat(P.filter(q=>q.code)).filter((q,j,a)=>q!==P[i]&&a.indexOf(q)===j).slice(0,3).map(q=>`<button data-id="${q.id}"><img src="p/${q.full}.webp?v=75" alt=""><b>${q.nm}</b></button>`).join('')}
+function fill(i){$('nm').textContent=P[i].nm||P[i].n;$('pr').textContent=P[i].price?String(P[i].price).replace(/\B(?=(\d{3})+$)/g,' ')+' so‘m':'Narxi va o‘lchamlari ilovada.';if(P[i].soon)$('pr').textContent=(P[i].price?String(P[i].price).replace(/\B(?=(\d{3})+$)/g,' ')+' so‘m · ':'')+'Tez orada do‘konda';$('pr').classList.toggle('big',!!P[i].price&&!P[i].soon);$('pr').classList.toggle('soon',!!P[i].soon);$('go').style.display=P[i].soon?'none':'';$('go').textContent='Sotib olish →';$('go').href='../../../v4/app/'+(P[i].href||'');$('sg').innerHTML=(P[i].l||[]).map(id=>P[ix[id]]).filter(q=>q&&q.full).concat(P.filter(q=>q.code)).filter((q,j,a)=>q!==P[i]&&a.indexOf(q)===j).slice(0,3).map(q=>`<button data-id="${q.id}"><img src="p/${q.full}.webp?v=77" alt=""><b>${q.nm}</b></button>`).join('')}
 function open(i){if(i===sel)return;const was=sel;sel=i;want=-1;clearTimeout(wt);setHot(-1);stage.classList.add('on');
  if(was>=0){back(was);$('nm').style.opacity=0;setTimeout(()=>{fill(i);$('nm').style.opacity=1;out(i)},260)}else{fill(i);out(i)}}
 function close(){if(sel<0)return;back(sel);sel=-1;stage.classList.remove('on')}
@@ -233,23 +233,23 @@ const iv=+((stage.className.match(/\bi([123])\b/)||[])[1]||0);
 if(iv){const ov=$('intro'),im=$('img');['click','pointermove','pointerdown'].forEach(t=>ov.addEventListener(t,e=>e.stopPropagation()));
  /* the gold line follows the real loading of the room and its pieces, never faster than 1.9 s; no scrolling until the room is there */
  const ims=[...world.querySelectorAll('img')],t0=performance.now(),lb=$('ldb'),ln=$('ldn');let sh=0;
- const rev=()=>{camStart(1.2);stage.classList.add('go');stage.classList.remove('pre');setTimeout(()=>document.documentElement.classList.remove('lk'),2800);
+ const rev=()=>{camStart(1.2);stage.classList.add('go');stage.classList.remove('pre');setTimeout(()=>document.documentElement.classList.remove('noscroll'),2800);
   setTimeout(()=>{stage.classList.remove('go','i'+iv);boot=performance.now()-2600},4100)};
  (function lp(){const t=performance.now()-t0,re=t>9000?1:ims.filter(i=>i.complete).length/ims.length,tg=Math.min(re,t/1900);sh+=(tg-sh)*.09;if(tg===1&&sh>.992)sh=1;
   lb.style.transform=`scaleX(${sh})`;ln.innerHTML=Math.round(sh*100)+'<small>%</small>';
   if(sh<1)return requestAnimationFrame(lp);(im.decode?im.decode().catch(()=>{}):Promise.resolve()).then(()=>setTimeout(rev,350))})()}
 /* below the room: plain scrolling; each part rises in when it comes into view */
-const src=q=>`p/${q.full}.webp?v=75`,Q=id=>P[ix[id]];
+const src=q=>`p/${q.full}.webp?v=77`,Q=id=>P[ix[id]];
 const LOOKS=[['blazer',[['shirt_l',13,22,24],['tie_brown',85,22,17],['tr_beige',14,68,40],['belt',85,52,12],['lofer1',83,84,13],['square',30,9,9]]],
  ['bomber',[['zip_polo',14,24,24],['jumper',86,24,24],['tr_navy',14,68,40],['bag',86,60,16],['lofer2',84,87,12]]],
  ['cardigan',[['shirt_c',13,22,24],['tie_navy',85,22,17],['tr_navy',14,68,40],['belt',85,52,12],['lofer1',83,84,13],['glasses',31,8,7]]]];
 const fm=v=>String(v).replace(/\B(?=(\d{3})+$)/g,' ');
 $('looks').innerHTML=`<section class="sec tay" id="tay"><h2 class="th" id="th">Tayyor <i>obrazlar</i></h2><div class="row" id="row">${LOOKS.map(([m,a],n)=>{const q=Q(m),cx=(q.b[0]+q.b[2])/2,cy=(q.b[1]+q.b[3])/2-1;
  const lit=P.filter(p=>{const x=(p.b[0]+p.b[2])/2,y=(p.b[1]+p.b[3])/2;return p===q||(x>q.b[0]&&x<q.b[2]&&y>q.b[1]&&y<q.b[3])}),ids=[[m],...a].map(v=>v[0]),tot=ids.reduce((t,id)=>t+ +Q(id).price,0);
- return `<article class="lc"><div class="ph" data-look="${n}"><div class="rw" style="transform:translate(${-cx}%,${-cy}%)"><img class="rm" src="room.jpg?v=75" alt="${q.nm}" loading="lazy" draggable="false">${lit.map(p=>`<img src="p/${p.id}.webp?v=75" alt="" loading="lazy" draggable="false" style="left:${p.b[0]}%;top:${p.b[1]}%;width:${p.b[2]-p.b[0]}%;height:${p.b[3]-p.b[1]}%">`).join('')}</div></div>
+ return `<article class="lc"><div class="ph" data-look="${n}"><div class="rw" style="transform:translate(${-cx}%,${-cy}%)"><img class="rm" src="room.jpg?v=77" alt="${q.nm}" loading="lazy" draggable="false">${lit.map(p=>`<img src="p/${p.id}.webp?v=77" alt="" loading="lazy" draggable="false" style="left:${p.b[0]}%;top:${p.b[1]}%;width:${p.b[2]-p.b[0]}%;height:${p.b[3]-p.b[1]}%">`).join('')}</div></div>
  <div class="lt"><div class="kk">Obraz 0${n+1}</div><h3>${q.nm.split(',')[0]}</h3><ul>${ids.map(id=>`<li><button data-id="${id}"><span>${Q(id).nm}</span><em>${fm(Q(id).price)}</em></button></li>`).join('')}<li class="tot"><span>To‘liq obraz</span><em>${fm(tot)} so‘m</em></li></ul><button class="go" data-look="${n}">Obrazni ko‘rish →</button></div></article>`}).join('')}</div></section>`;
 /* look finder: the first question sits on the page; four short questions, then one of the ready looks */
-const pic=id=>`url(p/${Q(id).full}.webp?v=75) center/auto 84% no-repeat`,sw=(m,t,u,h=28)=>`url(p/${Q(m).full}.webp?v=75) 22% 26%/auto 58% no-repeat,url(p/${Q(t).full}.webp?v=75) 90% 14%/auto 30% no-repeat,url(p/${Q(u).full}.webp?v=75) 88% 62%/auto ${h}% no-repeat`,PL=n=>`url(p/pl_${n}.jpg?v=75) center/cover no-repeat`;
+const pic=id=>`url(p/${Q(id).full}.webp?v=77) center/auto 84% no-repeat`,sw=(m,t,u,h=28)=>`url(p/${Q(m).full}.webp?v=77) 22% 26%/auto 58% no-repeat,url(p/${Q(t).full}.webp?v=77) 90% 14%/auto 30% no-repeat,url(p/${Q(u).full}.webp?v=77) 88% 62%/auto ${h}% no-repeat`,PL=n=>`url(p/pl_${n}.jpg?v=77) center/cover no-repeat`;
 const QS=[['Qayerga?',[['Ishga',[2,0,1],PL(0)],['Dam olish kuniga',[0,2,1],PL(1)],['Kechki uchrashuvga',[1,1,2],PL(2)],['To‘yga, tadbirga',[3,0,0],PL(3)]]],
  ['Qaysi uslubda?',[['Klassik',[2,0,0],pic('blazer')],['Erkin',[0,2,0],pic('bomber')],['Oraliq',[0,0,2],pic('cardigan')]]],
  ['Qanday ranglar?',[['To‘q ko‘k',[2,0,0],sw('blazer','tie_navy','lofer2',17)],['Jigarrang',[0,2,0],sw('bomber','tie_brown','belt',17)],['Och, tuya rang',[0,0,2],sw('cardigan','fold_camel','tr_beige',38)]]],
@@ -332,7 +332,7 @@ let rq=0;const ask=()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;upd()})};
 let ty=scrollY,cy=scrollY,run=false;const maxY=()=>document.documentElement.scrollHeight-innerHeight;
 function glide(){if(!run)return;cy+=(ty-cy)*.11;if(Math.abs(ty-cy)<.5){cy=ty;run=false}scrollTo(0,cy);if(run)requestAnimationFrame(glide)}
 const kick=()=>{if(!run){run=true;cy=scrollY;requestAnimationFrame(glide)}};
-addEventListener('wheel',e=>{if(e.ctrlKey||document.documentElement.style.overflow==='hidden'||document.documentElement.classList.contains('lk'))return;e.preventDefault();ty=cl(ty+e.deltaY*(e.deltaMode?36:1),0,maxY());kick()},{passive:false});
+addEventListener('wheel',e=>{if(e.ctrlKey||document.documentElement.style.overflow==='hidden'||document.documentElement.classList.contains('noscroll'))return;e.preventDefault();ty=cl(ty+e.deltaY*(e.deltaMode?36:1),0,maxY());kick()},{passive:false});
 addEventListener('scroll',()=>{if(!run)ty=scrollY;ask();if(sel>=0&&scrollY>120)close()},{passive:true});addEventListener('resize',ask);upd();
 goPiece=id=>{if(matchMedia('(pointer:fine)').matches){ty=0;kick()}else scrollTo({top:0,behavior:'smooth'});const t0=performance.now();(function w(){if(scrollY<3||performance.now()-t0>3200){run=false;ty=0;scrollTo(0,0);setTimeout(()=>open(ix[id]),120)}else requestAnimationFrame(w)})()};
 })();
