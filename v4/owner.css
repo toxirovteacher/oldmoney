@@ -485,3 +485,9 @@ td.c .w{display:block;margin-top:2px;font-size:.75rem;font-weight:600;line-heigh
 .prc thead th{font-size:.85em;color:#6B5F58;font-weight:600}.prc .gh th{background:#F6F2EA;font-weight:700}.prc td{font-variant-numeric:tabular-nums;white-space:nowrap}.prc td:first-child{white-space:normal}
 .prc .vw{display:flex;align-items:center;gap:12px}.prc .it-ph{flex:none;width:44px;height:58px;border-radius:8px;overflow:hidden;background:#F6F2EA}.prc .it-ph img{width:100%;height:100%;object-fit:cover}.prc small{display:block;color:#6B5F58}.prc .nop{font-style:normal;color:#A3241B}
 @media (max-width:999px){.sale{flex-direction:column;align-items:stretch;gap:14px;margin:0 12px 14px;padding:16px}.sale .btn{min-width:0;width:100%}.prc{font-size:14px}.prc th,.prc td{padding:8px 8px}.prc thead th:nth-child(3),.prc td:nth-child(3){display:none}.prc .it-ph{width:36px;height:48px}}
+
+/* reviews */
+.rvw .rv-s{display:flex;gap:2px;margin:6px 0}.rvw .rv-s i{display:grid;color:#cfc6bd}.rvw .rv-s i.on{color:#B8893A}.rvw .rv-s i.on svg{fill:currentColor}
+.rvw .rv-b{margin-top:8px;font-size:1rem;line-height:1.45;overflow-wrap:anywhere}
+.rvw .rv-p{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.rvw .rv-p a{width:96px;height:128px;border-radius:10px;overflow:hidden;background:#eee}.rvw .rv-p img{width:100%;height:100%;object-fit:cover}

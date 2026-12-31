@@ -90,4 +90,4 @@ products:[
 looks:[],
 home:{hero:['hero-1','hero-2','hero-3'],app:{img:'hero-app',pid:'m1-01',v:'tan'},
  /* the app's first screen: piece, colour, name of the transparent picture (img/cut-<name>) */
- slides:[['m1-26','brown','1-26a'],['m1-01','tan','1-01b'],['m3-01','beige','3-01a'],['m1-25','brown','1-25b'],['m1-24','brown','1-24b']],moving:['m1-26','m1-25','m1-19','m3-07','m1-21','m2-06','m1-24','m1-01']}};
+ slides:[['m1-01','tan','1-01b'],['m1-26','brown','1-26a'],['m3-01','beige','3-01a'],['m1-25','brown','1-25b'],['m1-24','brown','1-24b']],moving:['m1-26','m1-25','m1-19','m3-07','m1-21','m2-06','m1-24','m1-01']}};

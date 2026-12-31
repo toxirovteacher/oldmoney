@@ -207,8 +207,8 @@ Object.assign(T.ru,{see:'Смотреть',wasP:'Прежняя цена',saleW:
  locErr:'Не удалось определить местоположение. Напишите адрес.',orAddr:'Или напишите адрес',addrMore:'Дополнение к адресу (дом, ориентир)',
  eAddr2:'Отправьте местоположение или напишите адрес.',change:'Изменить',nothing:'Ничего не найдено',customer:'Клиент',shop:'Бутик',locWord:'Местоположение',added:'Добавлено в корзину',
  together:'Купить вместе',both:'Оба вместе',three:'Все три вместе',whole:'Весь образ',o_everyday:'каждого дня',o_work:'работы',o_meeting:'встреч',o_meetingL:'встреч',o_uni:'учёбы',o_special:'особых дней',o_one:'На каждый день',o_for:'Для {x}',o_and:' и '});
-Object.assign(T.uz,{profile:'Profil',nameL:'Ismingiz',profP:'Buyurtma berganingizda do‘kon sizga shu ism va raqam orqali murojaat qiladi.',saveP:'Saqlash',savedP:'Saqlandi',editP:'O‘zgartirish',profOk:'Ma’lumotlaringiz saqlangan'});
-Object.assign(T.ru,{profile:'Профиль',nameL:'Ваше имя',profP:'При заказе бутик обратится к вам по этому имени и номеру.',saveP:'Сохранить',savedP:'Сохранено',editP:'Изменить',profOk:'Ваши данные сохранены'});
+Object.assign(T.uz,{profile:'Profil',nameL:'Ismingiz',profP:'Buyurtma berganingizda do‘kon sizga shu ism va raqam orqali murojaat qiladi.',saveP:'Saqlash',savedP:'Saqlandi',pnH:'Buyurtma holati telefoningizga kelsin',pnP:'Tasdiqlandi, yo‘lga chiqdi, yetkazildi: har biri haqida xabar beramiz.',pnB:'Xabarlarni yoqish',pnOk:'Xabarlar yoqildi',pnNo:'Xabarlar yoqilmadi',rvGo:'Baholash',rvH:'Mahsulot qanday?',rvP:'Bahoyingiz do‘konga yordam beradi.',rvStars:'Baho',rvText:'Fikringiz (ixtiyoriy)',rvPhH:'Mahsulot rasmi',rvPhP:'Olgan mahsulotingizni rasmga olib yuboring. 4 tagacha.',rvAdd:'Rasm qo‘shish',rvDel:'O‘chirish',rvSend:'Yuborish',rvBusy:'Yuborilmoqda…',rvNeed:'Yulduzchalardan birini tanlang.',rvFail:'Yuborilmadi. Internetni tekshirib, qayta urining.',rvNotYet:'Buyurtma hali yetkazilmagan.',rvThx:'Rahmat',rvThxP:'Bahoyingiz do‘konga yetib bordi.',rvAskP:'Baholang va rasm yuboring',rvsH:'Xaridorlar fikri',rvAnon:'Xaridor',rvYou:'Sizning bahoyingiz',editP:'O‘zgartirish',profOk:'Ma’lumotlaringiz saqlangan'});
+Object.assign(T.ru,{profile:'Профиль',nameL:'Ваше имя',profP:'При заказе бутик обратится к вам по этому имени и номеру.',saveP:'Сохранить',savedP:'Сохранено',pnH:'Новости о заказе на ваш телефон',pnP:'Подтверждён, в пути, доставлен: сообщим о каждом шаге.',pnB:'Включить уведомления',pnOk:'Уведомления включены',pnNo:'Уведомления не включены',rvGo:'Оценить',rvH:'Как вам покупка?',rvP:'Ваша оценка поможет бутику.',rvStars:'Оценка',rvText:'Ваш отзыв (необязательно)',rvPhH:'Фото покупки',rvPhP:'Сфотографируйте полученную вещь. До 4 фото.',rvAdd:'Добавить фото',rvDel:'Удалить',rvSend:'Отправить',rvBusy:'Отправляем…',rvNeed:'Выберите оценку.',rvFail:'Не отправлено. Проверьте интернет и попробуйте ещё раз.',rvNotYet:'Заказ ещё не доставлен.',rvThx:'Спасибо',rvThxP:'Ваша оценка передана в бутик.',rvAskP:'Оцените и пришлите фото',rvsH:'Отзывы покупателей',rvAnon:'Покупатель',rvYou:'Ваша оценка',editP:'Изменить',profOk:'Ваши данные сохранены'});
 /* the short line under a look, from the look's own tags in store.js */
 const OCC=['everyday','work','meeting','uni','special'];
 function lookLine(L){const a=OCC.filter(k=>(L.occ||[]).includes(k));if(!a.length)return '';if(a.length===1&&a[0]==='everyday')return t('o_one');
@@ -253,7 +253,7 @@ const langSw=()=>`<div class="lang" role="group" aria-label="${t('lang')}">${[['
 /* ---------- screens ---------- */
 function vHome(){const L=LOOK[STORE.home&&STORE.home.look]||STORE.looks[0],H=STORE.home||{},rest=STORE.looks.filter(x=>x!==L);
  const some=(H.moving||[]).map(id=>P[id]).filter(Boolean).slice(0,6);
- return `${vHero()}${vSale()}${railOf(t('forYou'),forYou())}
+ return `${vHero()}${rvAsk()}${vSale()}${railOf(t('forYou'),forYou())}
  ${LK?`${lcard(L,{cls:'hero',tag:1,go:1,noLine:1,sizes:BIG,eager:1})}
  <div class="sec-h"><h2>${t('looks')}</h2><a class="lnk" href="#/looks">${t('allLooks')}</a></div>
  <div class="rail">${rest.map(x=>lcard(x)).join('')}</div>`:''}
@@ -391,7 +391,7 @@ function vProduct(p,pref){const s=selOf(p);if(pref&&variants(p).some(x=>x.id===p
  return `<div class="top" id="pp-g">${gallery(p,s.v)}</div><div class="fl"><button class="rb" data-a="back" data-to="#/catalog${c?'/'+c.id:''}" aria-label="${t('back')}">${ic('back')}</button><span class="sp"></span><button class="rb" data-a="share" data-k="p" data-id="${p.id}" aria-label="${t('share')}">${ic('share')}</button><button class="rb" data-a="save" data-id="${p.id}" aria-pressed="${on}" aria-label="${t(on?'savedOne':'save')}">${ic('heart')}</button></div>
  <div class="sh">${thumbs(p,s.v,0)}<div id="buy">${buy(p)}</div></div>
  ${inL.length?`<div class="sec-h"><h2>${t('inLooks')}</h2></div><div class="rail">${inL.map(x=>lcard(x)).join('')}</div>`:''}
- <div id="wear">${vWear(p,s.v)}</div>${railOf(t('alike'),alike(p).map(q=>({p:q})))}
+ <div id="wear">${vWear(p,s.v)}</div>${vRevs(p)}${railOf(t('alike'),alike(p).map(q=>({p:q})))}
  <div class="bar" id="buybar">${buyBar(p)}</div>`}
 
 const vSaved=()=>{const a=S.saved.map(id=>P[id]).filter(Boolean);return hd()+`<div class="ttl"><h1 class="h1">${t('saved')}</h1></div>${a.length?`<div class="pcs">${a.map(p=>pcard(p,{add:1})).join('')}</div>`:empty(t('savedEmpty'))}`};
@@ -438,16 +438,66 @@ function orderHero(o,photos){const k=stOf(o),a=steps(o.method),at=a.indexOf(k);
  return `<section class="oh" data-ref="${esc(o.ref)}"><div class="oh-t"><p>${stName(o)}</p><p class="n">${esc(o.ref)}</p></div><p class="oh-m n">${fmt(sum(o.lines))} <small>${when(o.at)} · ${t(o.method==='pickup'?'pickup':'delivery')}</small></p>
  ${photos?`<div class="oh-ph">${o.lines.slice(0,5).map(l=>P[l.pid]?`<span>${img(firstPhoto(P[l.pid],l.v),SML,nm(P[l.pid]))}</span>`:'').join('')}</div>`:''}
  ${at>=0?`<ol class="stp">${a.map((x,i)=>`<li class="${i<at?'on':i===at?'at':''}"><i>${i<=at?ic('check'):''}</i>${t(o.method==='pickup'&&(x==='packed'||x==='delivered')?'sp_'+x:'st_'+x)}</li>`).join('')}</ol>`:''}</section>`}
-const orderRow=o=>{const ok=stOf(o)==='delivered';return `<div class="card od${ok?'':' no'}"><span>${ic(ok?'check':'x')}</span><div><b>${stName(o)}</b><small class="n ell">${esc(o.ref)} · ${when(o.at)}</small><small class="ell">${o.lines.map(l=>esc(P[l.pid]?nm(P[l.pid]):l.n||'')).join(', ')}</small></div><p class="n">${fmt(sum(o.lines))}</p></div>`};
+const orderRow=o=>{const ok=stOf(o)==='delivered';return `<div class="card od${ok?'':' no'}"><span>${ic(ok?'check':'x')}</span><div><b>${stName(o)}</b><small class="n ell">${esc(o.ref)} · ${when(o.at)}</small><small class="ell">${o.lines.map(l=>esc(P[l.pid]?nm(P[l.pid]):l.n||'')).join(', ')}</small></div><p class="n">${fmt(sum(o.lines))}</p></div>${ok?o.rv?`<p class="od-rv"><small>${t('rvYou')}</small><span class="rv-st">${stars(o.rv)}</span></p>`:`<a class="btn line od-go" href="#/review/${esc(o.ref)}">${ic('star')}${t('rvGo')}</a>`:''}`};
+/* ---------- after the order: messages on the phone, and a review with stars and photos ---------- */
+IC.bell='<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>';IC.star='<path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>';IC.cam='<path d="M4 8h3.2l1.5-2h6.6l1.5 2H20v11H4z"/><circle cx="12" cy="13.2" r="3.4"/>';
+const PUSH_OK='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&/^https?:$/.test(location.protocol);
+const b64u=x=>Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-x.length%4)%4)),c=>c.charCodeAt(0));
+const call=async(fn,body)=>{const r=await fetch(rpc(fn),{method:'POST',headers:hdr(),body:JSON.stringify(body||{})});if(!r.ok)throw Error('net');return r.json()};
+const pushed=()=>LS.get('push',[])||[],pushFor=o=>o.st!=='gone'&&o.st!=='cancelled'&&!pushed().includes(o.ref);
+/* the shop's messages reach the phone through the browser's own notification service; the customer is asked once, by his own tap */
+async function pushOn(ask){if(!PUSH_OK||!API||!S.orders.some(pushFor))return false;
+ if(Notification.permission==='default'){if(!ask)return false;if(await Notification.requestPermission()!=='granted')return false}
+ if(Notification.permission!=='granted')return false;
+ const reg=await navigator.serviceWorker.register(R+'push/sw.js'),w=reg.installing||reg.waiting;
+ if(!reg.active&&w)await new Promise(ok=>{const f=()=>{if(w.state==='activated')ok()};w.addEventListener('statechange',f);f()});
+ let sub=await reg.pushManager.getSubscription();
+ if(!sub){const k=await call('push_key');if(!k)return false;sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(k)})}
+ const j=sub.toJSON(),done=pushed(),url=location.origin+location.pathname;let n=0;
+ for(const o of S.orders.filter(pushFor)){try{if(await call('push_sub',{p_ref:o.ref,p_phone4:o.ph4,p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_lang:S.lang,p_url:url})){done.push(o.ref);n++}}catch(e){}}
+ LS.set('push',done.slice(-40));return n>0}
+const pushCard=()=>PUSH_OK&&API&&Notification.permission==='default'&&S.orders.some(pushFor)?`<div class="pad"><div class="card pn"><span>${ic('bell')}</span><div><b>${t('pnH')}</b><small>${t('pnP')}</small></div></div><button class="btn" type="button" data-a="pushon" style="margin-top:12px">${t('pnB')}</button></div>`:'';
+if(PUSH_OK)navigator.serviceWorker.addEventListener('message',e=>{const g=e.data&&e.data.go;if(typeof g==='string'&&/^#\/[\w\/-]*$/.test(g)){if(g===location.hash)render();else go(g)}});
+
+const stars=n=>[1,2,3,4,5].map(i=>`<i${i<=n?' class="on"':''}>${ic('star')}</i>`).join('');
+const rvNext=()=>S.orders.find(o=>stOf(o)==='delivered'&&!o.rv);
+const rvAsk=()=>{const o=rvNext();return o?`<a class="rv-ask" href="#/review/${esc(o.ref)}"><span><b>${t('rvH')}</b><small>${t('rvAskP')}</small></span><span class="rv-st">${stars(0)}</span></a>`:''};
+function vReview(o){const d=S.rv=S.rv&&S.rv.ref===o.ref?S.rv:{ref:o.ref,stars:0,text:'',ph:[]};
+ if(o.rv)return hd('#/orders')+`<div class="thx"><span>${ic('check')}</span><div><h1 class="h1" style="font-size:28px">${t('rvThx')}</h1><p class="sub">${t('rvThxP')}</p></div></div><p class="lbl pad" style="margin-top:26px">${t('rvYou')}</p><div class="rv-st big pad" role="img" aria-label="${o.rv} / 5">${stars(o.rv)}</div><div class="bar"><a class="btn" href="#/">${t('goOn')}</a></div>`;
+ return hd('#/orders')+`<div class="ttl"><h1 class="h1">${t('rvH')}</h1></div><p class="sub pad" style="margin-top:6px">${t('rvP')}</p>
+ <div class="rv-it pad">${o.lines.slice(0,5).map(l=>P[l.pid]?`<span>${img(firstPhoto(P[l.pid],l.v),SML,nm(P[l.pid]))}</span>`:'').join('')}</div>
+ <form id="rf" novalidate class="pad"><div class="rv-pick" role="radiogroup" aria-label="${t('rvStars')}">${[1,2,3,4,5].map(n=>`<button type="button" role="radio" aria-checked="${d.stars===n}" aria-label="${n}" data-a="rvstar" data-n="${n}"${n<=d.stars?' class="on"':''}>${ic('star')}</button>`).join('')}</div><p class="err" id="e-rv" role="alert" hidden></p>
+ <label class="card rv-ta"><textarea id="rv-text" maxlength="1000" rows="4" placeholder="${t('rvText')}" aria-label="${t('rvText')}">${esc(d.text)}</textarea></label>
+ <p class="lbl" style="margin-top:24px">${t('rvPhH')}</p><p class="sub" style="margin-top:4px">${t('rvPhP')}</p>
+ <div class="rv-up">${d.ph.map((x,i)=>`<span><img src="${x.url}" alt=""><button type="button" data-a="rvdel" data-i="${i}" aria-label="${t('rvDel')}">${ic('x')}</button></span>`).join('')}${d.ph.length<4?`<label class="rv-add">${ic('cam')}<small>${t('rvAdd')}</small><input id="rv-file" type="file" accept="image/*" multiple hidden></label>`:''}</div>
+ <div class="bar"><button class="btn" type="submit" id="rv-send"${d.busy?' disabled':''}>${d.busy?t('rvBusy'):t('rvSend')}</button></div></form>`}
+/* a phone photo is many megabytes: it is made smaller on the phone before it is sent */
+const shrink=f=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(Error('img')),'image/jpeg',.82)};im.onerror=()=>{URL.revokeObjectURL(u);no(Error('img'))};im.src=u});
+async function addPhotos(files){const d=S.rv;if(!d)return;for(const f of [...files].slice(0,4-d.ph.length)){try{const b=await shrink(f);d.ph.push({blob:b,url:URL.createObjectURL(b)})}catch(e){}}render({keep:true})}
+async function sendReview(){const d=S.rv,o=d&&S.orders.find(x=>x.ref===d.ref);if(!o||d.busy)return;const tx=$('#rv-text');if(tx)d.text=tx.value;
+ if(!d.stars){showErr('e-rv',t('rvNeed'));return}
+ d.busy=true;render({keep:true});
+ try{const names=[];
+  for(const x of d.ph){const n=o.ref+'/'+uuid()+'.jpg',r=await fetch(API.u+'/storage/v1/object/om-reviews/'+n,{method:'POST',headers:{apikey:API.k,Authorization:'Bearer '+API.k,'Content-Type':'image/jpeg'},body:x.blob});if(r.ok)names.push(n)}
+  const a=await call('review_add',{p_ref:o.ref,p_phone4:o.ph4,p_stars:d.stars,p_text:d.text.trim(),p_photos:names});if(a!=='ok')throw Error(a);
+  o.rv=d.stars;LS.set('orders',S.orders);d.ph.forEach(x=>URL.revokeObjectURL(x.url));S.rv=null;render();scrollTo(0,0)
+ }catch(e){d.busy=false;render({keep:true});showErr('e-rv',t(e.message==='not_delivered'?'rvNotYet':'rvFail'))}}
+/* reviews the shop has approved, shown on the product's page */
+const rvPic=n=>/^[\w-]+\/[\w-]+\.jpg$/.test(n)?API.u+'/storage/v1/object/public/om-reviews/'+n:'';
+async function loadReviews(){if(!API)return;try{const a=await call('reviews_public');if(Array.isArray(a)){S.rvs=a;if(parse().page==='p'&&a.length)render({keep:true,quiet:true})}}catch(e){}}
+function vRevs(p){const a=(S.rvs||[]).filter(r=>Array.isArray(r.pids)&&r.pids.includes(p.id));if(!a.length)return '';const avg=a.reduce((x,r)=>x+r.stars,0)/a.length;
+ return `<section class="rvs"><div class="rvs-h"><h2>${t('rvsH')}</h2><span class="rv-st">${stars(Math.round(avg))}</span><b class="n">${avg.toFixed(1)}</b><small class="n">(${a.length})</small></div>
+ ${a.slice(0,6).map(r=>`<div class="card rvc"><div class="rvc-t"><b>${esc(r.name||t('rvAnon'))}</b><span class="rv-st">${stars(r.stars)}</span></div>${r.body?`<p>${esc(r.body)}</p>`:''}${(r.photos||[]).map(rvPic).filter(Boolean).length?`<div class="rvc-ph">${(r.photos||[]).map(rvPic).filter(Boolean).map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="" loading="lazy"></a>`).join('')}</div>`:''}</div>`).join('')}</section>`}
+
 /* the Profile tab: the customer's name and phone, kept on this phone and sent with an order, then the orders of this phone */
 const vOrders=()=>hd()+`<div class="ttl"><h1 class="h1">${t('profile')}</h1></div>
  ${(S.draft.name||S.draft.phone)&&!S.pedit?`<div class="pad"><div class="card pf"><span class="pf-ok">${ic('check')}</span><div class="pf-b"><small>${t('profOk')}</small>${S.draft.name?`<b>${esc(S.draft.name)}</b>`:''}${S.draft.phone?`<p class="n">+998 ${esc(S.draft.phone)}</p>`:''}</div></div><button class="btn line" type="button" data-a="pedit" style="margin-top:12px">${t('editP')}</button></div>`:`<form id="uf" novalidate class="pad"><label class="card tel"><input id="u-name" name="name" type="text" autocomplete="name" autocapitalize="words" maxlength="60" placeholder="${t('nameL')}" aria-label="${t('nameL')}" value="${esc(S.draft.name)}"></label>
  <label class="card tel" style="margin-top:10px"><span>+998</span><input id="u-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="90 123 45 67" maxlength="14" aria-label="${t('phone')}" value="${esc(S.draft.phone)}"></label><p class="err" id="e-uphone" role="alert" hidden></p>
  <p class="sub" style="margin-top:10px">${t('profP')}</p><button class="btn" type="submit" id="u-save" style="margin-top:14px">${t('saveP')}</button></form>`}
- <div class="ttl" style="padding-top:28px"><h2 class="h1" style="font-size:21px">${t('orders')}</h2></div>${S.orders.length?S.orders.map(o=>FINAL.includes(o.st)?orderRow(o):orderHero(o,1)).join(''):`<p class="sub pad" style="padding-bottom:24px">${t('ordersEmpty')}</p>`}`;
+ ${pushCard()}<div class="ttl" style="padding-top:28px"><h2 class="h1" style="font-size:21px">${t('orders')}</h2></div>${S.orders.length?S.orders.map(o=>FINAL.includes(o.st)?orderRow(o):orderHero(o,1)).join(''):`<p class="sub pad" style="padding-bottom:24px">${t('ordersEmpty')}</p>`}`;
 function vDone(o){const mine=new Set(o.lines.map(l=>l.pid)),L=STORE.looks.find(x=>!x.slots.some(s=>mine.has(s.pid)))||STORE.looks[0],note=S.note;S.note='';
  return hd('#/')+`<div class="thx"><span>${ic('check')}</span><div><h1 class="h1" style="font-size:28px">${t('thanks')}</h1><p class="sub">${t('willCall')}</p></div></div>${note?`<p class="hint pad">${esc(note)}</p>`:''}
- ${orderHero(o)}${L?`<div class="sec-h" style="padding-top:16px"><h2 style="font-size:20px">${t('youMay')}</h2></div>`:railOf(t('youMay'),withAll(o.lines))}
+ ${orderHero(o)}${pushCard()}${L?`<div class="sec-h" style="padding-top:16px"><h2 style="font-size:20px">${t('youMay')}</h2></div>`:railOf(t('youMay'),withAll(o.lines))}
  ${!L?'':`<a class="sug" href="#/look/${L.id}"><span class="lc">${img(L.img,BIG,nm(L))}<span class="tag">${t('lookTag')}</span><span class="lc-t">${esc(nm(L))}</span></span><span class="sug-l"><em>${esc(lookLine(L))}</em><span>${ic('fwd')}</span></span></a>`}
  <div class="bar"><a class="btn" href="#/">${t('goOn')}</a></div>`}
 
@@ -470,7 +520,7 @@ addEventListener('dragstart',e=>{if(e.target.closest&&e.target.closest('.rail,.h
 const TABS=['home','catalog','brand','sale','search','looks','saved','bag','orders','profile'];
 function tabbar(pg){const cur=a=>a.includes(pg)?' aria-current="page"':'',it=(h,a,i,n,x)=>`<a href="${h}"${cur(a)}><span>${ic(i)}${x||''}</span><em>${n}</em></a>`;
  return `<nav class="tb" aria-label="${esc(STORE.name)}">${it('#/',['home'],'home',t('home'))}${it('#/catalog',['catalog','brand','search','p','sale'],'look',t('col'))}${LK?it('#/looks',['looks','look'],'look',t('looks')):''}${it('#/saved',['saved'],'save',t('saved'))}${it('#/bag',['bag'],'bag',t('bag'),'<b data-count hidden></b>')}${it('#/profile',['orders','profile'],'user',t('profile'))}</nav>`}
-async function refreshOrders(){clearTimeout(trackT);const on=()=>['orders','done'].includes(parse().page);if(!API||!on())return;let ch=false;
+async function refreshOrders(){clearTimeout(trackT);const on=()=>['orders','done','home'].includes(parse().page);if(!API||!on())return;let ch=false;
  await Promise.all(S.orders.filter(o=>!FINAL.includes(o.st)).map(async o=>{try{const st=await status(o.ref,o.ph4);if(st!==o.st&&!(st==='gone'&&Date.now()-o.at<6e4)){o.st=st;ch=true}}catch(e){}}));
  if(ch){LS.set('orders',S.orders);if(on())render({keep:true,quiet:true})}
  if(on()&&S.orders.some(o=>!FINAL.includes(o.st)))trackT=setTimeout(()=>{if(!document.hidden)refreshOrders()},20000)}
@@ -494,6 +544,7 @@ function render(o){o=o||{};const r=parse(),y=scrollY;let h,title='',pg=r.page;
  else if(pg==='phone'){h=vPhone();title=t('phoneH')}
  else if(pg==='order'){if(!S.bag.length)return go('#/bag',1);if(!normPhone(S.draft.phone).ok)return go('#/phone',1);h=vOrder();title=t('order')}
  else if(pg==='done'){const rec=S.orders.find(x=>x.ref===r.id);if(!rec)return go('#/orders',1);h=vDone(rec);title=t('thanks')}
+ else if(pg==='review'){const rec=S.orders.find(x=>x.ref===r.id);if(!rec||(stOf(rec)!=='delivered'&&!rec.rv))return go('#/orders',1);h=vReview(rec);title=t('rvH')}
  else if(pg==='orders'||pg==='profile'){pg='orders';h=vOrders();title=t('profile')}
  else if(pg==='notify'&&P[r.id]){h=vNotify(P[r.id],varOf(P[r.id],r.sub).id);title=t('notify')}
  else{pg='nf';h=hd('#/')+`<div class="ttl"><h1 class="h1">${t('notFound')}</h1></div>`+empty('');title=t('notFound')}
@@ -507,7 +558,7 @@ function render(o){o=o||{};const r=parse(),y=scrollY;let h,title='',pg=r.page;
  if(pg==='p')dots();
  const tc=$('meta[name=theme-color]');if(tc)tc.content=pg==='home'?'#38141B':'#38141b';
  if(pg==='search'&&!o.keep){const q=$('#q');q&&q.focus()}
- if((pg==='orders'||pg==='done')&&!o.quiet)refreshOrders()}
+ if((pg==='orders'||pg==='done'||pg==='home')&&!o.quiet)refreshOrders()}
 function dots(at){const g=$('#gal'),w=$('#ths');if(!g)return;let on=0;
  const mark=(i,soft)=>{on=i;$$('#gdots i').forEach((e,k)=>e.classList.toggle('on',k===i));if(!w)return;const b=$$('button',w);b.forEach((e,k)=>e.setAttribute('aria-pressed',k===i));if(b[i])w.scrollTo({left:b[i].offsetLeft-(w.clientWidth-b[i].offsetWidth)/2,behavior:soft?'smooth':'auto'})};
  if(at){g.scrollLeft=at*g.clientWidth;mark(at)}
@@ -524,7 +575,7 @@ async function send(){if(S.busy||!S.bag.length)return;const d=S.draft,ph=normPho
  S.busy=true;showErr('e-send','');sendBtn();cap('checkout_submit',{lang:S.lang});
  try{await prevCheck(key);await Promise.race([loadStock(),wait(2500)]);
   if(!(S.pend&&S.pend.key===key)&&o.lines.some(short))throw Error('sold');
-  const rec=await post(o,key);S.pend=null;LS.del('pend');keepOrder(rec);cap('order_placed',{ref:rec.ref,total:fmt(sum(o.lines)),lang:S.lang});
+  const rec=await post(o,key);S.pend=null;LS.del('pend');keepOrder(rec);pushOn(false).catch(()=>{});cap('order_placed',{ref:rec.ref,total:fmt(sum(o.lines)),lang:S.lang});
   S.bag=[];saveBag();d.comment='';LS.set('draft',d);S.busy=false;go('#/done/'+rec.ref,1);
  }catch(x){S.busy=false;
   if(x.message==='prev'){S.pend=null;LS.del('pend');keepOrder(x.rec);
@@ -535,6 +586,9 @@ async function send(){if(S.busy||!S.bag.length)return;const d=S.draft,ph=normPho
 
 /* ---------- what a tap does ---------- */
 const A={
+ pushon(el){el.disabled=true;pushOn(true).then(ok=>{toast(t(ok?'pnOk':'pnNo'));render({keep:true})}).catch(()=>{toast(t('pnNo'));render({keep:true})})},
+ rvstar(el){const d=S.rv;if(!d)return;const tx=$('#rv-text');if(tx)d.text=tx.value;d.stars=+el.dataset.n;render({keep:true})},
+ rvdel(el){const d=S.rv;if(!d)return;const x=d.ph.splice(+el.dataset.i,1)[0];if(x)URL.revokeObjectURL(x.url);render({keep:true})},
  zoom(el){const p=P[parse().id],g=$('#gal');if(!p||!g||!window.omcZoom)return;const a=photosOf(p,selOf(p).v).filter(id=>PHOTOS[id]),m=$$('img',g),sharp=m.some(x=>/\.avif$/.test(x.currentSrc)),at=el.dataset.i==null?Math.round(g.scrollLeft/g.clientWidth):+el.dataset.i;cap('zoom',{id:p.id,photo:a[at]});
   omcZoom({n:a.length,at,alt:nm(p),box:i=>(PHOTOS[a[i]]||[])[4]?[0,0,1,1]:box(a[i]),t:{close:t('close'),prev:t('zPrev'),next:t('zNext'),zin:t('zoom'),zout:t('zOut'),hint:LS.get('zoomed',0)<2?t('zHint'):''},
    src:k=>{const q=PHOTOS[a[k]],w=q[3]||q[2],z=((window.FIT||{})[a[k]]||[])[4];return sharp&&q[2]?{low:av(q,'s'),mid:m[k]&&m[k].complete&&m[k].currentSrc||av(q,'l'),big:av(q,z?'z':q[3]?'x':'l'),cut:z?omcCut(a[k]):null,full:z?w*2:w}:{mid:R+q[0],full:720}},
@@ -581,6 +635,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#/"]');
  const el=e.target.closest('[data-a]');if(el&&A[el.dataset.a]&&!el.disabled){e.preventDefault();A[el.dataset.a](el)}});
 document.addEventListener('submit',e=>{e.preventDefault();const id=e.target.id;
  if(id==='of')send();
+ else if(id==='rf')sendReview();
  else if(id==='uf'){const raw=$('#u-phone').value.trim(),ph=normPhone(raw);if(raw&&!ph.ok){showErr('e-uphone',t('ePhone'));$('#u-phone').focus();return}
   showErr('e-uphone','');S.draft.name=$('#u-name').value.trim().replace(/\s+/g,' ').slice(0,60);S.draft.phone=raw?fmtPhone(ph.loc):'';LS.set('draft',S.draft);S.pedit=false;render();scrollTo(0,0);toast(t('savedP'))}
  else if(id==='pf'){const ph=normPhone($('#f-phone').value);if(!ph.ok){showErr('e-phone',t('ePhone'));$('#f-phone').focus();return}
@@ -589,16 +644,18 @@ document.addEventListener('submit',e=>{e.preventDefault();const id=e.target.id;
   if(API)fetch(tbl('notify'),{method:'POST',headers:hdr({Prefer:'return=minimal'}),body:JSON.stringify({pid:d.pid,color:d.v||'',size:d.size||ONE,name:'',contact:c,lang:S.lang})}).catch(()=>{});
   d.done=1;render({keep:true})}});
 document.addEventListener('input',e=>{const f=e.target;if(!f.closest)return;
+ if(f.id==='rv-text'){if(S.rv)S.rv.text=f.value;return}
  if(f.id==='q'){S.q=f.value;$('#res').innerHTML=results(S.q);return}
  if(f.name==='phone'){const v=fmtPhone(f.value);if(v!==f.value)f.value=v;showErr('e-phone','');return}
  if(!f.closest('#of'))return;
  if(f.name==='method'){$('#f-del').hidden=f.value!=='delivery';$('#f-pick').hidden=f.value==='delivery'}
  if(f.name in S.draft){S.draft[f.name]=f.value;LS.set('draft',S.draft)}
  if(f.name==='address')showErr('e-address','')});
+document.addEventListener('change',e=>{const f=e.target;if(f&&f.id==='rv-file'&&f.files&&f.files.length)addPhotos(f.files)});
 addEventListener('hashchange',()=>{moved=true;pos[curHash]=scrollY;curHash=location.hash;render();app.focus({preventScroll:true})});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){loadStock();loadSite();refreshOrders()}});
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 if(typeof S.draft.loc!=='string')S.draft.loc='';
 
-render();loadStock();loadSite();setInterval(()=>{if(!document.hidden){loadStock();loadSite()}},30000);
+render();loadStock();loadSite();loadReviews();pushOn(false).catch(()=>{});setInterval(()=>{if(!document.hidden){loadStock();loadSite()}},30000);
 })();

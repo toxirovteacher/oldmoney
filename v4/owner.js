@@ -128,7 +128,7 @@ function chrome(){const nn=(D.orders||[]).filter(o=>o.status==='new').length,nw=
  base=(nn?'('+nn+') ':'')+NAME+' · Admin';if(!flashT)document.title=base;
  $('#tools').hidden=false;const l=$('#live');$('.dot',l).className='dot '+(ok?'on':'off');$('span',l).textContent=ok?'Jonli · har 3 soniyada':'Aloqa yo‘q, qayta urinilmoqda';
  /* written only when something changed, so a focused tab keeps its focus */
- const nav=$('#tabs'),h=[['orders','Buyurtmalar',nn,'bag'],['stock','Qoldiq',0,'box'],['wait','Kutayotganlar',nw,'bell'],['prices','Narxlar',0,'cash'],['today','Bugun',0,'chart']].map(x=>`<button role="tab" data-a="tab" data-t="${x[0]}" aria-selected="${tab===x[0]}">${ic(x[3],22)}<span>${x[1]}</span>${x[2]?`<i>${x[2]}</i>`:''}</button>`).join('');
+ const nav=$('#tabs'),h=[['orders','Buyurtmalar',nn,'bag'],['stock','Qoldiq',0,'box'],['wait','Kutayotganlar',nw,'bell'],['prices','Narxlar',0,'cash'],['today','Bugun',0,'chart'],['rv','Sharhlar',(D.reviews||[]).filter(r=>r.status==='new').length,'star']].map(x=>`<button role="tab" data-a="tab" data-t="${x[0]}" aria-selected="${tab===x[0]}">${ic(x[3],22)}<span>${x[1]}</span>${x[2]?`<i>${x[2]}</i>`:''}</button>`).join('');
  nav.hidden=false;if(h!==navH){navH=h;nav.innerHTML=h}
  const lh='<span>Ko‘rinish</span>'+[['a','Panel'],['c','Doska']].map(x=>`<button data-a="look" data-l="${x[0]}" aria-pressed="${look===x[0]}">${x[1]}</button>`).join('');if(lh!==lookH){lookH=lh;$('#look').innerHTML=lh}
  const sb=$('#snd'),t=snd?(blocked?'Ovozni yoqish uchun bosing':'Ovoz yoqilgan'):'Ovoz o‘chirilgan',sh=`${ic('volume')}<span class="lg">${t}</span><span class="sh">Ovoz</span><i class="dot ${snd&&!blocked?'on':'off'}"></i>`;
@@ -297,6 +297,21 @@ function pricesBody(){if(!SALE)return empty('Chegirma sozlanmagan');const on=D.s
   vs.forEach(v=>{const f=fullP(p,v),x=g.find(y=>y.f===f);if(x)x.v.push(v);else g.push({f,v:[v]})});
   return g.map(x=>{const s=saleP(p),low=s&&(!x.f||s<x.f)?s:0,now=on&&low?low:x.f;return `<tr><td><span class="vw"><span class="it-ph">${thumb(p.id,x.v[0])}</span><span>${bn(p.id)}<b>${esc(pName(p.id))}</b>${g.length>1?`<small>${esc(x.v.map(v=>vName(v,p.id)).join(', '))}</small>`:''}</span></span></td><td>${som(x.f)}</td><td>${low?som(low):'chegirmasiz'}</td><td><b>${now?som(now):'Narxi so‘raladi'}</b></td></tr>`}).join('')}).join('')}</tbody>`:''}).join('')}</table>`}
 
+/* ---------- Reviews: what customers wrote after delivery; the shop decides which ones the shop page shows ---------- */
+IC.star='<path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>';
+const rvPic=n=>/^[\w-]+\/[\w-]+\.jpg$/.test(n)?SV.u+'/storage/v1/object/public/om-reviews/'+n:'';
+function loadRv(){const k=code;if(!k)return;rpc('owner_reviews',{p_key:k}).then(r=>{if(code!==k||!Array.isArray(r))return;const j=JSON.stringify(r);if(j===last.rv)return;last.rv=j;D.reviews=r;if(D.orders)draw(tab!=='rv')}).catch(()=>{})}
+setInterval(()=>{if(code&&!document.hidden)loadRv()},20000);
+function rvBody(){const list=D.reviews||[];
+ if(!list.length)return empty('Hali sharh yo‘q','Buyurtma yetkazilgach, mijoz ilovada baho, fikr va rasm yuboradi. Ular shu yerda chiqadi.');
+ return `<div class="wl">${list.map(r=>{const ph=(r.photos||[]).map(rvPic).filter(Boolean),pid=(r.pids||[])[0];
+  return `<div class="wt rvw${r.status==='new'?' ready':''}"><span class="it-ph">${pid?thumb(pid,''):''}</span><div><p class="it-1"><b>${esc(r.name||'Mijoz')}</b><span>${esc(r.ref)} · ${esc(timeOf(r))}</span></p>
+   <p class="rv-s" aria-label="${r.stars} / 5">${[1,2,3,4,5].map(i=>`<i${i<=r.stars?' class="on"':''}>${ic('star',20)}</i>`).join('')}</p>
+   <p class="it-2">${esc((r.pids||[]).map(pName).join(', '))}</p>${r.body?`<p class="rv-b">${esc(r.body)}</p>`:''}
+   ${ph.length?`<p class="rv-p">${ph.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Mijoz rasmi" loading="lazy"></a>`).join('')}</p>`:''}
+   <p class="ok">${r.status==='shown'?'<b>Saytda ko‘rinmoqda</b>':r.status==='hidden'?'Yashirilgan':'Yangi: saytda hali ko‘rinmaydi'}</p>
+   ${r.status==='shown'?`<button class="btn ghost" data-a="rvset" data-id="${esc(r.id)}" data-s="hidden">Yashirish</button>`:`<button class="btn" data-a="rvset" data-id="${esc(r.id)}" data-s="shown">Saytda ko‘rsatish</button>${r.status==='new'?` <button class="btn ghost" data-a="rvset" data-id="${esc(r.id)}" data-s="hidden">Yashirish</button>`:''}`}</div></div>`}).join('')}</div>`}
+
 /* ---------- Today ---------- */
 function todayBody(){const all=D.orders||[],live=all.filter(o=>o.status!=='cancelled'),os=live.filter(o=>isToday(o.created_at)),sum=os.reduce((a,o)=>a+sumOf(o),0),outN=(D.stock||[]).filter(r=>r.qty<=0).length;
  const kp=[[os.length,'bugungi buyurtma'],[num(sum),'so‘m, bugungi savdo'],[os.length?num(sum/os.length):'0','so‘m, o‘rtacha buyurtma'],[outN,'o‘lcham tugagan'],[waiting().length,'mijoz kutmoqda']];
@@ -312,8 +327,8 @@ function todayBody(){const all=D.orders||[],live=all.filter(o=>o.status!=='cance
  <p class="note">Mijoz sayti: <a class="lnk" href="${esc(shop)}" target="_blank" rel="noopener">${esc(shop.replace(/^https?:\/\//,''))}</a></p>`}
 
 /* ---------- draw and poll ---------- */
-const bar=()=>tab==='orders'?ordersBar():tab==='stock'?stockBar():`<div class="tb">${title(tab==='wait'?'Kutayotganlar':tab==='prices'?'Narxlar':'Bugun')}</div>`;
-const body=()=>tab==='orders'?ordersBody():tab==='stock'?stockBody():tab==='wait'?waitBody():tab==='prices'?pricesBody():todayBody();
+const bar=()=>tab==='orders'?ordersBar():tab==='stock'?stockBar():`<div class="tb">${title(tab==='wait'?'Kutayotganlar':tab==='rv'?'Sharhlar':tab==='prices'?'Narxlar':'Bugun')}</div>`;
+const body=()=>tab==='orders'?ordersBody():tab==='stock'?stockBody():tab==='wait'?waitBody():tab==='rv'?rvBody():tab==='prices'?pricesBody():todayBody();
 const foot=()=>`<footer class="qf"><p class="note">Namoyish sahifasi. ${esc(NAME)} do‘konining rasmiy tizimi emas.</p></footer>`;
 function keyOf(e){if(!e||!app.contains(e))return null;if(e.id)return '#'+CSS.escape(e.id);const d=e.dataset;if(!d.a)return null;
  return `[data-a="${d.a}"]`+['id','t','f','s','k','pid','v','z','d'].filter(k=>d[k]!=null).map(k=>`[data-${k}="${CSS.escape(d[k])}"]`).join('')}
@@ -348,7 +363,7 @@ function poll(force){if(busy&&!force)return;busy=true;clearTimeout(timer);const 
  .then(()=>{busy=false;if(code)timer=setTimeout(poll,soon?(wr>0?1000:250):document.hidden?8000:3000)})}
 /* the barcodes change rarely: read once, again after a minute when there was no answer */
 function codes(){const k=code;rpc('owner_codes',{p_key:k}).then(r=>{if(code===k&&Array.isArray(r)){D.codes=r;if(D.orders&&tab==='orders')draw(true)}}).catch(()=>{setTimeout(()=>{if(code===k&&code&&!D.codes)codes()},60000)})}
-function start(){known=null;last={};unseen={};undo=null;D={orders:null,stock:null,notify:null,sale:null,codes:null};app.innerHTML='';codes();poll(true)}
+function start(){known=null;last={};unseen={};undo=null;D={orders:null,stock:null,notify:null,sale:null,codes:null};app.innerHTML='';codes();poll(true);loadRv()}
 
 /* ---------- the door: the owner's code ---------- */
 function readCode(){const m=/[#&]k=([A-Za-z0-9]{6,40})/.exec(location.hash);if(m){try{sessionStorage.setItem(OKEY,m[1])}catch(e){}history.replaceState(null,'',location.pathname);return m[1]}try{return sessionStorage.getItem(OKEY)||''}catch(e){return ''}}
@@ -369,6 +384,7 @@ function move(d){const list=orderList();if(!list.length)return;const cur=current
  if(cur&&list[i].id===cur.id){const r=$('.or.on',app);if(r)r.focus({preventScroll:true});return}openId(list[i].id,{focus:1})}
 const A={
  tab(el){go(el.dataset.t)},
+ rvset(el){const r=(D.reviews||[]).find(x=>x.id===el.dataset.id);if(!r)return;const prev=r.status;r.status=el.dataset.s;draw();wrpc('owner_review_set',{p_key:code,p_id:r.id,p_status:r.status}).then(()=>{toast(r.status==='shown'?'Sharh saytda ko‘rinadi':'Sharh yashirildi');last.rv='';loadRv()}).catch(()=>{r.status=prev;draw();toast('Saqlanmadi, qayta urining')})},
  f(el){S.f=el.dataset.f;if(!wide())S.open=null;draw()},
  sf(el){S.sf=el.dataset.f;draw()},
  look(el){look=el.dataset.l==='c'?'c':'a';try{localStorage.setItem(LKEY,look)}catch(e){}S.sure=null;draw()},
