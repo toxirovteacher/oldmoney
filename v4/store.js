@@ -13,7 +13,7 @@ tagline:{uz:'Oddiy emas — darajali uslub',ru:'Не обычный, а стат
    `ask`: colours whose original price is not known yet (in a sale they show the sale price only).
    sizes are an example until the shop gives real counts (demoSizes). looks is empty: the "Obrazlar" screens hide themselves until a look is added. */
 cats:[{id:'outer',uz:'Ustki kiyim',ru:'Верхняя одежда'},{id:'kardigan',uz:'Kardiganlar',ru:'Кардиганы'},{id:'knit',uz:'Trikotaj',ru:'Трикотаж'},{id:'tee',uz:'Futbolkalar',ru:'Футболки'},{id:'shoes',uz:'Poyabzal',ru:'Обувь'}],
-sizeGroups:[{id:'top',uz:'Ustki kiyim',ru:'Верх',list:["S","M","L","XL","2XL","3XL"]},{id:'eu',uz:'Raqamli o\'lcham',ru:'Размер цифрой',list:["46","48","50","52","54","56","58"]},{id:'shoes',uz:'Poyabzal o\'lchami',ru:'Размер обуви',list:["40","41","42","43","44"]}],
+sizeGroups:[{id:'top',uz:'Ustki kiyim',ru:'Верх',list:["S","M","L","XL","2XL","3XL"]},{id:'eu',uz:'Raqamli o\'lcham',ru:'Размер цифрой',list:["46","48","50","52","54","56","58"]},{id:'shoes',uz:'Poyabzal o\'lchami',ru:'Размер обуви',list:["39","40","41","42","43","44"]}],
 colors:{navy:{"uz":"To'q ko'k","ru":"Тёмно-синий","hex":"#1F2A44"},
 blue:{"uz":"Ko'k","ru":"Синий","hex":"#24355C"},
 black:{"uz":"Qora","ru":"Чёрный","hex":"#1B1A19"},
@@ -33,6 +33,7 @@ beige:{"uz":"Bej","ru":"Бежевый","hex":"#CDBBA7"},
 darkbeige:{"uz":"To'q bej","ru":"Тёмно-бежевый","hex":"#A98F7B"},
 lightbeige:{"uz":"Och bej","ru":"Светло-бежевый","hex":"#D3C4B4"},
 burgundy:{"uz":"Bordo","ru":"Бордовый","hex":"#5C1F26"},
+khakibrown:{"uz":"Haki","ru":"Хаки","hex":"#47362C"},
 white:{"uz":"Oq","ru":"Белый","hex":"#F3F0E8"}},
 products:[
 {"id":"m1-26","cat":"outer","uz":"Mo'yna yoqali uzun kurtka","ru":"Длинная куртка с меховым воротником","price":2500000,"brand":"D'ferro Uomo","sizes":["56"],"colors":["brown","navy"],"ph":{"brown":["1-26a-1","1-26a-2","1-26a-4","1-26a-in","1-26a-5","1-26a-6"],"navy":["1-26b-1","1-26b-2","1-26b-4","1-26b-in","1-26b-5","1-26b-6"]}},
@@ -81,7 +82,11 @@ products:[
 {"id":"m4-02","cat":"tee","uz":"Baza futbolka","ru":"Базовая футболка","price":420000,"brand":"CLUB","sizes":["S","M","L","XL","2XL","3XL"],"colors":["navy","grey","darkbrown"],"ph":{"navy":["4-02a-1","4-02a-2","4-02a-5"],"grey":["4-02b-1","4-02b-2","4-02b-5"],"darkbrown":["4-02c-1","4-02c-2","4-02c-5"]}},
 {"id":"m4-03","cat":"tee","uz":"Paxta va modal futbolka","ru":"Футболка из хлопка и модала","price":500000,"brand":"Bebe Reverdy","sizes":["S","M","L","XL","2XL","3XL"],"colors":["white"],"ph":{"white":["4-03-1","4-03-2","4-03-4"]}},
 {"id":"m4-04","cat":"tee","uz":"Futbolka","ru":"Футболка","price":400000,"sizes":["S","M","L","XL","2XL","3XL"],"colors":["beige"],"ph":{"beige":["4-04-1","4-04-2","4-04-4"]}},
-{"id":"m5-01","cat":"shoes","uz":"Slip-on poyabzal","ru":"Слипоны","price":1600000,"brand":"Enzo Marini","sizes":["40","41","42","43","44"],"colors":["navy","black"],"ph":{"navy":["5-01a-1","5-01a-2","5-01a-3","5-01a-9"],"black":["5-01b-1","5-01b-2","5-01b-3","5-01b-9"]}}],
+{"id":"m4-05","cat":"tee","uz":"Trikotaj futbolka","ru":"Трикотажная футболка","price":550000,"brand":"CLUB","sizes":["M","L","XL","2XL"],"colors":["white","grey","black","burgundy","blue","khakibrown"],"ph":{"white":["4-05a-1","4-05a-2","4-05a-4"],"grey":["4-05b-1","4-05b-2","4-05b-4"],"black":["4-05c-1","4-05c-2","4-05c-4"],"burgundy":["4-05d-1","4-05d-2","4-05d-4"],"blue":["4-05e-1","4-05e-2"],"khakibrown":["4-05f-1","4-05f-2"]}},
+{"id":"m5-01","cat":"shoes","uz":"Slip-on poyabzal","ru":"Слипоны","price":1600000,"brand":"Enzo Marini","sizes":["40","41","42","43","44"],"colors":["navy","black"],"ph":{"navy":["5-01a-1","5-01a-2","5-01a-3","5-01a-9"],"black":["5-01b-1","5-01b-2","5-01b-3","5-01b-9"]}},
+{"id":"m5-02","cat":"shoes","uz":"Slip-on krossovka","ru":"Слипоны-кроссовки","price":1600000,"brand":"Enzo Marini","sizes":["40"],"colors":["navy"],"ph":{"navy":["5-02b-1","5-02b-2","5-02b-3","5-02b-9"]}},
+{"id":"m5-03","cat":"shoes","uz":"Klassik tufli","ru":"Классические туфли","price":1600000,"brand":"Alex Giardini","sizes":["39"],"colors":["black"],"ph":{"black":["5-03-1","5-03-2","5-03-3"]}},
+{"id":"m5-04","cat":"shoes","uz":"Bog'ichli poyabzal","ru":"Ботинки на шнурках","price":1600000,"brand":"Enzo Marini","sizes":["41"],"colors":["black"],"ph":{"black":["5-04b-1","5-04b-2","5-04b-3","5-04b-9"]}}],
 looks:[],
 home:{hero:['hero-1','hero-2','hero-3'],app:{img:'hero-app',pid:'m1-01',v:'tan'},
  /* the app's first screen: piece, colour, name of the transparent picture (img/cut-<name>) */
