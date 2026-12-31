@@ -16,7 +16,7 @@ const T={uz:{
  add:'Qo‘shish',addBag:'Savatga qo‘shish',addLook:'Butun obrazni savatga qo‘shish',more:'Batafsil',
  size:'O‘lcham',color:'Rang',model:'Turi',dontKnow:'Bilmayman',helpSize:'do‘kon aniqlaydi',
  dkHint:'Do‘kon qo‘ng‘iroq qilib, o‘lchamni tanlashga yordam beradi.',szDemo:'O‘lchamingiz borligini do‘kon qo‘ng‘iroqda tasdiqlaydi.',
- pickSize:'O‘lchamni tanlang yoki «Bilmayman»ni bosing.',out:'Tugagan',notify:'Kelganda xabar berish',askTg:'Telegramda so‘rash',
+ pickSize:'O‘lchamni tanlang.',out:'Tugagan',notify:'Kelganda xabar berish',askTg:'Telegramda so‘rash',
  save:'Saqlash',savedOne:'Saqlangan',share:'Ulashish',copied:'Havola nusxalandi',inLooks:'Shu obrazlarda',order:'Buyurtma berish',sendOrder:'Buyurtmani yuborish',sending:'Yuborilmoqda…',
  name:'Ismingiz',phone:'Telefon',delivery:'Yetkazib berish',pickup:'Olib ketish',address:'Manzil',comment:'Izoh',optional:'ixtiyoriy',
  total:'Jami',thanks:'Rahmat',willCall:'Do‘kon sizga qo‘ng‘iroq qiladi',orderNo:'Buyurtma raqami',track:'Buyurtmani kuzatish',
@@ -37,7 +37,7 @@ const T={uz:{
  add:'Добавить',addBag:'В корзину',addLook:'Весь образ в корзину',more:'Подробнее',
  size:'Размер',color:'Цвет',model:'Вариант',dontKnow:'Не знаю',helpSize:'уточнит магазин',
  dkHint:'Бутик позвонит и поможет подобрать размер.',szDemo:'Наличие вашего размера бутик подтвердит по телефону.',
- pickSize:'Выберите размер или нажмите «Не знаю».',out:'Нет в наличии',notify:'Сообщить о поступлении',askTg:'Спросить в Telegram',
+ pickSize:'Выберите размер.',out:'Нет в наличии',notify:'Сообщить о поступлении',askTg:'Спросить в Telegram',
  save:'В избранное',savedOne:'В избранном',share:'Поделиться',copied:'Ссылка скопирована',inLooks:'В этих образах',order:'Оформить заказ',sendOrder:'Отправить заказ',sending:'Отправляем…',
  name:'Ваше имя',phone:'Телефон',delivery:'Доставка',pickup:'Самовывоз',address:'Адрес',comment:'Комментарий',optional:'необязательно',
  total:'Итого',thanks:'Спасибо',willCall:'Бутик вам позвонит',orderNo:'Номер заказа',track:'Отследить заказ',
@@ -145,7 +145,7 @@ function addLines(ls){ls.forEach(l=>{const f=S.bag.find(c=>lkey(c)===lkey(l));if
  saveBag();counts();cap('add_to_cart',{items:ls.length,products:ls.map(l=>l.pid)})}
 function rememberSize(p,s){const g=groupOf(p);if(g&&s){S.sizes[g]=s;LS.set('sizes',S.sizes)}}
 function startSize(p,v){if(noSize(p))return isOut(p.id,v,ONE)?'':ONE;const s=S.sizes[groupOf(p)];if(varOut(p,v))return '';
- return s===ASK?ASK:s&&p.sizes.includes(s)&&!isOut(p.id,v,s)?s:''}
+ return s&&p.sizes.includes(s)&&!isOut(p.id,v,s)?s:''}
 function counts(){const n=bagCount();$$('[data-count]').forEach(e=>{e.textContent=n;e.hidden=!n})}
 
 function parse(){const a=(location.hash||'#/').replace(/^#\/?/,'').split('/').filter(Boolean).map(x=>{try{return decodeURIComponent(x)}catch(e){return x}});return {page:a[0]||'home',id:a[1]||'',sub:a[2]||''}}
@@ -207,8 +207,8 @@ Object.assign(T.ru,{see:'Смотреть',wasP:'Прежняя цена',saleW:
  locErr:'Не удалось определить местоположение. Напишите адрес.',orAddr:'Или напишите адрес',addrMore:'Дополнение к адресу (дом, ориентир)',
  eAddr2:'Отправьте местоположение или напишите адрес.',change:'Изменить',nothing:'Ничего не найдено',customer:'Клиент',shop:'Бутик',locWord:'Местоположение',added:'Добавлено в корзину',
  together:'Купить вместе',both:'Оба вместе',three:'Все три вместе',whole:'Весь образ',o_everyday:'каждого дня',o_work:'работы',o_meeting:'встреч',o_meetingL:'встреч',o_uni:'учёбы',o_special:'особых дней',o_one:'На каждый день',o_for:'Для {x}',o_and:' и '});
-Object.assign(T.uz,{profile:'Profil',nameL:'Ismingiz',profP:'Buyurtma berganingizda do‘kon sizga shu ism va raqam orqali murojaat qiladi.',saveP:'Saqlash',savedP:'Saqlandi'});
-Object.assign(T.ru,{profile:'Профиль',nameL:'Ваше имя',profP:'При заказе бутик обратится к вам по этому имени и номеру.',saveP:'Сохранить',savedP:'Сохранено'});
+Object.assign(T.uz,{profile:'Profil',nameL:'Ismingiz',profP:'Buyurtma berganingizda do‘kon sizga shu ism va raqam orqali murojaat qiladi.',saveP:'Saqlash',savedP:'Saqlandi',editP:'O‘zgartirish',profOk:'Ma’lumotlaringiz saqlangan'});
+Object.assign(T.ru,{profile:'Профиль',nameL:'Ваше имя',profP:'При заказе бутик обратится к вам по этому имени и номеру.',saveP:'Сохранить',savedP:'Сохранено',editP:'Изменить',profOk:'Ваши данные сохранены'});
 /* the short line under a look, from the look's own tags in store.js */
 const OCC=['everyday','work','meeting','uni','special'];
 function lookLine(L){const a=OCC.filter(k=>(L.occ||[]).includes(k));if(!a.length)return '';if(a.length===1&&a[0]==='everyday')return t('o_one');
@@ -360,7 +360,7 @@ function setRow(L,rows,all){const off=rows.every(x=>varOut(x.p,x.v)),n=rows.leng
  return `<div class="set${all?' all':''}"><span class="set-ph">${rows.slice(0,3).map(x=>`<span>${img(firstPhoto(x.p,x.v),SML,'')}</span>`).join('')}</span><span class="set-t"><small class="ell">${all?t(n===2?'both':n===3?'three':'whole'):esc(rows.map(x=>nm(x.p)).join(' + '))}</small><b class="n">${fmt(sum(rows.map(x=>({pid:x.p.id,v:x.v,qty:1}))))}</b></span><button class="btn gold" data-a="addset" data-l="${L.id}" data-n="${n}"${off?' disabled':''}>${ic('plus')}${t('add')}</button></div>`}
 
 function szChips(p,v,cur,act,extra){const all=varOut(p,v);
- return `<div class="szs" role="group" aria-label="${t('size')}">${p.sizes.map(s=>{const o=isOut(p.id,v,s);return `<button class="sz" data-a="${act}" ${extra||''} data-s="${esc(s)}" aria-pressed="${cur===s}"${o?` disabled aria-label="${esc(s+': '+t('out'))}"`:''}>${esc(s)}</button>`}).join('')}<button class="sz ask" data-a="${act}" ${extra||''} data-s="${ASK}" aria-pressed="${cur===ASK}"${all?' disabled':''}>${t('dontKnow')}</button></div>`}
+ return `<div class="szs" role="group" aria-label="${t('size')}">${p.sizes.map(s=>{const o=isOut(p.id,v,s);return `<button class="sz" data-a="${act}" ${extra||''} data-s="${esc(s)}" aria-pressed="${cur===s}"${o?` disabled aria-label="${esc(s+': '+t('out'))}"`:''}>${esc(s)}</button>`}).join('')}</div>`}
 /* a two-sided coat (`rev` in store.js): the photos of side 2, by colour */
 const photosOf=(p,v)=>p.rev&&p.rev[v]&&(S.sel[p.id]||{}).side?p.rev[v]:varOf(p,v).photos;
 const sideBox=p=>p.rev?`<div class="fld stk"><p class="lab">${t('side')}</p><div class="two" role="group" aria-label="${t('side')}">${[0,1].map(i=>`<button data-a="side" data-s="${i}" aria-pressed="${!!S.sel[p.id].side===!!i}">${t('side'+(i+1))}</button>`).join('')}</div></div>`:'';
@@ -441,9 +441,9 @@ function orderHero(o,photos){const k=stOf(o),a=steps(o.method),at=a.indexOf(k);
 const orderRow=o=>{const ok=stOf(o)==='delivered';return `<div class="card od${ok?'':' no'}"><span>${ic(ok?'check':'x')}</span><div><b>${stName(o)}</b><small class="n ell">${esc(o.ref)} · ${when(o.at)}</small><small class="ell">${o.lines.map(l=>esc(P[l.pid]?nm(P[l.pid]):l.n||'')).join(', ')}</small></div><p class="n">${fmt(sum(o.lines))}</p></div>`};
 /* the Profile tab: the customer's name and phone, kept on this phone and sent with an order, then the orders of this phone */
 const vOrders=()=>hd()+`<div class="ttl"><h1 class="h1">${t('profile')}</h1></div>
- <form id="uf" novalidate class="pad"><label class="card tel"><input id="u-name" name="name" type="text" autocomplete="name" autocapitalize="words" maxlength="60" placeholder="${t('nameL')}" aria-label="${t('nameL')}" value="${esc(S.draft.name)}"></label>
+ ${(S.draft.name||S.draft.phone)&&!S.pedit?`<div class="pad"><div class="card pf"><span class="pf-ok">${ic('check')}</span><div class="pf-b"><small>${t('profOk')}</small>${S.draft.name?`<b>${esc(S.draft.name)}</b>`:''}${S.draft.phone?`<p class="n">+998 ${esc(S.draft.phone)}</p>`:''}</div></div><button class="btn line" type="button" data-a="pedit" style="margin-top:12px">${t('editP')}</button></div>`:`<form id="uf" novalidate class="pad"><label class="card tel"><input id="u-name" name="name" type="text" autocomplete="name" autocapitalize="words" maxlength="60" placeholder="${t('nameL')}" aria-label="${t('nameL')}" value="${esc(S.draft.name)}"></label>
  <label class="card tel" style="margin-top:10px"><span>+998</span><input id="u-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="90 123 45 67" maxlength="14" aria-label="${t('phone')}" value="${esc(S.draft.phone)}"></label><p class="err" id="e-uphone" role="alert" hidden></p>
- <p class="sub" style="margin-top:10px">${t('profP')}</p><button class="btn" type="submit" id="u-save" style="margin-top:14px">${t('saveP')}</button></form>
+ <p class="sub" style="margin-top:10px">${t('profP')}</p><button class="btn" type="submit" id="u-save" style="margin-top:14px">${t('saveP')}</button></form>`}
  <div class="ttl" style="padding-top:28px"><h2 class="h1" style="font-size:21px">${t('orders')}</h2></div>${S.orders.length?S.orders.map(o=>FINAL.includes(o.st)?orderRow(o):orderHero(o,1)).join(''):`<p class="sub pad" style="padding-bottom:24px">${t('ordersEmpty')}</p>`}`;
 function vDone(o){const mine=new Set(o.lines.map(l=>l.pid)),L=STORE.looks.find(x=>!x.slots.some(s=>mine.has(s.pid)))||STORE.looks[0],note=S.note;S.note='';
  return hd('#/')+`<div class="thx"><span>${ic('check')}</span><div><h1 class="h1" style="font-size:28px">${t('thanks')}</h1><p class="sub">${t('willCall')}</p></div></div>${note?`<p class="hint pad">${esc(note)}</p>`:''}
@@ -555,6 +555,7 @@ const A={
  /* a small picture: slide to the next one, jump to a far one (sliding past nine pictures would load them all) */
  view(el){const g=$('#gal'),i=+el.dataset.i;g&&g.scrollTo({left:g.clientWidth*i,behavior:Math.abs(g.scrollLeft/g.clientWidth-i)>1.5?'auto':'smooth'});scrollTo({top:0,behavior:'smooth'})},
  side(el){const p=P[parse().id];if(!p)return;const s=selOf(p);s.side=+el.dataset.s;drawPics(p,0);drawBuy(p)},
+ pedit(){S.pedit=true;render();const n=$('#u-name');n&&n.focus()},
  psz(el){const p=P[parse().id];if(!p)return;selOf(p).size=el.dataset.s;rememberSize(p,el.dataset.s);drawBuy(p)},
  add(el){const p=P[el.dataset.id],s=selOf(p);if(!s.size){showErr('pp-e',t('pickSize'));const e=$('#pp-e');e&&e.scrollIntoView({block:'center'});return}
   addLines([{pid:p.id,v:s.v,size:s.size,qty:1}]);toast(t('added'));go('#/bag')},
@@ -581,7 +582,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#/"]');
 document.addEventListener('submit',e=>{e.preventDefault();const id=e.target.id;
  if(id==='of')send();
  else if(id==='uf'){const raw=$('#u-phone').value.trim(),ph=normPhone(raw);if(raw&&!ph.ok){showErr('e-uphone',t('ePhone'));$('#u-phone').focus();return}
-  showErr('e-uphone','');S.draft.name=$('#u-name').value.trim().replace(/\s+/g,' ').slice(0,60);S.draft.phone=raw?fmtPhone(ph.loc):'';LS.set('draft',S.draft);$('#u-name').value=S.draft.name;const b=$('#u-save');b.textContent=t('savedP');setTimeout(()=>{if(b.isConnected)b.textContent=t('saveP')},1600)}
+  showErr('e-uphone','');S.draft.name=$('#u-name').value.trim().replace(/\s+/g,' ').slice(0,60);S.draft.phone=raw?fmtPhone(ph.loc):'';LS.set('draft',S.draft);S.pedit=false;render();scrollTo(0,0);toast(t('savedP'))}
  else if(id==='pf'){const ph=normPhone($('#f-phone').value);if(!ph.ok){showErr('e-phone',t('ePhone'));$('#f-phone').focus();return}
   S.draft.phone=fmtPhone(ph.loc);LS.set('draft',S.draft);go(S.bag.length?'#/order':'#/bag',1)}
  else if(id==='nf'){const d=S.nt,c=validContact($('#n-contact').value);if(!c){showErr('e-contact',t('eContact'));$('#n-contact').focus();return}

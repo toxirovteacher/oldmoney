@@ -18,7 +18,7 @@ const T={uz:{
  add:'Qo‘shish',addBag:'Savatga qo‘shish',addLook:'Butun obrazni savatga qo‘shish',more:'Batafsil',
  size:'O‘lcham',color:'Rang',model:'Turi',dontKnow:'Bilmayman',helpSize:'do‘kon aniqlaydi',
  dkHint:'Do‘kon qo‘ng‘iroq qilib, o‘lchamni tanlashga yordam beradi.',wasP:'Oldingi narxi',szDemo:'O‘lchamingiz borligini do‘kon qo‘ng‘iroqda tasdiqlaydi.',
- pickSize:'O‘lchamni tanlang yoki «Bilmayman»ni bosing.',out:'Tugagan',notify:'Kelganda xabar berish',askTg:'Telegramda so‘rash',
+ pickSize:'O‘lchamni tanlang.',out:'Tugagan',notify:'Kelganda xabar berish',askTg:'Telegramda so‘rash',
  save:'Saqlash',savedOne:'Saqlangan',share:'Ulashish',copied:'Havola nusxalandi',inLooks:'Shu obrazlarda',order:'Buyurtma berish',sendOrder:'Buyurtmani yuborish',sending:'Yuborilmoqda…',
  name:'Ismingiz',phone:'Telefon',delivery:'Yetkazib berish',pickup:'Olib ketish',address:'Manzil',comment:'Izoh',optional:'ixtiyoriy',
  total:'Jami',thanks:'Rahmat',willCall:'Do‘kon sizga qo‘ng‘iroq qiladi',orderNo:'Buyurtma raqami',track:'Buyurtmani kuzatish',
@@ -39,7 +39,7 @@ const T={uz:{
  add:'Добавить',addBag:'В корзину',addLook:'Весь образ в корзину',more:'Подробнее',
  size:'Размер',color:'Цвет',model:'Вариант',dontKnow:'Не знаю',helpSize:'уточнит магазин',
  dkHint:'Бутик позвонит и поможет подобрать размер.',wasP:'Прежняя цена',szDemo:'Наличие вашего размера бутик подтвердит по телефону.',
- pickSize:'Выберите размер или нажмите «Не знаю».',out:'Нет в наличии',notify:'Сообщить о поступлении',askTg:'Спросить в Telegram',
+ pickSize:'Выберите размер.',out:'Нет в наличии',notify:'Сообщить о поступлении',askTg:'Спросить в Telegram',
  save:'В избранное',savedOne:'В избранном',share:'Поделиться',copied:'Ссылка скопирована',inLooks:'В этих образах',order:'Оформить заказ',sendOrder:'Отправить заказ',sending:'Отправляем…',
  name:'Ваше имя',phone:'Телефон',delivery:'Доставка',pickup:'Самовывоз',address:'Адрес',comment:'Комментарий',optional:'необязательно',
  total:'Итого',thanks:'Спасибо',willCall:'Бутик вам позвонит',orderNo:'Номер заказа',track:'Отследить заказ',
@@ -159,7 +159,7 @@ function addLines(ls){ls.forEach(l=>{const f=S.bag.find(c=>lkey(c)===lkey(l));if
  saveBag();counts();cap('add_to_cart',{items:ls.length,products:ls.map(l=>l.pid)})}
 function rememberSize(p,s){const g=groupOf(p);if(g&&s){S.sizes[g]=s;LS.set('sizes',S.sizes)}}
 function startSize(p,v){if(noSize(p))return isOut(p.id,v,ONE)?'':ONE;const s=S.sizes[groupOf(p)];if(varOut(p,v))return '';
- return s===ASK?ASK:s&&p.sizes.includes(s)&&!isOut(p.id,v,s)?s:''}
+ return s&&p.sizes.includes(s)&&!isOut(p.id,v,s)?s:''}
 function counts(){const n=bagCount();$$('[data-count]').forEach(e=>{e.textContent=n;e.hidden=!n})}
 
 /* ---------- pages ---------- */
@@ -221,7 +221,7 @@ function selOf(p){let s=S.sel[p.id];const vs=variants(p);
  if(!s.size||(s.size===ASK?varOut(p,s.v):isOut(p.id,s.v,s.size)))s.size=startSize(p,s.v);
  return s}
 function chips(p,v,cur,act,extra){const all=varOut(p,v);
- return `<div class="chips" role="group" aria-label="${t('size')}">${p.sizes.map(s=>{const o=isOut(p.id,v,s);return `<button class="chip" data-a="${act}" ${extra||''} data-s="${esc(s)}" aria-pressed="${cur===s}"${o?` disabled aria-label="${esc(s+': '+t('out'))}"`:''}>${esc(s)}</button>`}).join('')}<button class="chip" data-a="${act}" ${extra||''} data-s="${ASK}" aria-pressed="${cur===ASK}"${all?' disabled':''}>${t('dontKnow')}</button></div>`}
+ return `<div class="chips" role="group" aria-label="${t('size')}">${p.sizes.map(s=>{const o=isOut(p.id,v,s);return `<button class="chip" data-a="${act}" ${extra||''} data-s="${esc(s)}" aria-pressed="${cur===s}"${o?` disabled aria-label="${esc(s+': '+t('out'))}"`:''}>${esc(s)}</button>`}).join('')}</div>`}
 function gallery(p,v){const x=varOf(p,v),alt=nm(p)+(p.models?', '+nm(x.name):colName(x.id)?', '+colName(x.id):'');
  const l=photosOf(p,x.id),wide=l.length>1&&l.length%2?l.length-1:-1; /* laptop, two columns: an odd last picture takes the whole row */
  return `<div class="gal n${l.length}">${l.map((id,i)=>`<figure data-a="zoom" data-i="${i}" style="background-image:url(${PHOTOS[id]?PHOTOS[id][2]?av(PHOTOS[id],'s'):PHOTOS[id][1]||'':''})"${i===wide?` class="wd${/^(3-04b|4-03)-/.test(id)?' gr':''}"`:''}>${img(id,'(min-width:900px) 34vw, 100vw',i?alt+' ('+(i+1)+')':alt,i===0)}<button class="zb" data-a="zoom" data-i="${i}" aria-label="${t('zoom')}">${ic('zoom')}</button></figure>`).join('')}</div>`}
