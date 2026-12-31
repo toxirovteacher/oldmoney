@@ -491,3 +491,18 @@ td.c .w{display:block;margin-top:2px;font-size:.75rem;font-weight:600;line-heigh
 .rvw .rv-b{margin-top:8px;font-size:1rem;line-height:1.45;overflow-wrap:anywhere}
 .rvw .rv-p{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .rvw .rv-p a{width:96px;height:128px;border-radius:10px;overflow:hidden;background:#eee}.rvw .rv-p img{width:100%;height:100%;object-fit:cover}
+
+/* 31 Dec: phone: all six tabs in sight, both prices in sight, stock folded by product */
+@media (max-width:699px){
+  .tabs{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:4px;overflow:visible}
+  .tabs button{justify-content:center;gap:6px;min-height:40px;padding:0 9px;font-size:.875rem}.tabs button svg{display:none}.tabs button span{overflow:hidden;text-overflow:ellipsis}
+  .prc,.prc tbody{display:block}.prc thead{display:none}.prc tr.gh{display:block}.prc tr.gh th{display:block;padding:10px 14px}
+  .prc tbody tr:not(.gh){display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;padding:12px 14px;border-bottom:1px solid #EFEAE4}
+  .prc tbody tr:not(.gh) td{display:block;padding:0;border:0;font-size:15px}.prc tbody tr:not(.gh) td:first-child{grid-column:1/-1}
+  .prc td:nth-child(2)::before{content:"Asl narxi";display:block;font-size:12.5px;color:#6B5F58}.prc td:nth-child(4)::before{content:"Hozir do‘konda";display:block;font-size:12.5px;color:#6B5F58}
+  .prc tbody tr:not(.gh) td:nth-child(3){display:none}.prc .it-ph{width:44px;height:58px}
+}
+details.prod>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;cursor:pointer;min-height:44px}details.prod>summary::-webkit-details-marker{display:none}
+details.prod>summary::after{content:"";flex:none;width:10px;height:10px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin:0 6px 4px 0;transition:transform .2s}details.prod[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}
+details.prod>summary h2{flex:1;min-width:0}.prod .pc{flex:none;font-size:.875rem;color:var(--mute);white-space:nowrap}.prod .pc b{color:#9F1239;font-weight:600}
+details.prod[open]>summary{margin-bottom:6px}details.prod>summary+.vrow{border-top:0;margin-top:0}

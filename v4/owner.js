@@ -226,14 +226,16 @@ function boardBody(){const cols=boardCols(),flat=[].concat.apply([],cols.map(c=>
 
 /* ---------- Stock: stands in for the CRM ---------- */
 function stockBar(){const st=D.stock||[];return `<div class="tb">${title('Qoldiq')}${search('sq',S.sq,'Mahsulot nomi')}</div>
- <p class="banner">Bu CRM o‘rnidagi namoyish: qoldiqni o‘zgartirsangiz, mijoz saytida bir necha soniyada yangilanadi. Haqiqiy tizimda qoldiq CRMdan avtomatik keladi.</p>
+ <p class="banner">Qoldiqni o‘zgartirsangiz, mijoz ilovasida bir necha soniyada yangilanadi.</p>
  ${filters([['all','Hammasi',st.length],['out','Tugagan',st.filter(r=>r.qty<=0).length],['low','Kam qolgan',st.filter(r=>r.qty>0&&r.qty<=2).length]],S.sf,'sf')}`}
+const PO_OPEN={};document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.matches&&d.matches('details.prod'))PO_OPEN[d.dataset.pid]=d.open},true);
 function stockBody(){if(!D.stock)return empty('Yuklanmoqda…');if(wide())return stockTable();const by={},q=S.sq.trim().toLowerCase(),hit=r=>S.sf==='all'||(S.sf==='out'?r.qty<=0:r.qty>0&&r.qty<=2);
  D.stock.forEach(r=>{((by[r.pid]=by[r.pid]||{})[r.color]=by[r.pid][r.color]||[]).push(r)});
  const h=PO.concat(Object.keys(by).filter(k=>!PO.includes(k))).filter(pid=>by[pid]&&(!q||hasQ(pid,q))).map(pid=>{
   const p=P[pid],vs=(p?vOrder(p).filter(v=>by[pid][v]):[]).concat(Object.keys(by[pid]).filter(v=>!p||!vOrder(p).includes(v))).filter(v=>by[pid][v].some(hit));if(!vs.length)return '';
-  return `<section class="prod"><h2>${bn(pid)}${esc(pName(pid))}</h2>${vs.map(v=>`<div class="vrow"><span class="it-ph">${thumb(pid,v)}</span><div><p class="vn">${swatch(pid,v)}${esc(vName(v,pid))}</p><div class="sizes">${by[pid][v].slice().sort((a,b)=>SZ.indexOf(a.size)-SZ.indexOf(b.size)).map(r=>{const n=waitingFor(pid,v,r.size),lab=esc(pName(pid)+', '+vName(v,pid)+', '+r.size),d=`data-a="qty" data-pid="${esc(pid)}" data-v="${esc(v)}" data-z="${esc(r.size)}"`;
-   return `<div class="sz${r.qty<=0?' out':r.qty<=2?' low':''}"><span class="l">${esc(r.size)}</span><button ${d} data-d="-1" aria-label="${lab}: bittaga kamaytirish"${r.qty>0?'':' disabled'}>−</button><span class="q">${r.qty>=0?r.qty:"–"}</span><button ${d} data-d="1" aria-label="${lab}: bittaga ko‘paytirish">+</button>${n?`<span class="w">${n} kishi kutmoqda</span>`:''}</div>`}).join('')}</div></div></div>`).join('')}</section>`}).join('');
+  const all=[].concat(...vs.map(v=>by[pid][v])),nOut=all.filter(r=>r.qty<=0&&r.qty!==null&&r.qty>-1).length,op=q||S.sf!=='all'||PO_OPEN[pid];
+  return `<details class="prod" data-pid="${esc(pid)}"${op?' open':''}><summary><h2>${bn(pid)}${esc(pName(pid))}</h2><span class="pc">${vs.length} rang${nOut?` · <b>${nOut} tugagan</b>`:''}</span></summary>${vs.map(v=>`<div class="vrow"><span class="it-ph">${thumb(pid,v)}</span><div><p class="vn">${swatch(pid,v)}${esc(vName(v,pid))}</p><div class="sizes">${by[pid][v].slice().sort((a,b)=>SZ.indexOf(a.size)-SZ.indexOf(b.size)).map(r=>{const n=waitingFor(pid,v,r.size),lab=esc(pName(pid)+', '+vName(v,pid)+', '+r.size),d=`data-a="qty" data-pid="${esc(pid)}" data-v="${esc(v)}" data-z="${esc(r.size)}"`;
+   return `<div class="sz${r.qty<=0?' out':r.qty<=2?' low':''}"><span class="l">${esc(r.size)}</span><button ${d} data-d="-1" aria-label="${lab}: bittaga kamaytirish"${r.qty>0?'':' disabled'}>−</button><span class="q">${r.qty>=0?r.qty:"–"}</span><button ${d} data-d="1" aria-label="${lab}: bittaga ko‘paytirish">+</button>${n?`<span class="w">${n} kishi kutmoqda</span>`:''}</div>`}).join('')}</div></div></div>`).join('')}</details>`}).join('');
  return h||'<p class="none">Hech narsa topilmadi</p>'}
 
 /* the big screen: one table. Rows are pieces and colours, columns are sizes; each group of sizes has its own heading row */
@@ -323,13 +325,13 @@ function todayBody(){const all=D.orders||[],live=all.filter(o=>o.status!=='cance
  <div class="blks"><section class="blk"><h2>Bugun holat bo‘yicha</h2><ul class="sts">${byS.map(x=>`<li><span>${x[0]}</span><b>${x[1]}</b></li>`).join('')}</ul></section>
  <section class="blk"><h2>Oxirgi 7 kun</h2><ul class="days">${days.map(x=>`<li><span>${WD[x.d.getDay()]}, ${ddmm(x.d)}</span><i><u style="width:${Math.round(x.s/mx*100)}%"></u></i><span>${x.n} ta</span><b>${num(x.s)} so‘m</b></li>`).join('')}</ul>${all.length>=60?'<p class="hint">Faqat oxirgi 60 ta buyurtma hisobga olingan.</p>':''}</section>
  <section class="blk"><h2>Eng ko‘p olinganlar</h2>${top.length?`<ul class="tops">${top.map(x=>`<li><span class="it-ph">${thumb(x.pid,x.v)}</span><span><b>${esc(x.n||pName(x.pid))}</b><small>${swatch(x.pid,x.v)}${esc(P[x.pid]?vName(x.v,x.pid):'')}</small></span><b>${x.q} ta</b></li>`).join('')}</ul>`:'<p>Bugun hali buyurtma yo‘q.</p>'}</section></div>
- <button class="btn ghost full" data-a="reset">${S.armed?'Barcha buyurtma va so‘rovlar o‘chadi, qoldiq qaytadi. Yana bosing':'Demo holatga qaytarish'}</button>
+
  <p class="note">Mijoz sayti: <a class="lnk" href="${esc(shop)}" target="_blank" rel="noopener">${esc(shop.replace(/^https?:\/\//,''))}</a></p>`}
 
 /* ---------- draw and poll ---------- */
 const bar=()=>tab==='orders'?ordersBar():tab==='stock'?stockBar():`<div class="tb">${title(tab==='wait'?'Kutayotganlar':tab==='rv'?'Sharhlar':tab==='prices'?'Narxlar':'Bugun')}</div>`;
 const body=()=>tab==='orders'?ordersBody():tab==='stock'?stockBody():tab==='wait'?waitBody():tab==='rv'?rvBody():tab==='prices'?pricesBody():todayBody();
-const foot=()=>`<footer class="qf"><p class="note">Namoyish sahifasi. ${esc(NAME)} do‘konining rasmiy tizimi emas.</p></footer>`;
+const foot=()=>'';
 function keyOf(e){if(!e||!app.contains(e))return null;if(e.id)return '#'+CSS.escape(e.id);const d=e.dataset;if(!d.a)return null;
  return `[data-a="${d.a}"]`+['id','t','f','s','k','pid','v','z','d'].filter(k=>d[k]!=null).map(k=>`[data-${k}="${CSS.escape(d[k])}"]`).join('')}
 const PANES=['#ol','.od-main','.od-side','.od-w','#cols'];
@@ -407,8 +409,6 @@ const A={
  print(){window.print()},
  qty(el){const i=$('input.cq',el.parentNode);if(i)delete i.dataset.dirty;const r=srow(el.dataset);if(r)setQty(r,(r.qty||0)+(+el.dataset.d))},
  told(el){const n=(D.notify||[]).find(x=>x.id===el.dataset.id);if(!n)return;n.status='told';draw();wrpc('owner_notify_done',{p_key:code,p_id:n.id}).then(()=>{last.notify=''}).catch(()=>{n.status='waiting';draw()})},
- reset(){if(!S.armed){S.armed=true;draw();setTimeout(()=>{if(S.armed){S.armed=false;if(tab==='today')draw()}},4000);return}S.armed=false;
-  wrpc('owner_demo_reset',{p_key:code}).then(()=>{last={};known=null;unseen={};S.open=null;toast('Demo boshlang‘ich holatga qaytdi');poll(true)}).catch(()=>{toast('Bajarilmadi');draw()})}
 };
 document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('input.cq');if(c){/* after the browser has placed its cursor */setTimeout(()=>{if(document.activeElement===c&&!c.dataset.dirty)c.select()},0);return}const el=e.target.closest('[data-a]');if(el&&A[el.dataset.a]&&!el.disabled)A[el.dataset.a](el)});
 document.addEventListener('input',e=>{const f=e.target;if(f.id==='q'){S.q=f.value;if(!wide())S.open=null;draw(true)}else if(f.id==='sq'){S.sq=f.value;draw(true)}
