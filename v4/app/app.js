@@ -207,6 +207,8 @@ Object.assign(T.ru,{see:'Смотреть',wasP:'Прежняя цена',saleW:
  locErr:'Не удалось определить местоположение. Напишите адрес.',orAddr:'Или напишите адрес',addrMore:'Дополнение к адресу (дом, ориентир)',
  eAddr2:'Отправьте местоположение или напишите адрес.',change:'Изменить',nothing:'Ничего не найдено',customer:'Клиент',shop:'Бутик',locWord:'Местоположение',added:'Добавлено в корзину',
  together:'Купить вместе',both:'Оба вместе',three:'Все три вместе',whole:'Весь образ',o_everyday:'каждого дня',o_work:'работы',o_meeting:'встреч',o_meetingL:'встреч',o_uni:'учёбы',o_special:'особых дней',o_one:'На каждый день',o_for:'Для {x}',o_and:' и '});
+Object.assign(T.uz,{profile:'Profil',nameL:'Ismingiz',profP:'Buyurtma berganingizda do‘kon sizga shu ism va raqam orqali murojaat qiladi.',saveP:'Saqlash',savedP:'Saqlandi'});
+Object.assign(T.ru,{profile:'Профиль',nameL:'Ваше имя',profP:'При заказе бутик обратится к вам по этому имени и номеру.',saveP:'Сохранить',savedP:'Сохранено'});
 /* the short line under a look, from the look's own tags in store.js */
 const OCC=['everyday','work','meeting','uni','special'];
 function lookLine(L){const a=OCC.filter(k=>(L.occ||[]).includes(k));if(!a.length)return '';if(a.length===1&&a[0]==='everyday')return t('o_one');
@@ -223,6 +225,7 @@ const BIG='(min-width:520px) 520px, 100vw',FULL='(min-width:520px) 660px, 135vw'
 const IC={zoom:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.4-4.4M11 8.2v5.6M8.2 11h5.6"/>',home:'<path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/>',col:'<path d="M8.5 4 12 5.8 15.5 4l5 3-1.8 3.6-2.2-1V20h-9V9.6l-2.2 1L3.5 7z"/>',
  look:'<path d="M12 8.2V7a2 2 0 1 0-2-2"/><path d="M12 8.2 3.6 14.6A1.3 1.3 0 0 0 4.4 17h15.2a1.3 1.3 0 0 0 .8-2.4z"/>',
  save:'<path d="M6.5 4h11v16.5L12 16.6l-5.5 3.9z"/>',bag:'<path d="M5 8.5h14l-.9 11.5H5.9z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/>',
+ user:'<circle cx="12" cy="8.4" r="3.6"/><path d="M4.8 20c.7-3.7 3.5-5.6 7.2-5.6s6.5 1.9 7.2 5.6"/>',
  rcpt:'<path d="M7 4h10v16l-2.5-1.5L12 20l-2.5-1.5L7 20V4z"/><path d="M10 9h4M10 13h4"/>',find:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
  back:'<path d="M15 5l-7 7 7 7"/>',fwd:'<path d="M9 5l7 7-7 7"/>',share:'<path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 12v7h14v-7"/>',
  heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',plus:'<path d="M12 6v12M6 12h12"/>',minus:'<path d="M6 12h12"/>',
@@ -234,7 +237,7 @@ function stockChanged(){const pg=parse().page;if(['order','phone','search','noti
 /* ---------- pieces of every screen ---------- */
 const bagBtn=()=>`<a class="ib" href="#/bag" aria-label="${t('bag')}">${ic('bag')}<b data-count hidden></b></a>`;
 const backBtn=to=>`<button class="ib" data-a="back" data-to="${to||'#/'}" aria-label="${t('back')}">${ic('back')}</button>`;
-const hd=back=>`<header class="hd">${back?backBtn(back):`<a class="ib" href="#/orders" aria-label="${t('orders')}">${ic('rcpt')}</a>`}<a href="#/" aria-label="${esc(STORE.name)}"><img src="${LOGO}" alt="" width="486" height="118"></a>${bagBtn()}</header>`;
+const hd=back=>`<header class="hd">${back?backBtn(back):`<span class="sp"></span>`}<a href="#/" aria-label="${esc(STORE.name)}"><img src="${LOGO}" alt="" width="486" height="118"></a>${bagBtn()}</header>`;
 const lcard=(L,o)=>{o=o||{};return `<a class="lc${o.cls?' '+o.cls:''}" href="#/look/${L.id}" data-l="${L.id}">${img(L.img,o.sizes||MID,nm(L),o.eager)}${o.tag?`<span class="tag">${t('lookTag')}</span>`:`<span class="pill n">${fmt(lookTotal(L))}</span>`}<span class="lc-t"><span><b class="ell">${esc(nm(L))}</b>${o.noLine?'':`<i class="ell">${esc(lookLine(L))}</i>`}</span>${o.go?`<span class="go">${t('more')}</span>`:''}</span></a>`};
 const heart=p=>{const on=S.saved.includes(p.id);return `<button class="hrt" data-a="save" data-id="${p.id}" aria-pressed="${on}" aria-label="${esc(t(on?'savedOne':'save')+': '+nm(p))}">${ic('heart')}</button>`};
 function pcard(p,o){o=o||{};const out=prodOut(p),v=o.v||selOf(p).v,to='#/p/'+p.id+(o.v?'/'+o.v:''),r=priceOf(p,S.sale?v:undefined);
@@ -267,7 +270,7 @@ function vHome(){const L=LOOK[STORE.home&&STORE.home.look]||STORE.looks[0],H=STO
 const CUTW={'1-26a':[891,1248],'1-01b':[1075,1506],'1-25b':[916,1283],'3-01a':[1073,1503],'1-24b':[866,1214]};
 const cut=(c,alt,eager)=>{const w=CUTW[c];return `<picture><source type="image/avif" srcset="${R}img/cut-${c}.avif${w?` ${w[0]}w, ${R}img/cut-${c}-l.avif ${w[1]}w" sizes="min(calc(100vw - 20px), calc((100vh - 290px)*${(w[0]/1370).toFixed(3)}))`:''}"><img class="ct"${w?` style="background-image:url(${R}img/cut-${c}-s.avif)"`:''} src="${R}img/cut-${c}.webp" alt="${esc(alt)}" ${eager?'fetchpriority="high"':'loading="lazy"'} decoding="async"></picture>`};
 function vHero(){const H=(STORE.home&&STORE.home.slides||[]).filter(x=>P[x[0]]);
- return `<section class="hr" id="hero"><header class="hr-h"><a class="ib" href="#/orders" aria-label="${t('orders')}">${ic('rcpt')}</a><h1><img src="${LOGO}" alt="${esc(STORE.name)}" width="486" height="118"></h1><span class="hr-r"><a class="ib" href="#/search" aria-label="${t('search')}">${ic('find')}</a>${bagBtn()}</span></header>
+ return `<section class="hr" id="hero"><header class="hr-h"><span></span><h1><img src="${LOGO}" alt="${esc(STORE.name)}" width="486" height="118"></h1><span class="hr-r"><a class="ib" href="#/search" aria-label="${t('search')}">${ic('find')}</a>${bagBtn()}</span></header>
  <div class="hr-s" id="hr-s">${H.map(([pid,v,c],i)=>{const p=P[pid],r=priceOf(p,v);return `<a class="hr-i" href="#/p/${pid}/${v}"><span class="hr-ph">${cut(c,nm(p),!i)}</span><span class="hr-t"><em>${p.brand?bnm(p.brand):NB}</em><b>${esc(nm(p))}</b><span class="hr-p"><span class="n">${fmt(r)}${was(r)}</span><i>${t('see')}</i></span></span></a>`}).join('')}</div>
  ${H.length>1?`<div class="hr-d" id="hr-d" aria-hidden="true">${H.map((x,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div>`:''}</section>`}
 let heroT=0;
@@ -436,7 +439,12 @@ function orderHero(o,photos){const k=stOf(o),a=steps(o.method),at=a.indexOf(k);
  ${photos?`<div class="oh-ph">${o.lines.slice(0,5).map(l=>P[l.pid]?`<span>${img(firstPhoto(P[l.pid],l.v),SML,nm(P[l.pid]))}</span>`:'').join('')}</div>`:''}
  ${at>=0?`<ol class="stp">${a.map((x,i)=>`<li class="${i<at?'on':i===at?'at':''}"><i>${i<=at?ic('check'):''}</i>${t(o.method==='pickup'&&(x==='packed'||x==='delivered')?'sp_'+x:'st_'+x)}</li>`).join('')}</ol>`:''}</section>`}
 const orderRow=o=>{const ok=stOf(o)==='delivered';return `<div class="card od${ok?'':' no'}"><span>${ic(ok?'check':'x')}</span><div><b>${stName(o)}</b><small class="n ell">${esc(o.ref)} · ${when(o.at)}</small><small class="ell">${o.lines.map(l=>esc(P[l.pid]?nm(P[l.pid]):l.n||'')).join(', ')}</small></div><p class="n">${fmt(sum(o.lines))}</p></div>`};
-const vOrders=()=>hd('#/')+`<div class="ttl"><h1 class="h1">${t('orders')}</h1></div>${S.orders.length?S.orders.map(o=>FINAL.includes(o.st)?orderRow(o):orderHero(o,1)).join(''):empty(t('ordersEmpty'))}`;
+/* the Profile tab: the customer's name and phone, kept on this phone and sent with an order, then the orders of this phone */
+const vOrders=()=>hd()+`<div class="ttl"><h1 class="h1">${t('profile')}</h1></div>
+ <form id="uf" novalidate class="pad"><label class="card tel"><input id="u-name" name="name" type="text" autocomplete="name" autocapitalize="words" maxlength="60" placeholder="${t('nameL')}" aria-label="${t('nameL')}" value="${esc(S.draft.name)}"></label>
+ <label class="card tel" style="margin-top:10px"><span>+998</span><input id="u-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="90 123 45 67" maxlength="14" aria-label="${t('phone')}" value="${esc(S.draft.phone)}"></label><p class="err" id="e-uphone" role="alert" hidden></p>
+ <p class="sub" style="margin-top:10px">${t('profP')}</p><button class="btn" type="submit" id="u-save" style="margin-top:14px">${t('saveP')}</button></form>
+ <div class="ttl" style="padding-top:28px"><h2 class="h1" style="font-size:21px">${t('orders')}</h2></div>${S.orders.length?S.orders.map(o=>FINAL.includes(o.st)?orderRow(o):orderHero(o,1)).join(''):`<p class="sub pad" style="padding-bottom:24px">${t('ordersEmpty')}</p>`}`;
 function vDone(o){const mine=new Set(o.lines.map(l=>l.pid)),L=STORE.looks.find(x=>!x.slots.some(s=>mine.has(s.pid)))||STORE.looks[0],note=S.note;S.note='';
  return hd('#/')+`<div class="thx"><span>${ic('check')}</span><div><h1 class="h1" style="font-size:28px">${t('thanks')}</h1><p class="sub">${t('willCall')}</p></div></div>${note?`<p class="hint pad">${esc(note)}</p>`:''}
  ${orderHero(o)}${L?`<div class="sec-h" style="padding-top:16px"><h2 style="font-size:20px">${t('youMay')}</h2></div>`:railOf(t('youMay'),withAll(o.lines))}
@@ -459,9 +467,9 @@ addEventListener('pointerdown',e=>{const g=e.pointerType==='mouse'&&!e.button&&e
   const no=c=>{c.preventDefault();c.stopPropagation()};addEventListener('click',no,{capture:true,once:true});setTimeout(()=>removeEventListener('click',no,true),60)};
  addEventListener('pointermove',mv);addEventListener('pointerup',up)});
 addEventListener('dragstart',e=>{if(e.target.closest&&e.target.closest('.rail,.hr-s,.chips'))e.preventDefault()});
-const TABS=['home','catalog','brand','sale','search','looks','saved','bag','orders'];
+const TABS=['home','catalog','brand','sale','search','looks','saved','bag','orders','profile'];
 function tabbar(pg){const cur=a=>a.includes(pg)?' aria-current="page"':'',it=(h,a,i,n,x)=>`<a href="${h}"${cur(a)}><span>${ic(i)}${x||''}</span><em>${n}</em></a>`;
- return `<nav class="tb" aria-label="${esc(STORE.name)}">${it('#/',['home','orders'],'home',t('home'))}${it('#/catalog',['catalog','brand','search','p','sale'],'look',t('col'))}${LK?it('#/looks',['looks','look'],'look',t('looks')):''}${it('#/saved',['saved'],'save',t('saved'))}${it('#/bag',['bag'],'bag',t('bag'),'<b data-count hidden></b>')}</nav>`}
+ return `<nav class="tb" aria-label="${esc(STORE.name)}">${it('#/',['home'],'home',t('home'))}${it('#/catalog',['catalog','brand','search','p','sale'],'look',t('col'))}${LK?it('#/looks',['looks','look'],'look',t('looks')):''}${it('#/saved',['saved'],'save',t('saved'))}${it('#/bag',['bag'],'bag',t('bag'),'<b data-count hidden></b>')}${it('#/profile',['orders','profile'],'user',t('profile'))}</nav>`}
 async function refreshOrders(){clearTimeout(trackT);const on=()=>['orders','done'].includes(parse().page);if(!API||!on())return;let ch=false;
  await Promise.all(S.orders.filter(o=>!FINAL.includes(o.st)).map(async o=>{try{const st=await status(o.ref,o.ph4);if(st!==o.st&&!(st==='gone'&&Date.now()-o.at<6e4)){o.st=st;ch=true}}catch(e){}}));
  if(ch){LS.set('orders',S.orders);if(on())render({keep:true,quiet:true})}
@@ -486,7 +494,7 @@ function render(o){o=o||{};const r=parse(),y=scrollY;let h,title='',pg=r.page;
  else if(pg==='phone'){h=vPhone();title=t('phoneH')}
  else if(pg==='order'){if(!S.bag.length)return go('#/bag',1);if(!normPhone(S.draft.phone).ok)return go('#/phone',1);h=vOrder();title=t('order')}
  else if(pg==='done'){const rec=S.orders.find(x=>x.ref===r.id);if(!rec)return go('#/orders',1);h=vDone(rec);title=t('thanks')}
- else if(pg==='orders'){h=vOrders();title=t('orders')}
+ else if(pg==='orders'||pg==='profile'){pg='orders';h=vOrders();title=t('profile')}
  else if(pg==='notify'&&P[r.id]){h=vNotify(P[r.id],varOf(P[r.id],r.sub).id);title=t('notify')}
  else{pg='nf';h=hd('#/')+`<div class="ttl"><h1 class="h1">${t('notFound')}</h1></div>`+empty('');title=t('notFound')}
  const tab=TABS.includes(pg)||pg==='nf';if(tab)h+=tabbar(pg);
@@ -512,7 +520,7 @@ function sendBtn(){const b=$('#send');if(b){b.disabled=S.busy;b.textContent=t(S.
 async function send(){if(S.busy||!S.bag.length)return;const d=S.draft,ph=normPhone(d.phone);if(!ph.ok)return go('#/phone');
  const typed=d.address.trim(),del=d.method==='delivery',bad=del&&!d.loc&&typed.length<3;showErr('e-address',bad?t('eAddr2'):'');if(bad){$('#f-address').focus();return}
  const address=del?[typed,d.loc?t('locWord')+': '+d.loc:''].filter(Boolean).join(' · ').slice(0,400):'';
- const o={name:t('customer'),phone:ph.show,ph4:ph.loc.slice(-4),method:d.method,address,comment:d.comment.trim().slice(0,500),lines:S.bag.map(l=>Object.assign({},l))},key=okey(o);
+ const o={name:(d.name||'').trim().slice(0,60)||t('customer'),phone:ph.show,ph4:ph.loc.slice(-4),method:d.method,address,comment:d.comment.trim().slice(0,500),lines:S.bag.map(l=>Object.assign({},l))},key=okey(o);
  S.busy=true;showErr('e-send','');sendBtn();cap('checkout_submit',{lang:S.lang});
  try{await prevCheck(key);await Promise.race([loadStock(),wait(2500)]);
   if(!(S.pend&&S.pend.key===key)&&o.lines.some(short))throw Error('sold');
@@ -572,6 +580,8 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#/"]');
  const el=e.target.closest('[data-a]');if(el&&A[el.dataset.a]&&!el.disabled){e.preventDefault();A[el.dataset.a](el)}});
 document.addEventListener('submit',e=>{e.preventDefault();const id=e.target.id;
  if(id==='of')send();
+ else if(id==='uf'){const raw=$('#u-phone').value.trim(),ph=normPhone(raw);if(raw&&!ph.ok){showErr('e-uphone',t('ePhone'));$('#u-phone').focus();return}
+  showErr('e-uphone','');S.draft.name=$('#u-name').value.trim().replace(/\s+/g,' ').slice(0,60);S.draft.phone=raw?fmtPhone(ph.loc):'';LS.set('draft',S.draft);$('#u-name').value=S.draft.name;const b=$('#u-save');b.textContent=t('savedP');setTimeout(()=>{if(b.isConnected)b.textContent=t('saveP')},1600)}
  else if(id==='pf'){const ph=normPhone($('#f-phone').value);if(!ph.ok){showErr('e-phone',t('ePhone'));$('#f-phone').focus();return}
   S.draft.phone=fmtPhone(ph.loc);LS.set('draft',S.draft);go(S.bag.length?'#/order':'#/bag',1)}
  else if(id==='nf'){const d=S.nt,c=validContact($('#n-contact').value);if(!c){showErr('e-contact',t('eContact'));$('#n-contact').focus();return}
