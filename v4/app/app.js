@@ -376,14 +376,17 @@ function thumbs(p,v,at){const a=photosOf(p,varOf(p,v).id);return a.length>1?`<di
 function buy(p){const s=selOf(p),vs=variants(p),v=varOf(p,s.v),some=sizesOf(p).some(z=>isOut(p.id,v.id,z));
  let h=`${brandLn(p)}<div class="sh-t"><h1 class="h1">${esc(nm(p))}</h1><p class="n pr">${fmt(priceOf(p,v.id))}${was(priceOf(p,v.id))}</p></div>${p.du?`<p class="sub">${esc(S.lang==='uz'?uzq(p.du):p.dr)}</p>`:''}`+sideBox(p);
  if(p.models)h+=`<div class="fld stk"><p class="lab">${t('model')}: <span>${esc(nm(v.name))}</span></p><div class="cols" role="group" aria-label="${t('model')}">${vs.map(x=>`<button class="md${varOut(p,x.id)?' off':''}" data-a="pv" data-v="${x.id}" aria-pressed="${x.id===v.id}" aria-label="${esc(nm(x.name)+(varOut(p,x.id)?': '+t('out'):''))}">${img(x.photos[0],SML,'')}</button>`).join('')}</div></div>`;
- else if(vs.length)h+=`<div class="fld"><p class="lab">${t('color')}: <span>${esc(colName(v.id))}</span></p><div class="cols" role="group" aria-label="${t('color')}">${vs.map(x=>`<button class="col${varOut(p,x.id)?' off':''}" data-a="pv" data-v="${x.id}" aria-pressed="${x.id===v.id}" aria-label="${esc(colName(x.id)+(varOut(p,x.id)?': '+t('out'):''))}"><i style="background:${x.hex}"></i></button>`).join('')}</div></div>`;
+ else if(vs.length)h+=`<div class="fld${vs.length>4?' stk many':''}"><p class="lab">${t('color')}: <span>${esc(colName(v.id))}</span></p><div class="cols" role="group" aria-label="${t('color')}">${vs.map(x=>`<button class="col${varOut(p,x.id)?' off':''}" data-a="pv" data-v="${x.id}" aria-pressed="${x.id===v.id}" aria-label="${esc(colName(x.id)+(varOut(p,x.id)?': '+t('out'):''))}"><i style="background:${x.hex}"></i></button>`).join('')}</div></div>`;
  if(!noSize(p))h+=`<p class="lab" style="margin-top:14px">${t('size')}</p>${szChips(p,v.id,s.size,'psz')}<p class="hint">${s.size===ASK?t('dkHint'):STORE.demoSizes?t('szDemo'):''}</p>`;
  h+=`<p class="err" id="pp-e" role="alert" hidden></p><div class="links">${some?`<a class="lnk" href="#/notify/${p.id}/${v.id}">${t('notify')}</a>`:''}<a class="lnk" href="https://t.me/${F.tg}" target="_blank" rel="noopener">${t('askTg')}</a></div>`;
  return h}
-const buyBar=p=>{const all=varOut(p,selOf(p).v);return `<button class="btn" data-a="add" data-id="${p.id}"${all?' disabled':''}>${all?t('out'):t('addBag')}</button>`};
+/* the sizes also stand over the button while the row of sizes in the page is out of sight, so nobody has to look for them */
+const buyBar=p=>{const s=selOf(p),all=varOut(p,s.v);return `${noSize(p)||all?'':`<div class="bar-sz"><span class="lab">${t('size')}</span>${szChips(p,varOf(p,s.v).id,s.size,'psz')}</div>`}<button class="btn" data-a="add" data-id="${p.id}"${all?' disabled':''}>${all?t('out'):t('addBag')}</button>`};
 /* another colour or side: the big pictures, the row and the dots again */
 function drawPics(p,at){const v=S.sel[p.id].v,w=$('#ths');$('#pp-g').innerHTML=gallery(p,v);if(w)w.outerHTML=thumbs(p,v,at);dots(at)}
-function drawBuy(p){const b=$('#buy'),w=$('#wear'),v=selOf(p).v;if(b)b.innerHTML=buy(p);if(w&&w.dataset.v!==v){w.dataset.v=v;w.innerHTML=vWear(p,v);see(p,v)}const r=$('#buybar');if(r)r.innerHTML=buyBar(p)}
+function drawBuy(p){const b=$('#buy'),w=$('#wear'),v=selOf(p).v;if(b)b.innerHTML=buy(p);if(w&&w.dataset.v!==v){w.dataset.v=v;w.innerHTML=vWear(p,v);see(p,v)}const r=$('#buybar');if(r)r.innerHTML=buyBar(p);barSz()}
+function barSz(){const b=$('#buybar'),z=$('#buy .szs'),k=b&&b.querySelector('.btn');if(!b||!z||!k)return;const r=z.getBoundingClientRect();b.classList.toggle('szin',r.top>56&&r.bottom<k.getBoundingClientRect().top-74)}
+let szT=0;addEventListener('scroll',()=>{if(!szT)szT=requestAnimationFrame(()=>{szT=0;barSz()})},{passive:true});
 /* remembers the pieces looked at last (on this phone only) */
 function see(p,v){if(S.seen[0]&&S.seen[0].p===p.id&&S.seen[0].v===v)return;S.seen=[{p:p.id,v}].concat(S.seen.filter(x=>x.p!==p.id)).slice(0,12);LS.set('seen',S.seen)}
 function vProduct(p,pref){const s=selOf(p);if(pref&&variants(p).some(x=>x.id===pref)&&S.pref!==location.hash){s.v=pref;selOf(p)}S.pref=location.hash;
@@ -420,9 +423,11 @@ const vPhone=()=>hd('#/bag')+`<form id="pf" novalidate class="pad"><h1 class="h1
 
 function locBox(){const d=S.draft;return d.loc?`<div class="locb ok"><span>${ic('check')}</span><span><b>${t('locOk')}</b><small class="n ell">${esc(d.loc.replace(/^.*q=/,''))}</small></span><button class="lnk" type="button" data-a="locrm">${t('remove')}</button></div>`
  :`<button class="locb" type="button" data-a="loc"${S.locBusy?' disabled':''}><span>${ic('pin')}</span><span><b>${t(S.locBusy?'locWait':'loc')}</b><small>${t('locS')}</small></span>${ic('fwd')}</button>`}
+/* the pieces of an order, one under the other, each with a picture big enough to know it */
+const opList=lines=>`<div class="card ops">${lines.map(l=>{const p=P[l.pid];return p?`<div class="opr"><div class="op-ph">${img(firstPhoto(p,l.v),SML,'')}</div><div><b>${esc(nm(p))}${l.qty>1?' × '+l.qty:''}</b>${cdot(p,l.v,spill(l.size))}</div></div>`:''}).join('')}</div>`;
 function vOrder(){const d=S.draft,del=d.method!=='pickup',ph=normPhone(d.phone);
  return hd('#/bag')+`<div class="ttl"><h1 class="h1">${t('order')}</h1></div>
- <div class="rail">${S.bag.map(l=>{const p=P[l.pid];return `<div class="op"><div class="op-ph">${img(firstPhoto(p,l.v),SML,'')}</div><b class="ell">${esc(nm(p))}${l.qty>1?' × '+l.qty:''}</b>${cdot(p,l.v,spill(l.size))}</div>`}).join('')}</div>
+ ${opList(S.bag)}
  <div class="card who"><span class="n">${ph.ok?ph.show:''}</span><a class="lnk" href="#/phone">${t('change')}</a></div>
  <form class="card form" id="of" novalidate>
   <fieldset class="seg"><legend class="vh">${t('delivery')} / ${t('pickup')}</legend>${['delivery','pickup'].map(m=>`<label><input type="radio" name="method" value="${m}"${d.method===m?' checked':''}><span>${t(m)}</span></label>`).join('')}</fieldset>
@@ -465,7 +470,7 @@ const rvAsk=()=>{const o=rvNext();return o?`<a class="rv-ask" href="#/review/${e
 function vReview(o){const d=S.rv=S.rv&&S.rv.ref===o.ref?S.rv:{ref:o.ref,stars:0,text:'',ph:[]};
  if(o.rv)return hd('#/orders')+`<div class="thx"><span>${ic('check')}</span><div><h1 class="h1" style="font-size:28px">${t('rvThx')}</h1><p class="sub">${t('rvThxP')}</p></div></div><p class="lbl pad" style="margin-top:26px">${t('rvYou')}</p><div class="rv-st big pad" role="img" aria-label="${o.rv} / 5">${stars(o.rv)}</div><div class="bar"><a class="btn" href="#/">${t('goOn')}</a></div>`;
  return hd('#/orders')+`<div class="ttl"><h1 class="h1">${t('rvH')}</h1></div><p class="sub pad" style="margin-top:6px">${t('rvP')}</p>
- <div class="rv-it pad">${o.lines.slice(0,5).map(l=>P[l.pid]?`<span>${img(firstPhoto(P[l.pid],l.v),SML,nm(P[l.pid]))}</span>`:'').join('')}</div>
+ <div style="margin-top:16px">${opList(o.lines)}</div>
  <form id="rf" novalidate class="pad"><div class="rv-pick" role="radiogroup" aria-label="${t('rvStars')}">${[1,2,3,4,5].map(n=>`<button type="button" role="radio" aria-checked="${d.stars===n}" aria-label="${n}" data-a="rvstar" data-n="${n}"${n<=d.stars?' class="on"':''}>${ic('star')}</button>`).join('')}</div><p class="err" id="e-rv" role="alert" hidden></p>
  <label class="card rv-ta"><textarea id="rv-text" maxlength="1000" rows="4" placeholder="${t('rvText')}" aria-label="${t('rvText')}">${esc(d.text)}</textarea></label>
  <p class="lbl" style="margin-top:24px">${t('rvPhH')}</p><p class="sub" style="margin-top:4px">${t('rvPhP')}</p>
@@ -552,7 +557,7 @@ function render(o){o=o||{};const r=parse(),y=scrollY;let h,title='',pg=r.page;
  if(!(o.keep&&h===lastHTML))app.innerHTML=h;lastHTML=h;document.title=(title?title+' · ':'')+STORE.name;
  document.documentElement.lang=S.lang;document.body.dataset.page=pg;document.body.dataset.bar=tab?'':'1';counts();
  if(o.keep)scrollTo(0,y);else if(r.page==='visit'){const v=$('#visit');v&&v.scrollIntoView()}else scrollTo(0,byClick?0:pos[location.hash]||0);
- byClick=false;
+ byClick=false;barSz();
  if(pg==='looks'){const g=$('#pgr');if(g){const c=g.children[S.li||0];if(c&&S.li)g.scrollLeft=c.offsetLeft-16;g.addEventListener('scroll',pager,{passive:true})}}
  if(pg==='home')hero();
  if(pg==='p')dots();
