@@ -207,6 +207,8 @@ let want=-1,wt=0;function wish(i){if(i===want)return;want=i;clearTimeout(wt);if(
 function setHot(i){if(i===hot)return;if(hot>=0)E[hot].classList.remove('hot');hot=i;if(i>=0)E[i].classList.add('hot');stage.classList.toggle('hov',i>=0)}
 /* camera: always glides, never jumps */
 function aim(){const h=home(),W=VW(),H=VH();
+ /* during the film the room must not move while it is lit: the camera waits, and goes home only when the lights go down */
+ if(tki>=0&&P[tki].tk.currentTime<4.3){tg.x=cam.x;tg.y=cam.y;tg.s=cam.s;return}
  if(sel>=0||!ptr||ptr.touch){tg.x=h.x;tg.y=h.y;tg.s=1;return}
  const s=hot>=0?1.07:1;tg.s=s;tg.x=ptr.x-(ptr.x-h.x)*s;tg.y=ptr.y-(ptr.y-h.y)*s}
 const glow=$('glow');let lx=-1,ly=-1;
