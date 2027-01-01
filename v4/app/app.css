@@ -60,7 +60,7 @@ body[data-bar="1"] #app{padding-bottom:calc(110px + var(--sb))}
 /* the sale: the original price crossed out next to the price of today, and two shelves on the home page */
 .was{position:relative;font-weight:500;color:var(--mute);text-decoration-thickness:1px}
 .pr .was{display:block;font-size:.8em;line-height:1.25;text-align:right}
-.rail .pc-i{flex-wrap:wrap;gap:2px 12px}.rail .pc-i a{flex:0 0 100%}.rail .pr .was{display:inline;margin-left:8px}
+
 .it-p .was{margin-left:8px;font-size:14px}
 .pp small .was{margin-left:6px}
 .sumc .off{color:var(--btn)}
@@ -116,16 +116,20 @@ body[data-bar="1"] #app{padding-bottom:calc(110px + var(--sb))}
 .pcs{display:grid;gap:22px;padding:4px 16px 0}
 .pc{position:relative}
 .pc-ph{display:block;height:min(118vw,560px);border-radius:22px;overflow:hidden;background:#e7dfd3}
-.pc-ph img{width:100%;height:100%;object-fit:cover}
+.pc-ph img{width:100%;height:100%;object-fit:cover;object-position:50% 6%}
 .rail .pc{flex:none;width:236px}.rail .pc-ph{height:300px}
 .hrt{position:absolute;top:12px;right:12px;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#fff;color:var(--btn);box-shadow:0 2px 8px rgba(0,0,0,.12)}
 .hrt[aria-pressed="true"] .i{fill:var(--btn)}
-.pc-i{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:10px;padding:0 4px}
-.pc-i b{font-size:18px;font-weight:700}
-.pc-i span{font-size:16px;font-weight:700;white-space:nowrap}
-.pc-i span.out{color:var(--mute);font-weight:600}
+/* a product card: the piece on a man, then only the price next to the old price, the brand, and the colours as wide bars */
+.pc-i{display:block;margin-top:11px;padding:0 4px}
+.pc-i .pr{font-size:24px;line-height:1.15;font-weight:800;letter-spacing:-.01em}
+.pc-i .pr .was{display:inline;margin-left:9px;font-size:15px;font-weight:500;letter-spacing:0;white-space:nowrap}
+.pc-i .pr.out{font-size:18px;color:var(--mute);font-weight:600}
+.rail .pc-i .pr{font-size:22px}
+.pc .br{margin-top:3px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;color:#74675f}
+.pc .sws{gap:7px;margin-top:9px}.pc .sws i{flex:1;max-width:50%;width:auto;height:28px;border-radius:10px}
 .br{margin-top:12px;padding:0 4px;font-size:17px;line-height:1.2;font-weight:700;letter-spacing:.05em;color:var(--btn)}
-.br a{display:inline-block;padding:2px 0}.br+.pc-i{margin-top:1px}
+.br a{display:inline-block;padding:2px 0}
 .sh .br{margin:0 0 4px;padding:0;font-size:22px}
 .brs{gap:10px}
 .brs a{flex:none;display:grid;place-items:center;height:68px;min-width:112px;padding:0 24px;border-radius:14px;background:#fff;color:var(--ink);font-family:"Tenor Sans","Inter Tight",serif;font-size:16.5px;letter-spacing:.13em;text-transform:uppercase;white-space:nowrap}
@@ -319,7 +323,7 @@ body[data-page=home] .tb{background:var(--navy)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 .fld.stk{flex-direction:column;align-items:flex-start}.fld.stk .cols{justify-content:flex-start}
 .sug-l em{font-style:normal}
-.rail .pc-i{display:block}.rail .pc-i b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rail .pc-i span{font-size:15px}
+
 input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
 .set-h{margin:20px 0 2px;font-size:18px;font-weight:700}
 .set{display:flex;align-items:center;gap:10px;margin-top:8px;padding:9px 10px;border-radius:16px;background:#fff;border:1px solid var(--card);box-shadow:0 2px 8px rgba(56,20,27,.06)}
