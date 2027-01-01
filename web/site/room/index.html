@@ -156,6 +156,8 @@ html{scrollbar-gutter:stable}html.noscroll{overflow:hidden}
 @media(min-width:761px){.grid{display:flex;flex-wrap:wrap;justify-content:center;gap:7vh 3vw}.grid button{flex:0 0 calc((100% - 9vw)/4)}}
 @media(max-width:760px){.fnd{padding-bottom:6vh}.gh h2{font-size:15vw}
 .row{display:grid;grid-template-columns:1fr;gap:18px;overflow:visible}.lc{flex:none;grid-template-rows:34vh auto}.lt h3{font-size:34px;min-height:0}}
+.tk{position:absolute;left:.3886%;top:0;width:99.2222%;height:100%;z-index:5;opacity:0;pointer-events:none;object-fit:fill;transition:opacity .35s ease}.tk.on{opacity:1}
+.stage.film .dim{transition:opacity 1.4s ease 4.4s}.stage.film.on .card{transition-delay:5.3s}
 </style></head><body>
 <section class="stage" id="stage">
 <script>if(!/intro=0/.test(location.search)&&!matchMedia('(prefers-reduced-motion:reduce)').matches){document.getElementById('stage').className+=' pre i2';document.documentElement.classList.add('noscroll');history.scrollRestoration='manual';scrollTo(0,0)}</script>
@@ -189,6 +191,12 @@ const E=P.map((p,i)=>{const e=new Image();e.className='pc';e.alt='';e.draggable=
 P.forEach((p,i)=>{p.fb=p.b;p.fn=p.w;if(!p.full)return;const hh=p.b[3]-p.b[1],w=hh*p.fw/p.fh/AR,cx=(p.b[0]+p.b[2])/2;p.fb=[cx-w/2,p.b[1],cx+w/2,p.b[3]];p.fn=p.fw;
  const e=new Image();e.className='pc';e.alt='';e.draggable=false;e.style.cssText=`left:${p.fb[0]}%;top:${p.fb[1]}%;width:${w}%;height:${hh}%`;e.src=`p/${p.full}.webp?v=77`;world.appendChild(e);p.fe=e});
 const FL=i=>P[i].fe||E[i];
+/* take-off film, laptop only: a clip that starts on the room picture and ends on the piece's card. It was made for the whole room at 1920x1080, so it sits in the room at fixed percentages */
+const TK={bomber:'tk/bomber.mp4?v=78'};let tki=-1;
+function tkLoad(){if(mob())return;P.forEach(p=>{if(!TK[p.id]||p.tk)return;const v=document.createElement('video');v.className='tk';v.muted=true;v.playsInline=true;v.preload='auto';v.src=TK[p.id];world.appendChild(v);p.tk=v})}
+const tkOK=i=>{const v=P[i].tk;return !!v&&!mob()&&v.readyState>=3&&!matchMedia('(prefers-reduced-motion:reduce)').matches};
+function tkPlay(i){const v=P[i].tk;tki=i;stage.classList.add('film');v.currentTime=0;v.classList.add('on');v.play().catch(()=>{})}
+function tkStop(){if(tki<0)return;const v=P[tki].tk;tki=-1;stage.classList.remove('film');v.classList.remove('on');setTimeout(()=>{if(!v.classList.contains('on'))v.pause()},450)}
 let po=0;function hit(px,py){py-=stage.getBoundingClientRect().top+po;const wx=(px-cam.x)/cam.s/ww*100,wy=(py-cam.y)/cam.s/wh*100,pad=mob()?2.2:1.3;let best=-1,ba=1e9,near=-1,nd=1e9;
  P.forEach((p,i)=>{if(!p.full||p.off)return;const[x0,y0,x1,y1]=p.b;if(wx<x0-pad||wx>x1+pad||wy<y0-pad||wy>y1+pad)return;
   const u=Math.min(.999,Math.max(0,(wx-x0)/(x1-x0))),v=Math.min(.999,Math.max(0,(wy-y0)/(y1-y0))),ar=(x1-x0)*(y1-y0);
@@ -220,8 +228,8 @@ function back(i){const e=FL(i),from=getComputedStyle(e).transform;e.getAnimation
  e.classList.add('gone');a.onfinish=()=>{a.cancel();e.classList.remove('sel','gone')}}
 function fill(i){$('nm').textContent=P[i].nm||P[i].n;$('pr').textContent=P[i].price?String(P[i].price).replace(/\B(?=(\d{3})+$)/g,' ')+' so‘m':'Narxi va o‘lchamlari ilovada.';if(P[i].soon)$('pr').textContent=(P[i].price?String(P[i].price).replace(/\B(?=(\d{3})+$)/g,' ')+' so‘m · ':'')+'Tez orada do‘konda';$('pr').classList.toggle('big',!!P[i].price&&!P[i].soon);$('pr').classList.toggle('soon',!!P[i].soon);$('go').style.display=P[i].soon?'none':'';$('go').textContent='Sotib olish →';$('go').href='../../../v4/app/'+(P[i].href||'');$('sg').innerHTML=(P[i].l||[]).map(id=>P[ix[id]]).filter(q=>q&&q.full).concat(P.filter(q=>q.code)).filter((q,j,a)=>q!==P[i]&&a.indexOf(q)===j).slice(0,3).map(q=>`<button data-id="${q.id}"><img src="p/${q.full}.webp?v=77" alt=""><b>${q.nm}</b></button>`).join('')}
 function open(i){if(i===sel)return;document.documentElement.classList.remove('noscroll');const was=sel;sel=i;want=-1;clearTimeout(wt);setHot(-1);stage.classList.add('on');
- if(was>=0){back(was);$('nm').style.opacity=0;setTimeout(()=>{fill(i);$('nm').style.opacity=1;out(i)},260)}else{fill(i);out(i)}}
-function close(){if(sel<0)return;back(sel);sel=-1;stage.classList.remove('on')}
+ if(was>=0){tki===was?tkStop():back(was);$('nm').style.opacity=0;setTimeout(()=>{fill(i);$('nm').style.opacity=1;out(i)},260)}else{fill(i);tkOK(i)?tkPlay(i):out(i)}}
+function close(){if(sel<0)return;tki===sel?tkStop():back(sel);sel=-1;stage.classList.remove('on')}
 $('sg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)open(ix[b.dataset.id])});
 $('x').addEventListener('click',e=>{e.stopPropagation();close()});card.addEventListener('click',e=>e.stopPropagation());
 stage.addEventListener('click',e=>{if(moved)return;if(sel>=0){close();return}const i=hit(e.clientX,e.clientY);if(i>=0)open(i)});
@@ -233,7 +241,7 @@ stage.addEventListener('pointerleave',()=>{ptr=null;wish(-1)});
 stage.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')ptr={touch:1};if(sel>=0||e.target.closest('a,.card,.x'))return;down=true;moved=false;sx=e.clientX;sp=pan});
 addEventListener('pointermove',e=>{if(!down||ww<=VW()+1)return;const d=e.clientX-sx;if(!moved&&Math.abs(d)<8)return;moved=true;drag=true;setHot(-1);pan=Math.min(0,Math.max(VW()-ww,sp+d))});
 const up=()=>{if(!down)return;down=false;drag=false;setTimeout(()=>moved=false,0)};addEventListener('pointerup',up);addEventListener('pointercancel',up);
-addEventListener('resize',()=>{const c=(VW()/2-pan)/ww;if(sel>=0){FL(sel).getAnimations().forEach(a=>a.cancel());FL(sel).classList.remove('sel','gone');sel=-1;stage.classList.remove('on')}size();pan=Math.min(0,Math.max(VW()-ww,VW()/2-c*ww))});
+addEventListener('resize',()=>{const c=(VW()/2-pan)/ww;if(sel>=0){tkStop();FL(sel).getAnimations().forEach(a=>a.cancel());FL(sel).classList.remove('sel','gone');sel=-1;stage.classList.remove('on')}size();pan=Math.min(0,Math.max(VW()-ww,VW()/2-c*ww))});
 /* opening: the camera starts close and pulls back to the whole room */
 size();function camStart(z){const h0=home();cam.s=z;cam.x=VW()/2-(VW()/2-h0.x)*z;cam.y=VH()/2-(VH()/2-h0.y)*z}camStart(1.06);tick();
 /* start: the logo first, then the room is revealed */
@@ -242,10 +250,10 @@ if(iv){const ov=$('intro'),im=$('img');['click','pointermove','pointerdown'].for
  /* the gold line follows the real loading of the room and its pieces, never faster than 1.9 s; no scrolling until the room is there */
  const ims=[...world.querySelectorAll('img')],t0=performance.now(),lb=$('ldb'),ln=$('ldn');let sh=0;
  const rev=()=>{camStart(1.2);stage.classList.add('go');stage.classList.remove('pre');setTimeout(()=>document.documentElement.classList.remove('noscroll'),7200);/* the room stays alone on the screen for about three seconds after it is clear */
-  setTimeout(()=>{stage.classList.remove('go','i'+iv);boot=performance.now()-2600},4100)};
+  setTimeout(()=>{stage.classList.remove('go','i'+iv);boot=performance.now()-2600;tkLoad()},4100)};
  (function lp(){const t=performance.now()-t0,re=t>9000?1:ims.filter(i=>i.complete).length/ims.length,tg=Math.min(re,t/1900);sh+=(tg-sh)*.09;if(tg===1&&sh>.992)sh=1;
   lb.style.transform=`scaleX(${sh})`;ln.innerHTML=Math.round(sh*100)+'<small>%</small>';
-  if(sh<1)return requestAnimationFrame(lp);(im.decode?im.decode().catch(()=>{}):Promise.resolve()).then(()=>setTimeout(rev,350))})()}
+  if(sh<1)return requestAnimationFrame(lp);(im.decode?im.decode().catch(()=>{}):Promise.resolve()).then(()=>setTimeout(rev,350))})()}else tkLoad();
 /* below the room: plain scrolling; each part rises in when it comes into view */
 const src=q=>`p/${q.full}.webp?v=77`,Q=id=>P[ix[id]];
 const LOOKS=[['blazer',[['shirt_l',13,22,24],['tie_brown',85,22,17],['tr_beige',14,68,40],['belt',85,52,12],['lofer1',83,84,13],['square',30,9,9]]],
