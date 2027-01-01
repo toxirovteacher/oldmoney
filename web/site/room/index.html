@@ -193,7 +193,9 @@ P.forEach((p,i)=>{p.fb=p.b;p.fn=p.w;if(!p.full)return;const hh=p.b[3]-p.b[1],w=h
 const FL=i=>P[i].fe||E[i];
 /* take-off film, laptop only: a clip that starts on the room picture. "hold": the camera waits until this second. "cut": the clip is left at this second and the piece flies to its card the usual way; without it the clip itself ends on the card. "box": where the clip sits in the room when it was not made edge to edge */
 const TK={bomber:{src:'tk/bomber.mp4?v=78',hold:4.3,fd:'4.4s',fc:'5.3s'},
- jumper:{src:'tk/jumper.mp4?v=78',cut:1.25,fd:'1.25s',fc:'2.25s',box:'left:1.3509%;top:1.0314%;width:97.2159%;height:97.978%'}};let tki=-1,tkd=false;
+ jumper:{src:'tk/jumper.mp4?v=78',cut:1.25,fd:'1.25s',fc:'2.25s',box:'left:1.3509%;top:1.0314%;width:97.2159%;height:97.978%'},
+ blazer:{src:'tk/blazer.mp4?v=78',cut:.85,fd:'.85s',fc:'1.85s',box:'left:1.3665%;top:1.0205%;width:97.2001%;height:97.962%'},
+ cardigan:{src:'tk/cardigan.mp4?v=78',cut:.7,fd:'.7s',fc:'1.7s',box:'left:1.3718%;top:.998%;width:97.2169%;height:97.979%'}};let tki=-1,tkd=false;
 function tkLoad(){if(mob())return;P.forEach(p=>{const f=TK[p.id];if(!f||p.tk)return;const v=document.createElement('video');v.className='tk';if(f.box)v.style.cssText=f.box;v.muted=true;v.playsInline=true;v.preload='auto';v.src=f.src;world.appendChild(v);p.tk=v;p.tkf=f})}
 const tkOK=i=>{const v=P[i].tk;return !!v&&!mob()&&v.readyState>=3&&!matchMedia('(prefers-reduced-motion:reduce)').matches};
 const tkOff=v=>{v.classList.remove('on');setTimeout(()=>{if(!v.classList.contains('on'))v.pause()},450)};
