@@ -219,7 +219,7 @@ function back(i){const e=FL(i),from=getComputedStyle(e).transform;e.getAnimation
  const a=e.animate([{transform:from},{transform:A0}],{duration:1600,easing:'cubic-bezier(.4,0,.15,1)',fill:'forwards'});
  e.classList.add('gone');a.onfinish=()=>{a.cancel();e.classList.remove('sel','gone')}}
 function fill(i){$('nm').textContent=P[i].nm||P[i].n;$('pr').textContent=P[i].price?String(P[i].price).replace(/\B(?=(\d{3})+$)/g,' ')+' so‘m':'Narxi va o‘lchamlari ilovada.';if(P[i].soon)$('pr').textContent=(P[i].price?String(P[i].price).replace(/\B(?=(\d{3})+$)/g,' ')+' so‘m · ':'')+'Tez orada do‘konda';$('pr').classList.toggle('big',!!P[i].price&&!P[i].soon);$('pr').classList.toggle('soon',!!P[i].soon);$('go').style.display=P[i].soon?'none':'';$('go').textContent='Sotib olish →';$('go').href='../../../v4/app/'+(P[i].href||'');$('sg').innerHTML=(P[i].l||[]).map(id=>P[ix[id]]).filter(q=>q&&q.full).concat(P.filter(q=>q.code)).filter((q,j,a)=>q!==P[i]&&a.indexOf(q)===j).slice(0,3).map(q=>`<button data-id="${q.id}"><img src="p/${q.full}.webp?v=77" alt=""><b>${q.nm}</b></button>`).join('')}
-function open(i){if(i===sel)return;const was=sel;sel=i;want=-1;clearTimeout(wt);setHot(-1);stage.classList.add('on');
+function open(i){if(i===sel)return;document.documentElement.classList.remove('noscroll');const was=sel;sel=i;want=-1;clearTimeout(wt);setHot(-1);stage.classList.add('on');
  if(was>=0){back(was);$('nm').style.opacity=0;setTimeout(()=>{fill(i);$('nm').style.opacity=1;out(i)},260)}else{fill(i);out(i)}}
 function close(){if(sel<0)return;back(sel);sel=-1;stage.classList.remove('on')}
 $('sg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)open(ix[b.dataset.id])});
@@ -241,7 +241,7 @@ const iv=+((stage.className.match(/\bi([123])\b/)||[])[1]||0);
 if(iv){const ov=$('intro'),im=$('img');['click','pointermove','pointerdown'].forEach(t=>ov.addEventListener(t,e=>e.stopPropagation()));
  /* the gold line follows the real loading of the room and its pieces, never faster than 1.9 s; no scrolling until the room is there */
  const ims=[...world.querySelectorAll('img')],t0=performance.now(),lb=$('ldb'),ln=$('ldn');let sh=0;
- const rev=()=>{camStart(1.2);stage.classList.add('go');stage.classList.remove('pre');setTimeout(()=>document.documentElement.classList.remove('noscroll'),2800);
+ const rev=()=>{camStart(1.2);stage.classList.add('go');stage.classList.remove('pre');setTimeout(()=>document.documentElement.classList.remove('noscroll'),7200);/* the room stays alone on the screen for about three seconds after it is clear */
   setTimeout(()=>{stage.classList.remove('go','i'+iv);boot=performance.now()-2600},4100)};
  (function lp(){const t=performance.now()-t0,re=t>9000?1:ims.filter(i=>i.complete).length/ims.length,tg=Math.min(re,t/1900);sh+=(tg-sh)*.09;if(tg===1&&sh>.992)sh=1;
   lb.style.transform=`scaleX(${sh})`;ln.innerHTML=Math.round(sh*100)+'<small>%</small>';
