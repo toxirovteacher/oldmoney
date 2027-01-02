@@ -1,1 +1,24 @@
 / /web/site/room/ 302
+# Older and shortened addresses of the website open the room.
+# A rule wins over a file: delete its lines here before a page is published at one of these addresses.
+/web /web/site/room/ 302
+/web/ /web/site/room/ 302
+/web/index /web/site/room/ 302
+/web/index.html /web/site/room/ 302
+/web/kino /web/site/room/ 302
+/web/kino/ /web/site/room/ 302
+/web/kino.html /web/site/room/ 302
+/web/harflar /web/site/room/ 302
+/web/harflar/ /web/site/room/ 302
+/web/harflar.html /web/site/room/ 302
+/web/korgazma /web/site/room/ 302
+/web/korgazma/ /web/site/room/ 302
+/web/korgazma.html /web/site/room/ 302
+/web/muqova /web/site/room/ 302
+/web/muqova/ /web/site/room/ 302
+/web/muqova.html /web/site/room/ 302
+/web/klub /web/site/room/ 302
+/web/klub/ /web/site/room/ 302
+/web/klub.html /web/site/room/ 302
+/web/site /web/site/room/ 302
+/web/site/ /web/site/room/ 302
